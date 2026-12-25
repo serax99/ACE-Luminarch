@@ -566,6 +566,7 @@ namespace ACE.Server.Managers
                 ("fellowship_count_in_range", new Property<bool>(true, "if TRUE, fellowship XP and luminance are divided among the members in range only. FALSE is as in retail: members out of range make the shares smaller")), // Luminarch: fellowships
                 ("fix_chest_missing_inventory_window", new Property<bool>(false, "Very non-standard fix. This fixes an acclient bug where unlocking a chest, and then quickly opening it before the client has received the Locked=false update from server can result in the chest opening, but with the chest inventory window not displaying. Bug has a higher chance of appearing with more network latency.")),
                 ("gateway_ties_summonable", new Property<bool>(true, "if disabled, players cannot summon ties from gateways. defaults to enabled, as in retail")),
+                ("market_enabled", new Property<bool>(true, "if TRUE, players can buy and sell with /market and on the website")), // Luminarch: market
                 ("gearknight_core_plating", new Property<bool>(true, "if disabled, Gear Knight players are not required to use core plating devices for armor and clothing. defaults to enabled, as in retail")),
                 ("house_15day_account", new Property<bool>(true, "if disabled, houses can be purchased with accounts created less than 15 days old")),
                 ("house_30day_cooldown", new Property<bool>(true, "if disabled, houses can be purchased without waiting 30 days between each purchase")),
@@ -594,6 +595,8 @@ namespace ACE.Server.Managers
                 ("quest_info_enabled", new Property<bool>(false, "toggles the /myquests player command")),
                 ("vault_enabled", new Property<bool>(true, "if TRUE, players can store items for their whole account with /vault")), // Luminarch: vault
                 ("vault_takes_attuned", new Property<bool>(false, "if TRUE, the vault also takes attuned items, which hands them to the other characters of the account")), // Luminarch: vault
+                ("web_enabled", new Property<bool>(false, "if TRUE, the website of the market runs in the server. Used after a restart")), // Luminarch: website
+                ("web_behind_proxy", new Property<bool>(false, "TRUE only if the website can be reached through a proxy and in no other way. Then the proxy says who the visitors are")), // Luminarch: website
                 ("rares_real_time", new Property<bool>(true, "allow for second chance roll based on an rng seeded timestamp for a rare on rare eligible kills that do not generate a rare, rares_max_seconds_between defines maximum seconds before second chance kicks in")),
                 ("rares_real_time_v2", new Property<bool>(false, "chances for a rare to be generated on rare eligible kills are modified by the last time one was found per each player, rares_max_days_between defines maximum days before guaranteed rare generation")),
                 ("runrate_add_hooks", new Property<bool>(false, "if TRUE, adds some runrate hooks that were missing from retail (exhaustion done, raise skill/attribute")),
@@ -640,6 +643,7 @@ namespace ACE.Server.Managers
                 ("fellowship_even_share_level", new Property<long>(50, "level when fellowship XP sharing is no longer restricted")),
                 ("fellowship_max_size", new Property<long>(29, "the most members a fellowship can have, from 2 to 100. Retail had 9")), // Luminarch: fellowships
                 ("level_skill_credit_interval", new Property<long>(5, "above level 275, players get a skill credit at every multiple of this level. 0 gives none. Used after a restart")), // Luminarch: level cap
+                ("market_max_listings", new Property<long>(100, "how many items each account can have for sale on the market")), // Luminarch: market
                 ("mansion_min_rank", new Property<long>(6, "overrides the default allegiance rank required to own a mansion")),
                 ("max_chars_per_account", new Property<long>(11, "retail defaults to 11, client supports up to 20")),
                 ("max_level", new Property<long>(0, "the highest level players can reach. 0 is no limit, 275 is the limit of the original game. Used after a restart")), // Luminarch: level cap
@@ -679,6 +683,7 @@ namespace ACE.Server.Managers
                 ("ignore_magic_armor_pvp_scalar", new Property<double>(1.0, "Scales the effectiveness of IgnoreMagicArmor (ie. hollow weapons) in pvp battles. 1.0 = full effectiveness / ignore all enchantments on armor (default), 0.5 = half effectiveness / use half enchantments from armor, 0.0 = no effectiveness / use full enchantments from armor")),
                 ("ignore_magic_resist_pvp_scalar", new Property<double>(1.0, "Scales the effectiveness of IgnoreMagicResist (ie. hollow weapons) in pvp battles. 1.0 = full effectiveness / ignore all resistances from life enchantments (default), 0.5 = half effectiveness / use half resistances from life enchantments, 0.0 = no effectiveness / use full resistances from life enchantments")),
                 ("level_xp_growth", new Property<double>(0.0142346, "above level 275, how much more XP each level costs than the one before it. 0.01 is 1%. Used after a restart")), // Luminarch: level cap
+                ("market_fee", new Property<double>(0, "the part of the price that sellers on the market don't get. 0.05 is 5%")), // Luminarch: market
                 ("luminance_modifier", new Property<double>(1.0, "Scales the amount of luminance received by players")),
                 ("melee_max_angle", new Property<double>(0.0, "for melee players, the maximum angle before a TurnTo is required. retail appeared to have required a TurnTo even for the smallest of angle offsets.")),
                 ("mob_awareness_range", new Property<double>(1.0, "Scales the distance the monsters become alerted and aggro the players")),
@@ -709,6 +714,8 @@ namespace ACE.Server.Managers
                 ("popup_welcome", new Property<string>("To begin your training, speak to the Society Greeter. Walk up to the Society Greeter using the 'W' key, then double-click on her to initiate a conversation.", "Welcome message popup in training halls")),
                 ("popup_welcome_olthoi", new Property<string>("Welcome to the Olthoi hive! Be sure to talk to the Olthoi Queen to receive the Olthoi protections granted by the energies of the hive.", "Welcome message displayed on the first login for an Olthoi Player")),
                 ("popup_motd", new Property<string>("", "Popup message of the day")),
+                ("web_address", new Property<string>("http://127.0.0.1:9080", "where the website listens. 127.0.0.1 is only this computer, 0.0.0.0 is everybody. Used after a restart")), // Luminarch: website
+                ("web_public_address", new Property<string>("", "the address of the website that /weblogin tells players, such as https://market.example.com. Used after a restart")), // Luminarch: website
                 ("server_motd", new Property<string>("", "Server message of the day"))
                 );
     }

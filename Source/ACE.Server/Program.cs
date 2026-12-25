@@ -224,6 +224,7 @@ namespace ACE.Server
             log.LogInformation("Starting PropertyManager...");
             PropertyManager.Initialize();
             LevelCap.Initialize(); // Luminarch: level cap
+            Market.Initialize(); // Luminarch: market
 
             log.LogInformation("Initializing GuidManager...");
             GuidManager.Initialize();
@@ -299,6 +300,8 @@ namespace ACE.Server
             log.LogInformation("Registering ModManager commands...");
             ModManager.RegisterCommands();
             ModManager.ListMods();
+
+            Web.WebSite.Start(); // Luminarch: website
 
             if (!PropertyManager.GetBool("world_closed", false).Item)
             {

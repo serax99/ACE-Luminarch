@@ -13,6 +13,8 @@ its own documents and scripts. Everything outside it follows upstream unless lis
 - [AUGMENTATIONS.md](AUGMENTATIONS.md): 13 augmentations bought with luminance with `/aug`
 - [PROVING-GROUNDS.md](PROVING-GROUNDS.md): challenges for one player, with rankings, with `/pg`
 - [VAULT.md](VAULT.md): item storage for all characters of an account, with `/vault`
+- [MARKET.md](MARKET.md): players sell items to each other, with `/market`
+- [WEBSITE.md](WEBSITE.md): the market in a browser, and how to put it on the internet safely
 - [CUSTOM-CONTENT.md](CUSTOM-CONTENT.md): our own items, monsters, quests and placed objects, and updating ACE's world
 
 ## Branches

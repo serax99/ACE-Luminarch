@@ -58,7 +58,7 @@ namespace ACE.Server.Entity
                 spells = spells.Append(item.SpellDID.Value);
 
             var names = spells.Select(s => DatManager.PortalDat.SpellTable.Spells.TryGetValue(s, out var spell) ? spell.Name : "");
-            var set = item.GetProperty(PropertyInt.EquipmentSetId) is int id ? $"{(ACE.Entity.Enum.EquipmentSet)id} set" : "";
+            var set = item.GetProperty(PropertyInt.EquipmentSetId) is int id ? $"{(ACE.Entity.Enum.EquipmentSet)id} {ItemInfo.Spaced((ACE.Entity.Enum.EquipmentSet)id)} set" : "";
 
             return $"{item.NameWithMaterial}\n{set}\n{string.Join('\n', names)}";
         }

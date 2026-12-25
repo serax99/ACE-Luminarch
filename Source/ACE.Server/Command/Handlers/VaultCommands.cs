@@ -73,7 +73,7 @@ namespace ACE.Server.Command.Handlers
                 case "get" when words != "":
                     player.UseVault(vault =>
                     {
-                        var (items, problem) = Choose(vault, state.Listed, words);
+                        var (items, problem) = Choose(player, vault, words);
 
                         Tell(session, problem ?? player.WithdrawFromVault(vault, items.Select(i => (i, 0)).ToList()).Text);
                     });
@@ -106,8 +106,9 @@ namespace ACE.Server.Command.Handlers
         }
 
         /// <param name="words">Numbers of the last list, or the name of an item</param>
-        private static (List<uint> Items, string Problem) Choose(Vault vault, List<uint> listed, string words)
+        public static (List<uint> Items, string Problem) Choose(Player player, Vault vault, string words)
         {
+            var listed = states.GetOrCreateValue(player).Listed;
             var numbers = words.Split([' ', ','], StringSplitOptions.RemoveEmptyEntries).Select(w => int.TryParse(w, out var n) ? n : (int?)null).ToList();
 
             if (numbers.All(n => n != null))
@@ -134,7 +135,7 @@ namespace ACE.Server.Command.Handlers
                 return vault.Items.Count == 0 ? "The vault is empty." : "Nothing in the vault matches that.";
 
             return $"Found {found.Count:N0} of {vault.Items.Count:N0} items in the vault, which has room for {vault.Slots:N0}:"
-                + string.Concat(found.Take(MaxLines).Select((item, i) => $"\n{i + 1}. {Player.DescribeForVault(item)}"))
+                + string.Concat(found.Take(MaxLines).Select((item, i) => $"\n{i + 1}. {Player.DescribeForVault(item)}{(Market.GetByItem(item.Guid.Full) is MarketListing l ? $" (for sale for {l.Price:N0})" : "")}"))
                 + (found.Count > MaxLines ? $"\nand {found.Count - MaxLines:N0} more. Add words to find fewer." : "");
         }
 

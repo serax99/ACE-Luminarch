@@ -131,6 +131,8 @@ namespace ACE.Server.Managers
             PropertyManager.ResyncVariables();
             PropertyManager.StopUpdating();
 
+            Web.WebSite.Stop(); // Luminarch: website
+
             WorldManager.EnqueueAction(new ActionEventDelegate(() =>
             {
                 log.LogDebug("Logging off all players...");

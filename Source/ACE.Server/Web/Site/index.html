@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Luminarch Market</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="app.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header>
+  <h1>Luminarch</h1>
+  <nav>
+    <button data-view="market">Market</button>
+    <button data-view="vault">My vault</button>
+    <button data-view="mine">My sales</button>
+  </nav>
+  <div id="user"></div>
+</header>
+<main>
+  <section id="market">
+    <form id="filter">
+      <label class="wide">Search<input name="q" type="search" placeholder="Name, spell or set, such as: legendary strength sleeves"></label>
+      <label>Category<select name="category"><option value="">All</option></select></label>
+      <label>Highest price<input name="max" placeholder="Such as 500k" size="10"></label>
+      <label>Order<select name="order"><option value="new">Newest first</option><option value="price">Cheapest first</option><option value="price-desc">Most expensive first</option></select></label>
+    </form>
+    <p id="count" role="status"></p>
+    <ul id="listings" class="items"></ul>
+    <div id="pages"></div>
+  </section>
+  <section id="vault" hidden>
+    <form id="vaultfilter"><label class="wide">Search your vault<input name="q" type="search"></label></form>
+    <p id="vaultcount" role="status"></p>
+    <ul id="vaultitems" class="items"></ul>
+  </section>
+  <section id="mine" hidden>
+    <h2>For sale</h2>
+    <ul id="active" class="items"></ul>
+    <h2>History</h2>
+    <div class="scroll"><table><thead><tr><th>When</th><th>What</th><th>Item</th><th>With</th><th class="number">Pyreals</th></tr></thead><tbody id="history"></tbody></table></div>
+  </section>
+</main>
+<dialog id="dialog"><form method="dialog"><h2></h2><div></div><p class="error" role="alert"></p><footer><button value="cancel" type="button">Cancel</button><button value="ok" class="main"></button></footer></form></dialog>
+<div id="toast" role="status"></div>
+</body>
+</html>

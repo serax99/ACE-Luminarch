@@ -1,0 +1,278 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Net;
+using System.Threading;
+using System.Threading.RateLimiting;
+using System.Threading.Tasks;
+
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+
+using ACE.Common.Logging;
+using ACE.Database;
+using ACE.Server.Entity;
+using ACE.Server.Managers;
+
+namespace ACE.Server.Web
+{
+    /// <summary>
+    /// Luminarch: website. A small web server inside the game server. See Luminarch/WEBSITE.md<para />
+    /// It has no rules of its own: whatever changes something calls the same methods as the commands in the game.
+    /// </summary>
+    public static class WebSite
+    {
+        private static readonly ILogger log = LogManager.GetLogger(typeof(WebSite));
+
+        /// <summary>
+        /// Turns the website on and says where it listens, in place of the settings. For containers.
+        /// </summary>
+        public const string AddressVariable = "LUMINARCH_WEB_ADDRESS";
+
+        private const string CookieName = "luminarch";
+        private const string RequestHeader = "X-Luminarch";
+        private const int PageSize = 50;
+
+        public static readonly WebLogins Logins = new(() => DateTime.UtcNow);
+
+        private static WebApplication app;
+
+        public static bool IsRunning => app != null;
+
+        /// <summary>
+        /// What players type into their browser
+        /// </summary>
+        public static string PublicAddress { get; private set; }
+
+        private record SignInRequest(string Code);
+        private record SellRequest(uint Item, long Price);
+        private record BuyRequest(uint Id, long Price);
+        private record CancelRequest(uint Id);
+
+        /// <summary>
+        /// By default ASP.NET handles Ctrl+C and the end of the process itself. That is up to ACE here.
+        /// </summary>
+        private class NoLifetime : IHostLifetime
+        {
+            public Task WaitForStartAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+            public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+        }
+
+        public static void Start()
+        {
+            var address = Environment.GetEnvironmentVariable(AddressVariable);
+
+            if (string.IsNullOrWhiteSpace(address))
+            {
+                if (!PropertyManager.GetBool("web_enabled").Item)
+                    return;
+
+                address = PropertyManager.GetString("web_address").Item;
+            }
+
+            try
+            {
+                var builder = WebApplication.CreateSlimBuilder();
+
+                builder.Logging.ClearProviders();
+                builder.WebHost.UseUrls(address);
+                builder.WebHost.ConfigureKestrel(options =>
+                {
+                    options.AddServerHeader = false;
+                    options.Limits.MaxRequestBodySize = 4096;
+                    options.Limits.MaxConcurrentConnections = 500;
+                    options.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(10);
+                });
+                builder.Services.AddSingleton<IHostLifetime, NoLifetime>();
+                builder.Services.AddRateLimiter(options =>
+                {
+                    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+                    options.GlobalLimiter = PartitionedRateLimiter.CreateChained(
+                        PartitionedRateLimiter.Create<HttpContext, IPAddress>(context => RateLimitPartition.GetFixedWindowLimiter(GetClient(context), _ => new FixedWindowRateLimiterOptions { PermitLimit = 100, Window = TimeSpan.FromSeconds(10) })),
+                        PartitionedRateLimiter.Create<HttpContext, int>(_ => RateLimitPartition.GetConcurrencyLimiter(0, _ => new ConcurrencyLimiterOptions { PermitLimit = 32, QueueLimit = 200 })));
+                });
+
+                var site = builder.Build();
+
+                Map(site);
+                site.Start();
+                app = site;
+
+                var shown = PropertyManager.GetString("web_public_address").Item;
+                PublicAddress = string.IsNullOrWhiteSpace(shown) ? address.Replace("0.0.0.0", "localhost") : shown;
+
+                log.LogInformation("[WEB] The website listens on {Address}", address);
+            }
+            catch (Exception ex)
+            {
+                log.LogError(ex, "[WEB] The website couldn't start on {Address}. The game runs without it", address);
+            }
+        }
+
+        public static void Stop()
+        {
+            var site = Interlocked.Exchange(ref app, null);
+
+            try
+            {
+                site?.StopAsync(TimeSpan.FromSeconds(5)).GetAwaiter().GetResult();
+            }
+            catch (Exception ex)
+            {
+                log.LogError(ex, "[WEB] The website didn't stop as it should");
+            }
+        }
+
+        private static IPAddress GetClient(HttpContext context)
+        {
+            // the last address is the one that our own proxy has added. The others can be made up
+            if (PropertyManager.GetBool("web_behind_proxy").Item && IPAddress.TryParse(context.Request.Headers["X-Forwarded-For"].LastOrDefault()?.Split(',').Last().Trim(), out var client))
+                return client;
+
+            return context.Connection.RemoteIpAddress ?? IPAddress.None;
+        }
+
+        private static void Map(WebApplication site)
+        {
+            site.Use(async (context, next) =>
+            {
+                var headers = context.Response.Headers;
+
+                headers["Content-Security-Policy"] = "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+                headers["X-Content-Type-Options"] = "nosniff";
+                headers["Referrer-Policy"] = "no-referrer";
+                headers["Cache-Control"] = context.Request.Path.StartsWithSegments("/api") ? "no-store" : "no-cache";
+
+                try
+                {
+                    // another website can't send this header along with the cookie of a player
+                    if (!HttpMethods.IsGet(context.Request.Method) && !context.Request.Headers.ContainsKey(RequestHeader))
+                        context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                    else
+                        await next(context);
+                }
+                catch (Exception ex) when (ex is not BadHttpRequestException and not OperationCanceledException && !context.Response.HasStarted)
+                {
+                    log.LogError(ex, "[WEB] {Method} {Path} failed", context.Request.Method, context.Request.Path);
+                    context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+                }
+            });
+            site.UseRateLimiter();
+
+            MapFile(site, "/", "index.html", "text/html; charset=utf-8");
+            MapFile(site, "/app.js", "app.js", "text/javascript; charset=utf-8");
+            MapFile(site, "/app.css", "app.css", "text/css; charset=utf-8");
+
+            site.MapPost("/api/signin", (HttpContext context, SignInRequest request) =>
+            {
+                if (Logins.SignIn(request.Code) is not var (key, user))
+                    return Results.Json(new { ok = false, text = "That code is wrong or too old. Type /weblogin in the game for a new one." });
+
+                context.Response.Cookies.Append(CookieName, key, new CookieOptions
+                {
+                    HttpOnly = true,
+                    SameSite = SameSiteMode.Strict,
+                    Secure = context.Request.IsHttps || PublicAddress.StartsWith("https:", StringComparison.OrdinalIgnoreCase),
+                    MaxAge = WebLogins.SessionLifetime,
+                    Path = "/",
+                });
+
+                return Results.Json(new { ok = true, text = $"Welcome, {user.Character}." });
+            });
+
+            site.MapPost("/api/signout", (HttpContext context) =>
+            {
+                Logins.SignOut(context.Request.Cookies[CookieName]);
+                context.Response.Cookies.Delete(CookieName);
+
+                return Results.Json(new { ok = true, text = "You are signed out." });
+            });
+
+            // what is for sale can be seen by everybody
+            site.MapGet("/api/market", (string q, string category, string order, long? max, int? page) =>
+            {
+                var found = Market.IsOpen ? Market.Find(q, category, order, max ?? long.MaxValue) : [];
+                var number = Math.Clamp(page ?? 1, 1, Math.Max(1, (found.Count + PageSize - 1) / PageSize));
+
+                return Results.Json(new { open = Market.IsOpen, categories = ItemInfo.Categories, total = found.Count, page = number, pageSize = PageSize, listings = found.Skip((number - 1) * PageSize).Take(PageSize).Select(Show) });
+            });
+
+            site.MapGet("/api/me", (Delegate)((HttpContext context) => ForUser(context, async user =>
+            {
+                var vault = await Vaults.Get(user.AccountId);
+
+                lock (vault)
+                    return Results.Json(new { character = user.Character, pyreals = Bank.GetBalance(user.AccountId, Bank.Pyreals) ?? 0, items = vault.Items.Count, slots = vault.Slots, fee = PropertyManager.GetDouble("market_fee").Item });
+            })));
+
+            site.MapGet("/api/vault", (HttpContext context, string q) => ForUser(context, async user =>
+            {
+                var vault = await Vaults.Get(user.AccountId);
+
+                lock (vault)
+                {
+                    var items = vault.Find(q).Select(i => (Item: i, Info: ItemInfo.From(i), Listing: Market.GetByItem(i.Guid.Full)))
+                        .Select(i => new { guid = i.Item.Guid.Full, item = Show(i.Info), price = i.Listing?.Price, listing = i.Listing?.Id, sellable = !i.Item.IsAttunedOrContainsAttuned }).ToList();
+
+                    return Results.Json(new { items });
+                }
+            }));
+
+            site.MapGet("/api/mine", (Delegate)((HttpContext context) => ForUser(context, user => Task.FromResult(Results.Json(new
+            {
+                active = Market.GetBySeller(user.AccountId).Select(Show),
+                history = MarketDatabase.GetHistory(user.AccountId, 50).Select(r => new
+                {
+                    id = r.Id,
+                    // the buyer and the seller only learn the names of each other's characters
+                    kind = r.Status != "sold" ? r.Status : r.SellerAccountId == user.AccountId ? "sold" : "bought",
+                    name = Market.Describe(System.Text.Json.JsonSerializer.Deserialize<ItemInfo>(r.Item)),
+                    other = r.SellerAccountId == user.AccountId ? r.Buyer : r.Seller,
+                    price = r.Price,
+                    fee = r.SellerAccountId == user.AccountId ? r.Fee : 0,
+                    time = DateTime.SpecifyKind(r.Closed ?? r.Created, DateTimeKind.Utc),
+                }),
+            })))));
+
+            site.MapPost("/api/sell", (HttpContext context, SellRequest request) => ForUser(context, async user => Answer(await Market.Sell(user.AccountId, user.Character, request.Item, request.Price)), true));
+            site.MapPost("/api/buy", (HttpContext context, BuyRequest request) => ForUser(context, async user => Answer(await Market.Buy(user.AccountId, user.Character, request.Id, request.Price)), true));
+            site.MapPost("/api/cancel", (HttpContext context, CancelRequest request) => ForUser(context, async user => Answer(await Market.Cancel(user.AccountId, request.Id)), true));
+        }
+
+        private static void MapFile(WebApplication site, string path, string name, string type)
+        {
+            using var stream = typeof(WebSite).Assembly.GetManifestResourceStream($"ACE.Server.Web.Site.{name}");
+            using var memory = new MemoryStream();
+
+            stream.CopyTo(memory);
+
+            var content = memory.ToArray();
+
+            site.MapGet(path, () => Results.Bytes(content, type));
+        }
+
+        /// <param name="changes">Whether it changes something, which a banned account may not</param>
+        private static async Task<IResult> ForUser(HttpContext context, Func<WebUser, Task<IResult>> action, bool changes = false)
+        {
+            var user = Logins.Get(context.Request.Cookies[CookieName]);
+
+            if (user != null && changes && DatabaseManager.Authentication.GetAccountById(user.AccountId)?.BanExpireTime > DateTime.UtcNow)
+            {
+                Logins.SignOutAccount(user.AccountId);
+                user = null;
+            }
+
+            return user == null ? Results.StatusCode(StatusCodes.Status401Unauthorized) : await action(user);
+        }
+
+        private static IResult Answer((bool Ok, string Text) result) => Results.Json(new { ok = result.Ok, text = result.Text });
+
+        private static object Show(MarketListing listing) => new { id = listing.Id, seller = listing.Seller, price = listing.Price, created = listing.Created, item = Show(listing.Item) };
+
+        private static object Show(ItemInfo item) => new { name = Market.Describe(item), category = item.Category, details = item.Details, spells = item.Spells, text = item.Text };
+    }
+}

@@ -56,7 +56,8 @@ namespace ACE.Database
         /// <summary>
         /// Saves the new balances and their log entries, all or none
         /// </summary>
-        public static void Save(IReadOnlyList<BankLogEntry> entries)
+        /// <param name="also">Runs in the same transaction</param>
+        public static void Save(IReadOnlyList<BankLogEntry> entries, Action<ShardDbContext> also = null)
         {
             using var context = new ShardDbContext();
 
@@ -69,6 +70,8 @@ namespace ACE.Database
                     context.Database.ExecuteSql($"INSERT INTO bank_balance (account_id, currency, amount) VALUES ({e.AccountId}, {e.Currency}, {e.Balance}) ON DUPLICATE KEY UPDATE amount = VALUES(amount)");
                     context.Database.ExecuteSql($"INSERT INTO bank_log (account_id, `character`, kind, currency, `change`, balance, detail) VALUES ({e.AccountId}, {e.Character}, {e.Kind}, {e.Currency}, {e.Change}, {e.Balance}, {e.Detail})");
                 }
+
+                also?.Invoke(context);
 
                 transaction.Commit();
             });

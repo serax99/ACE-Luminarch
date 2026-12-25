@@ -121,7 +121,7 @@ namespace ACE.Server.WorldObjects
 
             lock (vault)
             {
-                var found = vault.Find(Filter);
+                var found = vault.Find(Filter).Where(i => Market.GetByItem(i.Guid.Full) == null);
                 var known = shown.Values.ToDictionary(s => s.Item, s => s.Copy);
 
                 shown.Clear();

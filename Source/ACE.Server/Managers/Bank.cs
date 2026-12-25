@@ -7,6 +7,7 @@ using Microsoft.Extensions.Logging;
 
 using ACE.Common.Logging;
 using ACE.Database;
+using ACE.Database.Models.Shard;
 
 namespace ACE.Server.Managers
 {
@@ -50,9 +51,12 @@ namespace ACE.Server.Managers
         /// <summary>
         /// Makes all of the changes, or none of them
         /// </summary>
-        /// <param name="kind">deposit, withdraw, transfer, vendor, enlightenment, augment or admin. Only an admin's change goes through when the bank is locked</param>
+        /// <param name="kind">deposit, withdraw, transfer, vendor, enlightenment, augment, market or admin. Only an admin's change goes through when the bank is locked</param>
         /// <param name="character">Who does it, for the log</param>
-        public static BankResult Apply(string kind, string character, params BankChange[] changes)
+        public static BankResult Apply(string kind, string character, params BankChange[] changes) => Apply(kind, character, null, changes);
+
+        /// <param name="also">Is saved together with the changes, or neither is. It runs later on ACE's thread for the shard</param>
+        public static BankResult Apply(string kind, string character, Action<ShardDbContext> also, params BankChange[] changes)
         {
             lock (sync)
             {
@@ -85,7 +89,7 @@ namespace ACE.Server.Managers
 
                 // This method of ACE runs any action on the thread that saves to the shard, which finishes its work before the server stops.
                 // It is within the lock, so that an older balance is never saved after a newer one.
-                DatabaseManager.Shard.GetCurrentQueueWaitTime(_ => BankDatabase.Save(entries));
+                DatabaseManager.Shard.GetCurrentQueueWaitTime(_ => BankDatabase.Save(entries, also));
             }
 
             foreach (var player in PlayerManager.GetAllOnline().Where(p => changes.Any(c => c.AccountId == p.Character.AccountId && c.Currency == Pyreals)))

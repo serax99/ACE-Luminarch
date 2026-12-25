@@ -178,6 +178,12 @@ namespace ACE.Server.WorldObjects
                     continue;
                 }
 
+                if (Market.GetByItem(guid) is MarketListing listing)
+                {
+                    problem = $"{DescribeForVault(item)} is for sale on the market. Use /market cancel {listing.Id} first.";
+                    continue;
+                }
+
                 var isPart = amount > 0 && amount < (item.StackSize ?? 1);
                 var burden = isPart ? (item.StackUnitEncumbrance ?? 0) * amount : item.EncumbranceVal ?? 0;
 

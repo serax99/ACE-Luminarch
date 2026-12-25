@@ -68,7 +68,11 @@ namespace ACE.Server.Managers
                     if (item.ContainerId != null || item.WielderId != null)
                         log.LogError("[VAULT] {Name} (0x{Guid}) is in the vault of account {AccountId} and also somewhere else. It is left out of the vault", item.Name, item.Guid, accountId);
                     else
+                    {
+                        // it can be older in the cache of ACE than in the database, if the market has moved it
+                        item.SetProperty(PropertyInstanceId.VaultAccount, accountId);
                         items.Add(item);
+                    }
                 }
 
                 return new Vault(accountId, items, extraSlots, locked);
