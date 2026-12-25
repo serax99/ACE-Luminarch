@@ -165,8 +165,9 @@ namespace ACE.Server
             {
                 CheckForWorldDatabaseUpdate();
 
-                if (ConfigManager.Config.Offline.AutoApplyWorldCustomizations)
-                    AutoApplyWorldCustomizations();
+                // Luminarch: custom content. Moved below, and replaced by ApplyCustomContent
+                //if (ConfigManager.Config.Offline.AutoApplyWorldCustomizations)
+                //    AutoApplyWorldCustomizations();
             }
             else
                 log.LogInformation("AutoUpdateWorldDatabase is disabled...");
@@ -175,6 +176,9 @@ namespace ACE.Server
                 AutoApplyDatabaseUpdates();
             else
                 log.LogInformation("AutoApplyDatabaseUpdates is disabled...");
+
+            if (ConfigManager.Config.Offline.AutoApplyWorldCustomizations) // Luminarch: custom content
+                ApplyCustomContent();
 
             // This should only be enabled manually. To enable it, simply uncomment this line
             //ACE.Database.OfflineTools.Shard.BiotaGuidConsolidator.ConsolidateBiotaGuids(0xA0000000, true, false, out int numberOfBiotasConsolidated, out int numberOfBiotasSkipped, out int numberOfErrors);

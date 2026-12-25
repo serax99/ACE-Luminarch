@@ -11,6 +11,7 @@ its own documents and scripts. Everything outside it follows upstream unless lis
 - [ENLIGHTENMENT.md](ENLIGHTENMENT.md): giving up the level for lasting bonuses with `/enl`
 - [ATTRIBUTES.md](ATTRIBUTES.md): attributes, health, stamina and mana above their limit with `/attr`
 - [AUGMENTATIONS.md](AUGMENTATIONS.md): 13 augmentations bought with luminance with `/aug`
+- [CUSTOM-CONTENT.md](CUSTOM-CONTENT.md): our own items, monsters, quests and placed objects, and updating ACE's world
 
 ## Branches
 
@@ -58,8 +59,9 @@ the two don't conflict. `PropertyNumberTests` fails if two names ever share a nu
 
 - **Shard and authentication:** add a script to `Database/Updates/Shard` or `Database/Updates/Authentication`, named
   `YYYY-MM-DD-00-Luminarch-<What>.sql`. The server applies it once.
-- **World: never add or alter tables.** ACE's automatic update drops the whole world database and recreates it. Our update
-  script would already be marked as applied, so it would not run again. Keep custom data in the shard database.
+- **World: only content, in files.** An update replaces the whole world database. Our items, monsters, quests and placed
+  objects are files in `Luminarch/Content`, which the server loads at every start: see [CUSTOM-CONTENT.md](CUSTOM-CONTENT.md).
+  Never add or alter tables there. Data of our own systems belongs in the shard database.
 
 ## Building and testing
 

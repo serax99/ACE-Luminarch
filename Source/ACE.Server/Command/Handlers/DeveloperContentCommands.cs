@@ -1327,7 +1327,7 @@ namespace ACE.Server.Command.Handlers.Processors
                 }
             }
 
-            var nextStaticGuid = VariationEditing.NextGuid(session.Player) ?? GetNextStaticGuid(landblock, instances); // Luminarch: variations
+            var nextStaticGuid = VariationEditing.NextGuid(session.Player) ?? CustomContent.NextGuid(landblock, instances) ?? GetNextStaticGuid(landblock, instances); // Luminarch: variations, custom content
 
             var maxStaticGuid = firstStaticGuid | 0xFFF;
 
@@ -1436,6 +1436,8 @@ namespace ACE.Server.Command.Handlers.Processors
 
             var sep = Path.DirectorySeparatorChar;
             var folder = new DirectoryInfo($"{contentFolder.FullName}{sep}sql{sep}landblocks{sep}");
+
+            if (CustomContentEditing.Save(session, folder.FullName, landblock, instances)) return; // Luminarch: custom content
 
             if (!folder.Exists)
                 folder.Create();

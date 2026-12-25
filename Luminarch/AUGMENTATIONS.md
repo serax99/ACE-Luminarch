@@ -54,7 +54,7 @@ ACE doesn't limit damage or defense, so many augmentations make characters much 
 
 ## Differences from Leaftide
 
-- **They are bought with a command** in place of gems from an NPC. Gems would be custom items, and ACE's updates wipe those from the world database.
+- **They are bought with a command** in place of gems from an NPC. Gems would be custom items, which are possible with [custom content](CUSTOM-CONTENT.md).
 - **Costs rise evenly.** Leaftide multiplies them by 4 to 24 at high numbers.
 - **Critical hits** get the same +1 as other hits, without a further bonus.
 - **Summoned creatures** use only the Summon augmentations, not the other ones of their owner.
