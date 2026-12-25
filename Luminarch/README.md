@@ -1,0 +1,65 @@
+# Luminarch
+
+Luminarch is a custom server built on [ACEmulator](https://github.com/ACEmulator/ACE). This folder holds
+its own documents and scripts. Everything outside it follows upstream unless listed here.
+
+- [VARIATIONS-PLAN.md](VARIATIONS-PLAN.md): the design for alternate versions of dungeons and areas
+
+## Branches
+
+| Name | Purpose |
+|---|---|
+| `luminarch` | Our work |
+| `master` | An exact copy of upstream's `master`. Never commit to it |
+| `upstream` | The remote for ACEmulator/ACE. Pushing to it is disabled |
+
+## Taking an upstream update
+
+Do this about once a month. Start with no uncommitted changes.
+
+```bash
+git fetch upstream
+git switch master && git merge --ff-only upstream/master
+git switch luminarch && git merge master
+./Luminarch/build-and-test.sh
+```
+
+Before merging, read what changed in the files we edit:
+
+```bash
+git diff --stat luminarch...master
+```
+
+## Rules that keep updates small
+
+1. **Use a mod when one can do the job.** See `Source/ACE.Server/Mods`.
+2. **Otherwise put the feature in new files** and add one-line calls to upstream's files. Never reformat or
+   reorder upstream's code.
+3. **Mark each edit to an upstream file** with `// Luminarch: <feature>`, so `git grep "Luminarch:"` lists them all.
+4. **Port code from the forks by reading it, not by copying whole files over ours.** Upstream fixes are missing from the
+   forks, including #4503 (item duplication and trade loss).
+
+## Property numbers
+
+Custom properties use **45000 to 45999** in every property enum. Neither upstream nor the Dreamweave, Leaftide and
+Conquest forks use that range. A number is stored in the database, so once released it is never changed or reused.
+
+Put our entries in one block at the top of the enum, straight after the first entry. Upstream adds at the bottom, so
+the two don't conflict. `PropertyNumberTests` fails if two names ever share a number.
+
+## Database changes
+
+- **Shard and authentication:** add a script to `Database/Updates/Shard` or `Database/Updates/Authentication`, named
+  `YYYY-MM-DD-00-Luminarch-<What>.sql`. The server applies it once.
+- **World: never add or alter tables.** ACE's automatic update drops the whole world database and recreates it. Our update
+  script would already be marked as applied, so it would not run again. Keep custom data in the shard database.
+
+## Building and testing
+
+`./Luminarch/build-and-test.sh` builds everything and runs the tests, with the .NET 10 SDK or with Docker. Nine upstream
+tests need a MySQL server and are left out by default. About 180 more are skipped without the game's `.dat` files,
+including most physics tests. To run those:
+
+```bash
+ACE_DAT_FILES=/path/to/dats ./Luminarch/build-and-test.sh
+```
