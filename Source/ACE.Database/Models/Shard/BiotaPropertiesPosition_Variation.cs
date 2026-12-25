@@ -16,5 +16,6 @@ public partial class ShardDbContext
     partial void OnModelCreatingPartial(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<BiotaPropertiesPosition>().Property(e => e.Variation).HasColumnName("variation");
+        CreateVariationModels(modelBuilder);
     }
 }

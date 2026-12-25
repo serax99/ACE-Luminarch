@@ -220,7 +220,7 @@ namespace ACE.Server.Entity
             var objects = DatabaseManager.World.GetCachedInstancesByLandblock(Id.Landblock);
             var shardObjects = Variation == Position.NormalWorld ? DatabaseManager.Shard.BaseDatabase.GetStaticObjectsByLandblock(Id.Landblock) : new List<Database.Models.Shard.Biota>(); // Luminarch: variations
             if (Variation != Position.NormalWorld) // Luminarch: variations
-                objects = VariationInstances.Copy(objects);
+                objects = VariationInstances.Load(this, objects);
 
             var factoryObjects = WorldObjectFactory.CreateNewWorldObjects(objects, shardObjects);
 
@@ -287,6 +287,8 @@ namespace ACE.Server.Entity
         /// </summary>
         private void SpawnEncounters()
         {
+            if (!SpawnsEncounters) return; // Luminarch: variations
+
             // get the encounter spawns for this landblock
             var encounters = DatabaseManager.World.GetCachedEncountersByLandblock(Id.Landblock);
 

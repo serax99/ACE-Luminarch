@@ -5,6 +5,7 @@ using System.Linq;
 using ACE.Database;
 using ACE.Database.Models.World;
 using ACE.Entity.Enum;
+using ACE.Server.Entity;
 using ACE.Server.Managers;
 
 namespace ACE.Server.Factories
@@ -14,6 +15,19 @@ namespace ACE.Server.Factories
     /// </summary>
     public static class VariationInstances
     {
+        /// <summary>
+        /// The instances for a landblock of a variation: its own ones if it has any, or else those of the normal world
+        /// </summary>
+        public static List<LandblockInstance> Load(Landblock landblock, List<LandblockInstance> normal)
+        {
+            var own = landblock.Variation > 0 ? VariationDatabase.Get(landblock.Id.Landblock, landblock.Variation) : null;
+            var instances = Copy(own?.Instances ?? normal);
+
+            landblock.SetInstances(instances, own != null, own?.Encounters ?? true);
+
+            return instances;
+        }
+
         /// <summary>
         /// Copies the instances of the normal world. The copies have temporary guids, and are linked to each other as the originals are.<para />
         /// Houses are left out: a house has one owner, and is known everywhere by its guid.
@@ -43,6 +57,7 @@ namespace ACE.Server.Factories
                 AnglesY = i.AnglesY,
                 AnglesZ = i.AnglesZ,
                 IsLinkChild = i.IsLinkChild,
+                PortalVariation = i.PortalVariation,
                 LastModified = i.LastModified,
                 LandblockInstanceLink = i.LandblockInstanceLink.Where(l => guids.ContainsKey(l.ChildGuid)).Select(l => new LandblockInstanceLink
                 {
@@ -54,7 +69,7 @@ namespace ACE.Server.Factories
             }).ToList();
         }
 
-        private static bool IsHousing(WeenieType? type)
+        public static bool IsHousing(WeenieType? type)
         {
             return type is WeenieType.House or WeenieType.SlumLord or WeenieType.Hook or WeenieType.Storage or WeenieType.HousePortal or WeenieType.BootSpot;
         }

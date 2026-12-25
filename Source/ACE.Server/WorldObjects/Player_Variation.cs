@@ -29,5 +29,14 @@ namespace ACE.Server.WorldObjects
 
             return true;
         }
+
+        /// <summary>
+        /// After a teleport, ACE waits a second before it sends the objects around the player.
+        /// By then the player can have left for another variation.
+        /// </summary>
+        private bool IsInOtherVariation(WorldObject wo)
+        {
+            return wo.CurrentLandblock != null && wo.Location != null && Location != null && !Location.InSameVariation(wo.Location);
+        }
     }
 }

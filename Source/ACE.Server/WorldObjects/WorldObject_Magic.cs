@@ -1009,7 +1009,7 @@ namespace ACE.Server.WorldObjects
                     if (!result.Success && result.Message != null)
                         player.Session.Network.EnqueueSend(result.Message);
 
-                    if (tiePortal.NoTie || !result.Success)
+                    if (tiePortal.NoTie || targetPortal.DestinationVariation != null || !result.Success) // Luminarch: variations
                     {
                         player.Session.Network.EnqueueSend(new GameEventWeenieError(player.Session, WeenieError.YouCannotLinkToThatPortal));
                         break;

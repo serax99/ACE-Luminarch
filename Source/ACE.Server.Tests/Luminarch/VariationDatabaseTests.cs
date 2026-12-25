@@ -9,6 +9,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using ACE.Common;
 using ACE.Database;
+using ACE.Database.Models.World;
 using ACE.Entity;
 using ACE.Entity.Enum;
 using ACE.Entity.Enum.Properties;
@@ -18,6 +19,8 @@ using ACE.Server.Managers;
 using ACE.Server.Physics.Managers;
 using ACE.Server.Tests.Physics.Library;
 using ACE.Server.WorldObjects;
+
+using HousePortal = ACE.Server.WorldObjects.HousePortal;
 
 namespace ACE.Server.Tests.Luminarch
 {
@@ -263,6 +266,134 @@ namespace ACE.Server.Tests.Luminarch
         }
 
         /// <summary>
+        /// What a list of instances looks like, whatever its guids are
+        /// </summary>
+        private static List<string> Describe(List<LandblockInstance> instances)
+        {
+            var wcids = instances.ToDictionary(i => i.Guid, i => i.WeenieClassId);
+
+            return instances.Select(i => $"{i.WeenieClassId} {i.ObjCellId:X8} {i.OriginX} {i.OriginY} {i.OriginZ} {i.AnglesW} {i.AnglesX} {i.AnglesY} {i.AnglesZ} {i.IsLinkChild} {i.PortalVariation} > " +
+                string.Join(",", i.LandblockInstanceLink.Select(l => wcids[l.ChildGuid]).Order())).Order().ToList();
+        }
+
+        [TestMethod]
+        [DataRow(Dungeon)]
+        [DataRow(Town)]
+        public void AVariationKeepsItsOwnObjects(ushort id)
+        {
+            const int variation = 30;
+
+            VariationDatabase.Remove(id, variation);
+
+            try
+            {
+                var landblock = Load(id, variation);
+                var other = Load(id, variation + 1);
+                Assert.IsFalse(landblock.HasOwnInstances);
+                CollectionAssert.AreEqual(Describe(other.Instances), Describe(landblock.Instances));
+
+                // take one away, move one, let one lead elsewhere, and add one
+                var instances = landblock.Instances;
+                Assert.IsTrue(instances.Any(i => i.LandblockInstanceLink.Count > 0), "nothing is linked here");
+                instances.Remove(instances.First(i => !i.IsLinkChild && i.LandblockInstanceLink.Count == 0));
+                instances[0].OriginX += 0.25f;
+                instances[1].PortalVariation = 4;
+                instances.AddRange(VariationInstances.Copy([instances.First(i => !i.IsLinkChild && i.LandblockInstanceLink.Count == 0)]));
+
+                VariationDatabase.Save(id, variation, instances, true);
+                VariationDatabase.Save(id, variation, instances, true);     // again, over the first
+                var expected = Describe(instances);
+
+                Unload(landblock);
+                var again = Load(id, variation);
+
+                Assert.IsTrue(again.HasOwnInstances);
+                Assert.IsTrue(again.SpawnsEncounters);
+                CollectionAssert.AreEqual(expected, Describe(again.Instances));
+                Assert.IsTrue(again.Instances.All(i => VariationGuids.IsTemporary(new ObjectGuid(i.Guid))));
+
+                CollectionAssert.AreEqual(Describe(other.Instances), Describe(VariationInstances.Copy(DatabaseManager.World.GetCachedInstancesByLandblock(id))), "the normal world has changed");
+                Assert.IsTrue(VariationDatabase.GetLandblocks().Any(l => l.Landblock == id && l.Variation == variation));
+                Assert.IsNull(VariationDatabase.Get(id, variation + 1));
+
+                // and back to the normal world's
+                VariationDatabase.Remove(id, variation);
+                Unload(again);
+                var reset = Load(id, variation);
+
+                Assert.IsFalse(reset.HasOwnInstances);
+                CollectionAssert.AreEqual(Describe(other.Instances), Describe(reset.Instances));
+            }
+            finally
+            {
+                VariationDatabase.Remove(id, variation);
+            }
+        }
+
+        [TestMethod]
+        public void AnEmptiedLandblockHasNothing()
+        {
+            const int variation = 40;
+
+            ushort id;
+            using (var context = new WorldDbContext())
+            {
+                var placed = context.LandblockInstance.Select(i => i.Landblock.Value).Distinct().ToHashSet();
+                id = (ushort)context.Encounter.GroupBy(e => e.Landblock).Where(g => g.Count() > 5).Select(g => g.Key).ToList().Order().First(l => placed.Contains(l));
+            }
+
+            var full = Load(id, variation + 1);
+
+            VariationDatabase.Save(id, variation, [], false);
+
+            try
+            {
+                var empty = Load(id, variation);
+                Run(3);
+
+                Assert.IsGreaterThan(5, full.GetAllWorldObjectsForDiagnostics().Count);
+                Assert.IsEmpty(empty.GetAllWorldObjectsForDiagnostics());
+            }
+            finally
+            {
+                VariationDatabase.Remove(id, variation);
+            }
+        }
+
+        [TestMethod]
+        public void APortalOfTheNormalWorldLeadsToItsVariation()
+        {
+            var portal = Placed(Load(Town, 0)).OfType<Portal>().First(p => !p.NoRecall && p is not HousePortal);
+
+            try
+            {
+                Assert.IsNull(portal.DestinationVariation);
+                VariationPortals.Set(portal, 6);
+                Assert.AreEqual((portal.WeenieClassId, 6), VariationDatabase.GetPortals().Where(p => p.Guid == portal.Guid.Full).Select(p => (p.WeenieClassId, p.Variation)).Single());
+
+                VariationPortals.Apply(portal, portal.CurrentLandblock);
+                Assert.AreEqual(6, portal.DestinationVariation);
+                Assert.IsTrue(portal.NoRecall);
+
+                // its copy is another portal
+                Assert.IsTrue(Placed(Load(Town, 1)).OfType<Portal>().All(p => p.DestinationVariation == null));
+
+                // still placed: kept. No longer placed: forgotten
+                VariationPortals.RemoveMissing(Town, DatabaseManager.World.GetCachedInstancesByLandblock(Town));
+                Assert.IsTrue(VariationDatabase.GetPortals().Any(p => p.Guid == portal.Guid.Full));
+                VariationPortals.RemoveMissing(Town, []);
+                Assert.IsFalse(VariationDatabase.GetPortals().Any(p => p.Guid == portal.Guid.Full));
+            }
+            finally
+            {
+                VariationPortals.Set(portal, null);
+                portal.SetDestinationVariation(null);
+            }
+
+            Assert.IsFalse(portal.NoRecall);
+        }
+
+        /// <summary>
         /// The lifestone, the places for recalls, and so on
         /// </summary>
         [TestMethod]
@@ -301,7 +432,7 @@ namespace ACE.Server.Tests.Luminarch
         public void CopiesFromAllOverTheWorldAreComplete()
         {
             List<ushort> ids;
-            using (var context = new ACE.Database.Models.World.WorldDbContext())
+            using (var context = new WorldDbContext())
                 ids = context.LandblockInstance.Select(i => i.Landblock.Value).Distinct().ToList().Order().Where((_, i) => i % 50 == 0).Select(i => (ushort)i).ToList();
 
             Assert.IsGreaterThan(20, ids.Count);

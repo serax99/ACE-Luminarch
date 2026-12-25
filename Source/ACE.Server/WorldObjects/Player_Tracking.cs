@@ -56,6 +56,8 @@ namespace ACE.Server.WorldObjects
             if (worldObject == null || worldObject.Guid == Guid)
                 return;
 
+            if (IsInOtherVariation(worldObject)) return; // Luminarch: variations
+
             // If Visibility is true, do not send object to client, object is meant for server side only, unless Adminvision is true.
             if (worldObject.Visibility && !Adminvision)
                 return;

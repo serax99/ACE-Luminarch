@@ -52,6 +52,9 @@ namespace ACE.Server.Tests.Luminarch
             Assert.IsTrue(copy[1].IsLinkChild);
             Assert.AreEqual((1f, 2f, 3f, 1f, 4f, 5f, 6f), (copy[0].OriginX, copy[0].OriginY, copy[0].OriginZ, copy[0].AnglesW, copy[0].AnglesX, copy[0].AnglesY, copy[0].AnglesZ));
 
+            source[0].PortalVariation = 5;
+            Assert.AreEqual(5, VariationInstances.Copy(source, _ => true)[0].PortalVariation);
+
             // the cached originals are as they were
             CollectionAssert.AreEqual(new uint[] { 0x78A02000, 0x78A02001, 0x78A02002, 0x78A02003 }, source.Select(i => i.Guid).ToArray());
             CollectionAssert.AreEqual(new uint[] { 0x78A02001, 0x78A02002 }, source[0].LandblockInstanceLink.Select(l => l.ChildGuid).ToArray());

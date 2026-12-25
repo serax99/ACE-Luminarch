@@ -1,6 +1,6 @@
 # Variations plan
 
-Status: steps 1 to 4 are done. They have been played with the game client. Based on upstream commit 6c95d966 (2026-12-24).
+Status: steps 1 to 5 are done. They have been played with the game client. Based on upstream commit 6c95d966 (2026-12-24).
 
 ## Goal
 
@@ -53,6 +53,8 @@ ask for the right copy.
   without it won't compile, so it can't quietly use the normal world.
 - `LandblockManager.GetLandblock` and `IsLoaded` without a variation mean the normal world. Houses use them. The compiler
   can't catch a mistake there, so check new uses after an update.
+- ACE waits a second after a teleport before it sends the objects around the player. `Player.TrackObject` skips those of a variation
+  the player has left by then.
 - `AdjustCell` caches cells by dungeon number, so its key must include the variation.
 - Landblock groups decide what may run on separate threads. A group must hold only one variation.
 
@@ -78,10 +80,41 @@ server keeps one table of physics objects by ID. So:
 - Houses, and everything linked to them, are not loaded in variations. Rooms that only a house's owner may enter follow the
   normal world's house.
 
-For now every variation is filled with the normal world's objects. Step 5 makes that a choice.
+## Building a permanent variation
 
-Until step 5, don't use the commands that change placed objects, such as `/createinst` and `/removeinst`, inside a variation. They
-work on the normal world's data.
+A landblock of a variation is in one of two states:
+
+- **It follows the normal world.** It has the normal world's objects, including any change made there later. This is the start.
+- **It has its own objects.** The first change to a placed object copies the landblock's whole list to the shard database. From then on
+  only that list counts, so anything can be added, moved or removed, and changes in the normal world no longer show up here.
+
+This replaces the choice between three sources that was planned: there is only one kind of list to edit, links included.
+
+ACE's own commands do the editing. `/createinst`, `/removeinst`, `/nudge` and `/rotate` work on the variation the admin is in.
+`/variation` adds the rest:
+
+| Command | What it does |
+|---|---|
+| `/variation` | Tells where you are, and whether this landblock has its own objects |
+| `/variation list` | Lists the landblocks that have their own objects |
+| `/variation empty` | Removes all placed objects and random encounters from this landblock |
+| `/variation reset` | Makes this landblock follow the normal world again |
+| `/variation portal <number>` | Makes the last appraised portal lead to a variation. `0` is the normal world, `off` the default |
+
+Limits:
+
+- `/addenc` and `/removeenc` are refused in a variation. Random encounters are all those of the normal world, or none.
+- Houses and their parts can't be placed in a variation.
+- Objects in a variation are only in the shard database. ACE also writes a `.sql` file for each change to the normal world, but not here.
+
+### Where portals lead
+
+1. To the variation chosen with `/variation portal`, if there is one.
+2. Otherwise, a portal in a variation that leads to its own landblock stays in that variation. An example is one between two floors.
+3. All others lead to the normal world.
+
+A portal with a chosen variation can't be recalled or tied to. ACE saves only which kind of portal it was, so a recall would lead to
+the normal world.
 
 ## Saved data
 
@@ -90,8 +123,9 @@ ACE's world update recreates the world database, so nothing of ours can live the
 | Data | Where |
 |---|---|
 | Variation of a saved position (characters, corpses, dropped items) | Column `variation` on the shard table `biota_properties_position` (done in step 3) |
-| Objects placed in a permanent variation | New shard table `variation_landblock_instance` |
-| Portals that lead to a variation | New shard table `variation_portal` |
+| Landblocks with their own objects in a variation | Shard table `variation_landblock` |
+| Those objects, and the links between them | Shard tables `variation_landblock_instance` and `variation_landblock_instance_link` |
+| Portals of the normal world that lead to a variation | Shard table `variation_portal` |
 
 The server adds the column itself at startup, from `Database/Updates/Shard`. It came earlier than planned: without it, an item
 dropped in a variation would also have appeared in the normal world, as a duplicate.
@@ -99,9 +133,6 @@ dropped in a variation would also have appeared in the normal world, as a duplic
 Every saved position keeps its variation, not only an object's location. So a player who used a lifestone in a variation comes back
 to that lifestone, in that variation, after dying anywhere. A player bound to a lifestone in the normal world comes back there, and
 the corpse stays in the variation where the player died. Step 6 must keep players from binding to a lifestone in a private run.
-
-A permanent variation can start from the normal world's objects, from only its own, or from both. That choice is stored per
-variation and landblock.
 
 Private runs don't survive a restart. These cases need fixed answers:
 
@@ -122,7 +153,7 @@ code and is untested. Until the switch, our edits to the old engine should only 
 ## Differences from Leaftide
 
 - **Fewer edits to upstream files.** Leaftide's variation code appears in 94 files that upstream also has, partly because other
-  features are mixed in. After step 4 we have edited 36, with about 190 lines added, plus 4 of its test files. The first estimate was 35 to 45 in all. Three
+  features are mixed in. After step 5 we have edited 38, with about 208 lines added, plus 4 of its test files. The first estimate was 35 to 45 in all. Two
   steps remain, so expect the top of that range, or a little over.
 - **"Not stated" and "normal world" are different.** Leaftide treats them the same, so a forgotten variation can silently
   send something to the normal world.
@@ -139,7 +170,7 @@ Each step ends with a working server and can be merged alone.
 | 2. Landblocks and physics (done) | Separate landblocks per variation, lookups, groups, unloading | Tests show two copies loaded, with objects that don't see or hit each other |
 | 3. Travel and contents (done) | Temporary IDs, object loading, admin command `/televar`, clearing the old copy's objects from a player's view | Two players in different copies of a dungeon can't see, hear or hit each other |
 | 4. Saving (done) | Login, corpses and lifestones | Logging out and dying in a permanent variation work across a restart |
-| 5. Permanent variations | The two tables, portals, admin commands to place objects | An admin can build a variation in game and link a portal to it |
+| 5. Permanent variations (done) | The two tables, portals, admin commands to place objects | An admin can build a variation in game and link a portal to it |
 | 6. Private runs | Create, enter, close, exit point | Many runs open and close with no landblocks or IDs left behind |
 | 7. Everything else | Range checks, broadcasts, fellowships, generators | Every place that compares landblock numbers has been reviewed |
 

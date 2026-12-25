@@ -1297,10 +1297,12 @@ namespace ACE.Server.Command.Handlers.Processors
                 return;
             }
 
+            if (!VariationEditing.MayPlace(session, weenie, parameters)) return; // Luminarch: variations
+
             // clear any cached instances for this landblock
             DatabaseManager.World.ClearCachedInstancesByLandblock(landblock);
 
-            var instances = DatabaseManager.World.GetCachedInstancesByLandblock(landblock);
+            var instances = VariationEditing.GetInstances(session.Player, landblock); // Luminarch: variations
 
             // for link mode, ensure parent guid instance exists
             WorldObject parentObj = null;
@@ -1325,7 +1327,7 @@ namespace ACE.Server.Command.Handlers.Processors
                 }
             }
 
-            var nextStaticGuid = GetNextStaticGuid(landblock, instances);
+            var nextStaticGuid = VariationEditing.NextGuid(session.Player) ?? GetNextStaticGuid(landblock, instances); // Luminarch: variations
 
             var maxStaticGuid = firstStaticGuid | 0xFFF;
 
@@ -1354,7 +1356,7 @@ namespace ACE.Server.Command.Handlers.Processors
                 }
             }
 
-            if (nextStaticGuid > maxStaticGuid)
+            if (nextStaticGuid > maxStaticGuid && !VariationGuids.IsTemporary(new ObjectGuid(nextStaticGuid))) // Luminarch: variations
             {
                 session.Network.EnqueueSend(new GameMessageSystemChat($"Landblock {landblock:X4} has reached the maximum # of static guids", ChatMessageType.Broadcast));
                 return;
@@ -1427,6 +1429,8 @@ namespace ACE.Server.Command.Handlers.Processors
         /// </summary>
         public static void SyncInstances(Session session, ushort landblock, List<LandblockInstance> instances)
         {
+            if (VariationEditing.Save(session, landblock, instances)) return; // Luminarch: variations
+
             // serialize to .sql file
             var contentFolder = VerifyContentFolder(session, false);
 
@@ -1557,7 +1561,7 @@ namespace ACE.Server.Command.Handlers.Processors
                     guid = staticGuid.Value;
             }
 
-            var instances = DatabaseManager.World.GetCachedInstancesByLandblock(landblock);
+            var instances = VariationEditing.GetInstances(wo, landblock); // Luminarch: variations
 
             var instance = instances.FirstOrDefault(i => i.Guid == guid);
 
@@ -1666,6 +1670,8 @@ namespace ACE.Server.Command.Handlers.Processors
         [CommandHandler("addenc", AccessLevel.Developer, CommandHandlerFlag.RequiresWorld, 1, "Spawns a new wcid or classname in the current outdoor cell as an encounter", "<wcid or classname>")]
         public static void HandleAddEncounter(Session session, params string[] parameters)
         {
+            if (VariationEditing.RefuseEncounters(session)) return; // Luminarch: variations
+
             var param = parameters[0];
 
             Weenie weenie = null;
@@ -1849,6 +1855,8 @@ namespace ACE.Server.Command.Handlers.Processors
         [CommandHandler("removeenc", AccessLevel.Developer, CommandHandlerFlag.RequiresWorld, "Removes the last appraised object from the encounters table")]
         public static void HandleRemoveEnc(Session session, params string[] parameters)
         {
+            if (VariationEditing.RefuseEncounters(session)) return; // Luminarch: variations
+
             var obj = CommandHandlerHelper.GetLastAppraisedObject(session);
 
             if (obj == null)
@@ -2839,10 +2847,10 @@ namespace ACE.Server.Command.Handlers.Processors
             var nudge = dir * amount;
 
             // get landblock for static guid
-            var landblock_id = (ushort)(obj.Guid.Full >> 12);
+            var landblock_id = VariationEditing.LandblockOf(obj); // Luminarch: variations
 
             // get instances for landblock
-            var instances = DatabaseManager.World.GetCachedInstancesByLandblock(landblock_id);
+            var instances = VariationEditing.GetInstances(obj, landblock_id); // Luminarch: variations
 
             // find instance
             var instance = instances.FirstOrDefault(i => i.Guid == obj.Guid.Full);
@@ -3057,10 +3065,10 @@ namespace ACE.Server.Command.Handlers.Processors
             newRotation = Quaternion.Normalize(newRotation);
 
             // get landblock for static guid
-            var landblock_id = (ushort)(obj.Guid.Full >> 12);
+            var landblock_id = VariationEditing.LandblockOf(obj); // Luminarch: variations
 
             // get instances for landblock
-            var instances = DatabaseManager.World.GetCachedInstancesByLandblock(landblock_id);
+            var instances = VariationEditing.GetInstances(obj, landblock_id); // Luminarch: variations
 
             // find instance
             var instance = instances.FirstOrDefault(i => i.Guid == obj.Guid.Full);
@@ -3162,10 +3170,10 @@ namespace ACE.Server.Command.Handlers.Processors
             var newRotation = Quaternion.Normalize(obj.PhysicsObj.Position.Frame.Orientation * q);
 
             // get landblock for static guid
-            var landblock_id = (ushort)(obj.Guid.Full >> 12);
+            var landblock_id = VariationEditing.LandblockOf(obj); // Luminarch: variations
 
             // get instances for landblock
-            var instances = DatabaseManager.World.GetCachedInstancesByLandblock(landblock_id);
+            var instances = VariationEditing.GetInstances(obj, landblock_id); // Luminarch: variations
 
             // find instance
             var instance = instances.FirstOrDefault(i => i.Guid == obj.Guid.Full);
