@@ -5,7 +5,7 @@ using ACE.Entity.Enum;
 
 namespace ACE.Entity
 {
-    public class Position
+    public partial class Position // Luminarch: variations
     {
         private LandblockId landblockId;
 
@@ -109,10 +109,10 @@ namespace ACE.Entity
             if (rotate180)
             {
                 var rotate = new Quaternion(0, 0, qz, qw) * Quaternion.CreateFromYawPitchRoll(0, 0, (float)Math.PI);
-                return new Position(LandblockId.Raw, PositionX + dx, PositionY + dy, PositionZ + bumpHeight, 0f, 0f, rotate.Z, rotate.W);
+                return new Position(LandblockId.Raw, PositionX + dx, PositionY + dy, PositionZ + bumpHeight, 0f, 0f, rotate.Z, rotate.W) { Variation = Variation }; // Luminarch: variations
             }
             else
-                return new Position(LandblockId.Raw, PositionX + dx, PositionY + dy, PositionZ + bumpHeight, 0f, 0f, qz, qw);
+                return new Position(LandblockId.Raw, PositionX + dx, PositionY + dy, PositionZ + bumpHeight, 0f, 0f, qz, qw) { Variation = Variation }; // Luminarch: variations
         }
 
         /// <summary>
@@ -215,6 +215,7 @@ namespace ACE.Entity
             LandblockId = new LandblockId(pos.LandblockId.Raw);
             Pos = pos.Pos;
             Rotation = pos.Rotation;
+            Variation = pos.Variation; // Luminarch: variations
         }
 
         public Position(uint blockCellID, float newPositionX, float newPositionY, float newPositionZ, float newRotationX, float newRotationY, float newRotationZ, float newRotationW, bool relativePos = false)
@@ -519,7 +520,7 @@ namespace ACE.Entity
 
         public bool Equals(Position p)
         {
-            return p != null && Cell == p.Cell && Pos.Equals(p.Pos) && Rotation.Equals(p.Rotation);
+            return p != null && Cell == p.Cell && Pos.Equals(p.Pos) && Rotation.Equals(p.Rotation) && InSameVariation(p); // Luminarch: variations
         }
     }
 }

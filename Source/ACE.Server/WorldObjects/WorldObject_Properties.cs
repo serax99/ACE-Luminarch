@@ -783,6 +783,9 @@ namespace ACE.Server.WorldObjects
                 position.AttemptToFixRotation(this, positionType);
             }
 
+            if (position != null && positionType == PositionType.Location)
+                StateLocationVariation(position); // Luminarch: variations
+
             positionCache[positionType] = position;
 
             return position;
@@ -809,6 +812,9 @@ namespace ACE.Server.WorldObjects
                     RemovePosition(positionType);
                 else
                 {
+                    if (positionType == PositionType.Location)
+                        StateLocationVariation(position); // Luminarch: variations
+
                     positionCache[positionType] = position;
 
                     Biota.SetPosition(positionType, position, BiotaDatabaseLock);
@@ -838,7 +844,7 @@ namespace ACE.Server.WorldObjects
             try
             {
                 foreach (var kvp in Biota.PropertiesPosition)
-                    results[kvp.Key] = new Position(kvp.Value.ObjCellId, kvp.Value.PositionX, kvp.Value.PositionY, kvp.Value.PositionZ, kvp.Value.RotationX, kvp.Value.RotationY, kvp.Value.RotationZ, kvp.Value.RotationW);
+                    results[kvp.Key] = new Position(kvp.Value.ObjCellId, kvp.Value.PositionX, kvp.Value.PositionY, kvp.Value.PositionZ, kvp.Value.RotationX, kvp.Value.RotationY, kvp.Value.RotationZ, kvp.Value.RotationW) { Variation = kvp.Value.Variation }; // Luminarch: variations
             }
             finally
             {

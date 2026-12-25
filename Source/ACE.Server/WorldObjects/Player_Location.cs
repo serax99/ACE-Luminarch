@@ -654,6 +654,7 @@ namespace ACE.Server.WorldObjects
         public void Teleport(Position _newPosition, bool fromPortal = false)
         {
             var newPosition = new Position(_newPosition);
+            newPosition.StateVariation(Position.NormalWorld); // Luminarch: variations
             //newPosition.PositionZ += 0.005f;
             newPosition.PositionZ += 0.005f * (ObjScale ?? 1.0f);
 
@@ -881,6 +882,7 @@ namespace ACE.Server.WorldObjects
             location.RotationY = lifestone.RotationY;
             location.RotationZ = lifestone.RotationZ;
             location.RotationW = lifestone.RotationW;
+            location.Variation = lifestone.Variation; // Luminarch: variations
 
             playerWasMovedFromNoLogLandblock = true;
 

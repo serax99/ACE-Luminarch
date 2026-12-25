@@ -1,6 +1,6 @@
 # Variations plan
 
-Status: proposed. No variation code has been written. Based on upstream commit 6c95d966 (2026-12-24).
+Status: step 1 is done. Based on upstream commit 6c95d966 (2026-12-24).
 
 ## Goal
 
@@ -29,6 +29,13 @@ Two rules cover the 230 or so places that create a position without knowing abou
    never sends a variation, so ordinary movement can't change it.
 2. **Teleporting goes to the normal world** unless the destination states a variation. Existing portals, recalls and
    lifestones therefore work unchanged.
+
+An object's `Location` always states its variation: `WorldObject` fills it in when a location is loaded or set. Without that,
+putting a location back after a temporary change, as `Teleport` does, could pick up the wrong variation.
+
+An object that has no location yet starts in the normal world unless told otherwise. So code that creates an object next to
+another one must copy the variation. `GeneratorProfile`, `ActivateLinks`, `Game` and `ACEPosition()` don't yet: that is part
+of steps 2 and 3.
 
 The game client knows nothing about variations. To it, every copy is the same place.
 
@@ -102,7 +109,7 @@ Each step ends with a working server and can be merged alone.
 
 | Step | Work | Done when |
 |---|---|---|
-| 1. Position | Add the value, the two rules, copying and equality | Unit tests pass. Nothing changes in game |
+| 1. Position (done) | Add the value, the two rules, copying and equality | Unit tests pass. Nothing changes in game |
 | 2. Landblocks and physics | Separate landblocks per variation, lookups, groups, unloading | Tests show two copies loaded, with objects that don't see or hit each other |
 | 3. Travel and contents | Temporary IDs, object loading, admin command `/televar` | Two players in different copies of a dungeon can't see, hear or hit each other |
 | 4. Saving | Shard column, login, corpses | Logging out and dying in a permanent variation work across a restart |
