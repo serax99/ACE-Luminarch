@@ -32,7 +32,9 @@ namespace ACE.Server.Factories
 
             var source = run?.Source ?? landblock.Variation;
             var own = source > 0 ? VariationDatabase.Get(landblock.Id.Landblock, source) : null;
-            var instances = Copy(own?.Instances ?? normal);
+
+            // Every challenge of the Proving Grounds is a fresh copy, so its chests would be full each time
+            var instances = Copy(own?.Instances ?? normal, i => DatabaseManager.World.GetCachedWeenie(i.WeenieClassId)?.WeenieType is var type && !IsHousing(type) && !(run?.IsTrial == true && type == WeenieType.Chest));
 
             landblock.SetInstances(instances, own != null, own?.Encounters ?? true);
 

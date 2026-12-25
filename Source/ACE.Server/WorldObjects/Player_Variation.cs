@@ -3,6 +3,14 @@ using ACE.Server.Managers;
 
 namespace ACE.Server.WorldObjects
 {
+    partial class Creature
+    {
+        /// <summary>
+        /// Luminarch: Proving Grounds. Is this in a challenge?
+        /// </summary>
+        protected bool InTrial => Location != null && VariationRuns.Get(Location.VariationOrNormal)?.IsTrial == true;
+    }
+
     // Luminarch: variations. See Luminarch/VARIATIONS-PLAN.md
     partial class Player
     {
@@ -35,6 +43,11 @@ namespace ACE.Server.WorldObjects
         /// In most private runs a player who dies leaves no corpse, so loses no items, and gets no vitae
         /// </summary>
         private bool DiesWithoutPenalty => Location != null && VariationRuns.Get(Location.VariationOrNormal)?.DeathPenalty == false;
+
+        /// <summary>
+        /// Where a player who dies in a challenge goes, or null everywhere else
+        /// </summary>
+        private Position TrialExit => InTrial ? VariationRuns.Get(Location.VariationOrNormal).Exit : null;
 
         /// <summary>
         /// After a teleport, ACE waits a second before it sends the objects around the player.

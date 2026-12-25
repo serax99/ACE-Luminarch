@@ -11,6 +11,7 @@ its own documents and scripts. Everything outside it follows upstream unless lis
 - [ENLIGHTENMENT.md](ENLIGHTENMENT.md): giving up the level for lasting bonuses with `/enl`
 - [ATTRIBUTES.md](ATTRIBUTES.md): attributes, health, stamina and mana above their limit with `/attr`
 - [AUGMENTATIONS.md](AUGMENTATIONS.md): 13 augmentations bought with luminance with `/aug`
+- [PROVING-GROUNDS.md](PROVING-GROUNDS.md): challenges for one player, with rankings, with `/pg`
 - [CUSTOM-CONTENT.md](CUSTOM-CONTENT.md): our own items, monsters, quests and placed objects, and updating ACE's world
 
 ## Branches

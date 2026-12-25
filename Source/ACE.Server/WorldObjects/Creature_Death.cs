@@ -41,6 +41,8 @@ namespace ACE.Server.WorldObjects
             IsTurning = false;
             IsMoving = false;
 
+            if (InTrial && this is not Player) return GetDeathMessage(lastDamager, damageType, criticalHit); // Luminarch: Proving Grounds
+
             //QuestManager.OnDeath(lastDamager?.TryGetAttacker());
 
             if (KillQuest != null)
@@ -429,6 +431,8 @@ namespace ACE.Server.WorldObjects
         /// </summary>
         protected void CreateCorpse(DamageHistoryInfo killer, bool hadVitae = false)
         {
+            if (InTrial && this is not Player) return; // Luminarch: Proving Grounds
+
             if (NoCorpse)
             {
                 if (killer != null && killer.IsOlthoiPlayer) return;

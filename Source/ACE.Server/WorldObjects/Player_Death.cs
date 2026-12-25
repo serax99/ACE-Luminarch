@@ -210,7 +210,7 @@ namespace ACE.Server.WorldObjects
             if (!IsPKLiteDeath(topDamager) && !DiesWithoutPenalty) // Luminarch: variations
                 InflictVitaePenalty();
 
-            if (IsPKDeath(topDamager) || AugmentationSpellsRemainPastDeath == 0)
+            if (!InTrial && (IsPKDeath(topDamager) || AugmentationSpellsRemainPastDeath == 0)) // Luminarch: Proving Grounds
             {
                 var msgPurgeEnchantments = new GameEventMagicPurgeEnchantments(Session);
                 EnchantmentManager.RemoveAllEnchantments();
@@ -220,7 +220,7 @@ namespace ACE.Server.WorldObjects
             {
                 var msgPurgeBadEnchantments = new GameEventMagicPurgeBadEnchantments(Session);
                 EnchantmentManager.RemoveAllBadEnchantments();
-                Session.Network.EnqueueSend(msgPurgeBadEnchantments, new GameMessageSystemChat("Your augmentation prevents the tides of death from ripping away your current enchantments!", ChatMessageType.Broadcast));
+                Session.Network.EnqueueSend(msgPurgeBadEnchantments, new GameMessageSystemChat(InTrial ? "You keep your enchantments in this challenge." : "Your augmentation prevents the tides of death from ripping away your current enchantments!", ChatMessageType.Broadcast));
             }
 
             // wait for the death animation to finish
@@ -250,7 +250,7 @@ namespace ACE.Server.WorldObjects
         public void ThreadSafeTeleportOnDeath()
         {
             // teleport to sanctuary or best location
-            var newPosition = Sanctuary ?? Instantiation ?? Location;
+            var newPosition = TrialExit ?? Sanctuary ?? Instantiation ?? Location; // Luminarch: Proving Grounds
 
             WorldManager.ThreadSafeTeleport(this, newPosition, new ActionEventDelegate(() =>
             {

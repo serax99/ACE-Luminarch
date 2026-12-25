@@ -31,6 +31,11 @@ namespace ACE.Server.Entity
         public bool DeathPenalty { get; }
 
         /// <summary>
+        /// Is this a challenge? Then players who die here return to the exit and keep their good enchantments, and monsters give no experience or loot.
+        /// </summary>
+        public bool IsTrial { get; set; }
+
+        /// <summary>
         /// When the run was made, or a player was last seen in it
         /// </summary>
         public DateTime LastUsed { get; set; } = DateTime.UtcNow;

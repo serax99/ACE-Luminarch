@@ -545,6 +545,8 @@ namespace ACE.Server.Managers
                 ("aug_command", new Property<bool>(true, "if TRUE, players can use /aug to buy augmentations with luminance")), // Luminarch: augmentations
                 ("bank_pays_vendors", new Property<bool>(true, "if TRUE, vendors take the pyreals a player has no coins for from the bank")), // Luminarch: bank
                 ("bank_transfers", new Property<bool>(true, "if TRUE, players can send what they have in the bank to the bank of others")), // Luminarch: bank
+                ("challenge_broadcast", new Property<bool>(true, "if TRUE, everybody is told about a new record in the Proving Grounds")), // Luminarch: Proving Grounds
+                ("challenge_command", new Property<bool>(true, "if TRUE, players can start the challenges of the Proving Grounds with /pg start. FALSE leaves only the portals")), // Luminarch: Proving Grounds
                 ("chess_enabled", new Property<bool>(true, "if FALSE then chess will be disabled")),
                 ("use_cloak_proc_custom_scale", new Property<bool>(false, "If TRUE, the calculation for cloak procs will be based upon the values set by the server oeprator.")),
                 ("client_movement_formula", new Property<bool>(false, "If enabled, server uses DoMotion/StopMotion self-client movement methods instead of apply_raw_movement")),

@@ -278,6 +278,8 @@ namespace ACE.Server.WorldObjects
 #if DEBUG
             // player.Session.Network.EnqueueSend(new GameMessageSystemChat("Portal sending player to destination", ChatMessageType.System));
 #endif
+            if (Challenges.UsePortal(player, this)) return; // Luminarch: Proving Grounds
+
             var portalDest = new Position(Destination);
             StateVariation(portalDest); // Luminarch: variations
             AdjustDungeon(portalDest);
