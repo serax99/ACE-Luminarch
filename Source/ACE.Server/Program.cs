@@ -219,6 +219,7 @@ namespace ACE.Server
 
             log.LogInformation("Starting PropertyManager...");
             PropertyManager.Initialize();
+            LevelCap.Initialize(); // Luminarch: level cap
 
             log.LogInformation("Initializing GuidManager...");
             GuidManager.Initialize();

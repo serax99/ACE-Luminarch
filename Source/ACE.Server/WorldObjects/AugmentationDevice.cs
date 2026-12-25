@@ -125,6 +125,7 @@ namespace ACE.Server.WorldObjects
 
             // consume xp
             player.AvailableExperience -= AugmentationCost;
+            player.AddAvailableExperience(0); // Luminarch: level cap
 
             // consume augmentation gem
             player.TryConsumeFromInventoryWithNetworking(this, 1);

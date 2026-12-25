@@ -545,7 +545,7 @@ namespace ACE.Server.Entity
             // based on each fellowship member's level
             else
             {
-                var levelXPSum = FellowshipRules.GetXpSharers(this, player, xpType).Select(p => p.GetXPToNextLevel(p.Level.Value)).Sum(); // Luminarch: fellowships
+                var levelXPSum = FellowshipRules.GetXpSharers(this, player, xpType).Sum(p => (double)p.GetXPToNextLevel(p.Level.Value)); // Luminarch: fellowships, level cap
 
                 foreach (var member in fellowshipMembers.Values)
                 {

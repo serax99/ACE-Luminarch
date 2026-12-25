@@ -555,7 +555,7 @@ namespace ACE.Server.Command.Handlers
         {
             foreach (var kvp in AdditionalCredits.Reverse())
                 if (level >= kvp.Key)
-                    return kvp.Value;
+                    return kvp.Value + LevelCap.GetAddedSkillCredits(level); // Luminarch: level cap
 
             return 0;
         }
@@ -914,6 +914,9 @@ namespace ACE.Server.Command.Handlers
                 long vitalXP = 0;
                 long skillXP = 0;
                 long augXP = 0;
+
+                if (totalXP >= Player.MaxAvailableExperience) // Luminarch: level cap
+                    continue;
 
                 long diffXP = Math.Min(0, player.GetProperty(PropertyInt64.VerifyXp) ?? 0);
 

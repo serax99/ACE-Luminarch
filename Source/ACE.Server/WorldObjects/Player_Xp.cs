@@ -92,18 +92,10 @@ namespace ACE.Server.WorldObjects
             var xpTable = DatManager.PortalDat.XpTable;
 
             var maxLevel = GetMaxLevel();
-            var maxLevelXp = xpTable.CharacterLevelXPList.Last();
 
-            if (Level != maxLevel)
+            if (Level < maxLevel) // Luminarch: level cap
             {
-                var addAmount = amount;
-
-                var amountLeftToEnd = (long)maxLevelXp - TotalExperience ?? 0;
-                if (amount > amountLeftToEnd)
-                    addAmount = amountLeftToEnd;
-
-                AvailableExperience += addAmount;
-                TotalExperience += addAmount;
+                AddExperience(amount); // Luminarch: level cap
 
                 var xpTotalUpdate = new GameMessagePrivateUpdatePropertyInt64(this, PropertyInt64.TotalExperience, TotalExperience ?? 0);
                 var xpAvailUpdate = new GameMessagePrivateUpdatePropertyInt64(this, PropertyInt64.AvailableExperience, AvailableExperience ?? 0);
@@ -207,9 +199,7 @@ namespace ACE.Server.WorldObjects
             if (level < 1 || level > maxLevel)
                 return null;
 
-            var levelTotalXP = DatManager.PortalDat.XpTable.CharacterLevelXPList[(int)level];
-
-            return (long)levelTotalXP - TotalExperience.Value;
+            return -GetExperienceAbove((int)level); // Luminarch: level cap
         }
 
         /// <summary>
@@ -221,8 +211,7 @@ namespace ACE.Server.WorldObjects
             if (Level >= maxLevel)
                 return 0;
 
-            var nextLevelTotalXP = DatManager.PortalDat.XpTable.CharacterLevelXPList[Level.Value + 1];
-            return nextLevelTotalXP - (ulong)TotalExperience.Value;
+            return (ulong)Math.Max(0, -GetExperienceAbove(Level.Value + 1)); // Luminarch: level cap
         }
 
         /// <summary>
@@ -261,10 +250,7 @@ namespace ACE.Server.WorldObjects
             levelA = Math.Clamp(levelA, 1, maxLevel - 1);
             levelB = Math.Clamp(levelB, 1, maxLevel);
 
-            var levelA_totalXP = DatManager.PortalDat.XpTable.CharacterLevelXPList[levelA];
-            var levelB_totalXP = DatManager.PortalDat.XpTable.CharacterLevelXPList[levelB];
-
-            return levelB_totalXP - levelA_totalXP;
+            return (ulong)GetExperienceBetween(levelA, levelB); // Luminarch: level cap
         }
 
         public ulong GetXPToNextLevel(int level)
@@ -287,7 +273,7 @@ namespace ACE.Server.WorldObjects
             bool creditEarned = false;
 
             // increases until the correct level is found
-            while ((ulong)(TotalExperience ?? 0) >= xpTable.CharacterLevelXPList[(Level ?? 0) + 1])
+            while (GetExperienceAbove((Level ?? 0) + 1) >= 0) // Luminarch: level cap
             {
                 Level++;
 
@@ -328,7 +314,8 @@ namespace ACE.Server.WorldObjects
                             break;
                         }
                     }
-                    message += $"\nYou will earn another skill credit at level {nextLevelWithCredits}.";
+                    if (nextLevelWithCredits > 0) // Luminarch: level cap
+                        message += $"\nYou will earn another skill credit at level {nextLevelWithCredits}.";
                 }
 
                 if (Fellowship != null)
@@ -357,6 +344,7 @@ namespace ACE.Server.WorldObjects
                 return false;
 
             AvailableExperience -= amount;
+            AddAvailableExperience(0); // Luminarch: level cap
 
             if (sendNetworkUpdate)
                 Session.Network.EnqueueSend(new GameMessagePrivateUpdatePropertyInt64(this, PropertyInt64.AvailableExperience, AvailableExperience ?? 0));
@@ -392,7 +380,7 @@ namespace ACE.Server.WorldObjects
         /// </summary>
         public void RefundXP(long amount)
         {
-            AvailableExperience += amount;
+            AddAvailableExperience(amount); // Luminarch: level cap
 
             var xpUpdate = new GameMessagePrivateUpdatePropertyInt64(this, PropertyInt64.AvailableExperience, AvailableExperience ?? 0);
             Session.Network.EnqueueSend(xpUpdate);
@@ -416,7 +404,7 @@ namespace ACE.Server.WorldObjects
                 if (verifyXp < 0)
                 {
                     // add to character's total XP
-                    TotalExperience -= verifyXp;
+                    FullExperience -= verifyXp; // Luminarch: level cap
 
                     CheckForLevelup();
                 }

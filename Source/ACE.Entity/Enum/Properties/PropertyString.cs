@@ -8,6 +8,8 @@ namespace ACE.Entity.Enum.Properties
     public enum PropertyString : ushort
     {
         Undef                          = 0,
+        FullExperience                 = 45000, // Luminarch: level cap. All experience of a player, once TotalExperience can't count further
+        ExperienceReserve              = 45001, // Luminarch: level cap. Unspent experience that AvailableExperience can't hold
         [SendOnLogin]
         Name                           = 1,
         /// <summary>

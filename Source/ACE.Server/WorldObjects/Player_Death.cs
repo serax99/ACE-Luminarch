@@ -659,6 +659,7 @@ namespace ACE.Server.WorldObjects
                 return ThreadSafeRandom.Next(0, 1);
 
             // level 21+
+            level = Math.Min(level, LevelCap.RetailMaxLevel); // Luminarch: level cap
             var numItemsDropped = (level / 20) + ThreadSafeRandom.Next(0, 2);
 
             numItemsDropped = Math.Min(numItemsDropped, MaxItemsDropped);   // is this really a max cap?

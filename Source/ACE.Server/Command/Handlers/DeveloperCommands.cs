@@ -2659,7 +2659,7 @@ namespace ACE.Server.Command.Handlers
             var fellows = fellowship.GetFellowshipMembers();
 
             //var levelSum = fellows.Values.Select(f => f.Level.Value).Sum();
-            var levelXPSum = fellows.Values.Select(f => f.GetXPToNextLevel(f.Level.Value)).Sum();
+            var levelXPSum = fellows.Values.Sum(f => (double)f.GetXPToNextLevel(f.Level.Value)); // Luminarch: level cap
 
             // this should match up with the client
             foreach (var fellow in fellows.Values.OrderBy(f => f.Level))
@@ -3405,9 +3405,7 @@ namespace ACE.Server.Command.Handlers
 
             // get amount of unassigned xp required
             var currentLevel = session.Player.Level.Value;
-            var xpBetweenLevels = (long)session.Player.GetXPBetweenLevels(delevel, currentLevel);
-            var xpIntoCurrentLevel = session.Player.TotalExperience - (long)DatManager.PortalDat.XpTable.CharacterLevelXPList[currentLevel];
-            var unassignedXPRequired = xpBetweenLevels + xpIntoCurrentLevel;
+            var unassignedXPRequired = session.Player.GetExperienceAbove(delevel); // Luminarch: level cap
 
             session.Network.EnqueueSend(new GameMessageSystemChat($"Unassigned XP required: {unassignedXPRequired:N0}", ChatMessageType.Broadcast));
 
@@ -3440,14 +3438,14 @@ namespace ACE.Server.Command.Handlers
 
             session.Network.EnqueueSend(new GameMessageSystemChat($"Deleveling {session.Player.Name} to level {delevel}", ChatMessageType.Broadcast));
 
-            var newAvailableExperience = session.Player.AvailableExperience - unassignedXPRequired;
-            var newTotalExperience = session.Player.TotalExperience - unassignedXPRequired;
+            session.Player.SpendXP(unassignedXPRequired, false); // Luminarch: level cap
+            session.Player.FullExperience -= unassignedXPRequired; // Luminarch: level cap
 
             var newAvailableSkillCredits = session.Player.AvailableSkillCredits - skillCreditsRequired;
             var newTotalSkillCredits = session.Player.TotalSkillCredits - skillCreditsRequired;
 
-            session.Player.UpdateProperty(session.Player, PropertyInt64.AvailableExperience, newAvailableExperience);
-            session.Player.UpdateProperty(session.Player, PropertyInt64.TotalExperience, newTotalExperience);
+            session.Player.UpdateProperty(session.Player, PropertyInt64.AvailableExperience, session.Player.AvailableExperience);
+            session.Player.UpdateProperty(session.Player, PropertyInt64.TotalExperience, session.Player.TotalExperience);
 
             session.Player.UpdateProperty(session.Player, PropertyInt.AvailableSkillCredits, newAvailableSkillCredits);
             session.Player.UpdateProperty(session.Player, PropertyInt.TotalSkillCredits, newTotalSkillCredits);

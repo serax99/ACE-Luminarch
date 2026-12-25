@@ -234,6 +234,7 @@ namespace ACE.Server.Entity
             }
 
             player.AvailableExperience = 0;
+            player.ExperienceReserve = 0; // Luminarch: level cap
             player.Session.Network.EnqueueSend(new GameMessagePrivateUpdatePropertyInt64(player, PropertyInt64.AvailableExperience, 0));
 
             var heritageGroup = DatManager.PortalDat.CharGen.HeritageGroups[(uint)player.Heritage];

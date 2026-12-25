@@ -7,6 +7,7 @@ its own documents and scripts. Everything outside it follows upstream unless lis
 - [FELLOWSHIPS.md](FELLOWSHIPS.md): larger fellowships and `/fship`
 - [QUEST-BONUS.md](QUEST-BONUS.md): more experience for doing many different quests
 - [BANK.md](BANK.md): one bank for all characters of an account
+- [LEVELS.md](LEVELS.md): levels above 275
 
 ## Branches
 
