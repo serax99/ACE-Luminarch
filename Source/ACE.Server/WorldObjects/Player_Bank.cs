@@ -36,9 +36,17 @@ namespace ACE.Server.WorldObjects
         /// </summary>
         public int GetSpendable(uint currencyWcid)
         {
+            return IsOlthoiPlayer || !PropertyManager.GetBool("bank_pays_vendors").Item ? GetCarried(currencyWcid) : GetPayable(currencyWcid);
+        }
+
+        /// <summary>
+        /// How many of an item the player has in the packs, and in the bank or what can stand in for them there
+        /// </summary>
+        private int GetPayable(uint currencyWcid)
+        {
             var carried = GetCarried(currencyWcid);
 
-            if (IsOlthoiPlayer || !PropertyManager.GetBool("bank_pays_vendors").Item || GetBankPrice(currencyWcid) is not var (currency, units) || Bank.IsLocked(BankAccountId))
+            if (GetBankPrice(currencyWcid) is not var (currency, units) || Bank.IsLocked(BankAccountId))
                 return carried;
 
             var banked = Math.Min((Bank.GetBalance(BankAccountId, currency) ?? 0) / units, int.MaxValue);

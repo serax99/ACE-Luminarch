@@ -219,7 +219,7 @@ namespace ACE.Server.WorldObjects
 
             if (this is Player player)
             {
-                augBonus = player.AugmentationDamageBonus * 3;
+                augBonus = player.AugmentationDamageBonus * 3 + player.GetEnlightenmentDamageRating(); // Luminarch: enlightenment
                 lumAugBonus = player.LumAugDamageRating;
             }
 

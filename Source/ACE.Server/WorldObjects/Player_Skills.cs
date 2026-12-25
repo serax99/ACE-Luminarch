@@ -917,7 +917,7 @@ namespace ACE.Server.WorldObjects
             if (refund)
                 Session.Network.EnqueueSend(updateSkill, availableSkillCredits, new GameMessageSystemChat(msg, ChatMessageType.Broadcast));
             else
-                Session.Network.EnqueueSend(updateSkill, new GameMessageSystemChat(msg, ChatMessageType.Broadcast));
+                Session.Network.EnqueueSend(updateSkill); // Luminarch: enlightenment. Nothing was refunded, as the message says
 
             return true;
         }

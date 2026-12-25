@@ -556,6 +556,8 @@ namespace ACE.Server.Managers
                 ("fellow_busy_no_recruit", new Property<bool>(true, "if FALSE, fellows can be recruited while they are busy, different from retail")),
                 ("fellow_kt_killer", new Property<bool>(true, "if FALSE, fellowship kill tasks will share with the fellowship, even if the killer doesn't have the quest")),
                 ("fellow_kt_landblock", new Property<bool>(false, "if TRUE, fellowship kill tasks will share with landblock range (192 distance radius, or entire dungeon)")),
+                ("enlighten_command", new Property<bool>(true, "if TRUE, players can use /enl to be enlightened")), // Luminarch: enlightenment
+                ("enlighten_damage_rating", new Property<bool>(true, "if TRUE, enlightenments add to the damage rating of players")), // Luminarch: enlightenment
                 ("fellow_quest_bonus", new Property<bool>(false, "if TRUE, applies EvenShare formula to fellowship quest reward XP (300% max bonus, defaults to false in retail)")),
                 ("fellowship_count_in_range", new Property<bool>(true, "if TRUE, fellowship XP and luminance are divided among the members in range only. FALSE is as in retail: members out of range make the shares smaller")), // Luminarch: fellowships
                 ("fix_chest_missing_inventory_window", new Property<bool>(false, "Very non-standard fix. This fixes an acclient bug where unlocking a chest, and then quickly opening it before the client has received the Locked=false update from server can result in the chest opening, but with the chest inventory window not displaying. Bug has a higher chance of appearing with more network latency.")),
@@ -626,6 +628,8 @@ namespace ACE.Server.Managers
                 ("chat_requires_player_level", new Property<long>(0, "the level a player is required to have for global chat privileges")),
                 ("corpse_spam_limit", new Property<long>(15, "the number of corpses a player is allowed to leave on a landblock at one time")),
                 ("default_subscription_level", new Property<long>(1, "retail defaults to 1, 1 = standard subscription (same as 2 and 3), 4 grants ToD pre-order bonus item Asheron's Benediction")),
+                ("enlighten_level_step", new Property<long>(1, "how many levels more each enlightenment with /enl needs than the one before it")), // Luminarch: enlightenment
+                ("enlighten_min_level", new Property<long>(275, "the level the first enlightenment with /enl needs")), // Luminarch: enlightenment
                 ("fellowship_even_share_level", new Property<long>(50, "level when fellowship XP sharing is no longer restricted")),
                 ("fellowship_max_size", new Property<long>(29, "the most members a fellowship can have, from 2 to 100. Retail had 9")), // Luminarch: fellowships
                 ("level_skill_credit_interval", new Property<long>(5, "above level 275, players get a skill credit at every multiple of this level. 0 gives none. Used after a restart")), // Luminarch: level cap
@@ -659,6 +663,7 @@ namespace ACE.Server.Managers
                 ("chess_ai_start_time", new Property<double>(-1.0, "the number of seconds for the chess ai to start. defaults to -1 (disabled)")),
                 ("encounter_delay", new Property<double>(1800, "the number of seconds a generator profile for regions is delayed from returning to free slots")),
                 ("encounter_regen_interval", new Property<double>(600, "the number of seconds a generator for regions at which spawns its next set of objects")),
+                ("enlighten_xp_bonus", new Property<double>(0.1, "the XP and luminance each enlightenment adds. 0.1 is 10%")), // Luminarch: enlightenment
                 ("fast_missile_modifier", new Property<double>(1.2, "The speed multiplier applied to fast missiles. Defaults to retail value of 1.2")),
                 ("ignore_magic_armor_pvp_scalar", new Property<double>(1.0, "Scales the effectiveness of IgnoreMagicArmor (ie. hollow weapons) in pvp battles. 1.0 = full effectiveness / ignore all enchantments on armor (default), 0.5 = half effectiveness / use half enchantments from armor, 0.0 = no effectiveness / use full enchantments from armor")),
                 ("ignore_magic_resist_pvp_scalar", new Property<double>(1.0, "Scales the effectiveness of IgnoreMagicResist (ie. hollow weapons) in pvp battles. 1.0 = full effectiveness / ignore all resistances from life enchantments (default), 0.5 = half effectiveness / use half resistances from life enchantments, 0.0 = no effectiveness / use full resistances from life enchantments")),
