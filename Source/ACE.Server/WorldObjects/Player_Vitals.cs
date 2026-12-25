@@ -55,7 +55,7 @@ namespace ACE.Server.WorldObjects
                 {
                     // fireworks
                     PlayParticleEffect(PlayScript.WeddingBliss, Guid);
-                    suffix = $" and has reached its upper limit";
+                    suffix = $" and has reached its upper limit" + AttributeRanks.Hint; // Luminarch: attributes
                 }
 
                 var sound = new GameMessageSound(Guid, Sound.RaiseTrait);

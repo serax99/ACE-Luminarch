@@ -63,7 +63,7 @@ is the exact total. When it goes past that end, `TotalExperience` stays there, a
 Unspent experience works alike: `AvailableExperience` stops at 9.2 quintillion, and `Player.ExperienceReserve` is saved in `PropertyString` 45001.
 
 - New code that adds unspent experience calls `AddAvailableExperience`, and code that spends it calls `SpendXP`. Both keep the reserve right.
-- One purchase through `SpendXP` can't cost more than 9.2 quintillion. A feature with higher prices has to take the rest from the reserve itself.
+- One purchase through `SpendXP` can't cost more than 9.2 quintillion. For higher prices, use `SpendFullExperience`.
 - Enlightenment wipes the reserve along with the other unspent experience.
 - ACE's console command `verify-xp` skips characters with more than 9.2 quintillion experience in total.
 

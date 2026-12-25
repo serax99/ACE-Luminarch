@@ -82,7 +82,7 @@ namespace ACE.Server.WorldObjects
         public void AddAvailableExperience(long amount)
         {
             // /ungod restores the AvailableExperience from before /god, so the reserve has to stay the same
-            if (GodState?.StartsWith('1') == true)
+            if (IsInGodMode)
             {
                 AvailableExperience = ToLong(Int128.Min((Int128)(AvailableExperience ?? 0) + amount, MaxAvailableExperience));
                 return;
@@ -103,6 +103,26 @@ namespace ACE.Server.WorldObjects
                 toldAboutReserve = true;
                 Session?.Network.EnqueueSend(new GameMessageSystemChat("Your unassigned experience is full. What you earn now is saved in a reserve, which refills it when you spend. Type /xp to see all of it.", ChatMessageType.Advancement));
             }
+        }
+
+        public bool IsInGodMode => GodState?.StartsWith('1') == true;
+
+        /// <summary>
+        /// Spends any amount, also from the reserve. SpendXP stops at MaxAvailableExperience.
+        /// </summary>
+        public bool SpendFullExperience(Int128 amount)
+        {
+            var left = FullAvailableExperience - amount;
+
+            if (amount < 0 || left < 0 || IsInGodMode)
+                return false;
+
+            AvailableExperience = ToLong(Int128.Min(left, MaxAvailableExperience));
+            ExperienceReserve = left - AvailableExperience.Value;
+
+            Session.Network.EnqueueSend(new GameMessagePrivateUpdatePropertyInt64(this, PropertyInt64.AvailableExperience, AvailableExperience.Value));
+
+            return true;
         }
 
         /// <summary>

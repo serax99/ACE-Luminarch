@@ -541,6 +541,7 @@ namespace ACE.Server.Managers
                 ("chat_log_trade", new Property<bool>(false, "log trade chat")),
                 ("chat_log_townchans", new Property<bool>(false, "log advocate town chat")),
                 ("chat_requires_account_15days", new Property<bool>(false, "global chat privileges requires accounts to be 15 days or older")),
+                ("attr_command", new Property<bool>(true, "if TRUE, players can use /attr to raise attributes and vitals, also above the original limit")), // Luminarch: attributes
                 ("bank_pays_vendors", new Property<bool>(true, "if TRUE, vendors take the pyreals a player has no coins for from the bank")), // Luminarch: bank
                 ("bank_transfers", new Property<bool>(true, "if TRUE, players can send what they have in the bank to the bank of others")), // Luminarch: bank
                 ("chess_enabled", new Property<bool>(true, "if FALSE then chess will be disabled")),
@@ -628,6 +629,7 @@ namespace ACE.Server.Managers
                 ("chat_requires_player_level", new Property<long>(0, "the level a player is required to have for global chat privileges")),
                 ("corpse_spam_limit", new Property<long>(15, "the number of corpses a player is allowed to leave on a landblock at one time")),
                 ("default_subscription_level", new Property<long>(1, "retail defaults to 1, 1 = standard subscription (same as 2 and 3), 4 grants ToD pre-order bonus item Asheron's Benediction")),
+                ("attribute_max_rank", new Property<long>(0, "how often /attr can raise each attribute and vital. 0 is no limit. The original limits, 190 and 196, are always allowed")), // Luminarch: attributes
                 ("enlighten_level_step", new Property<long>(1, "how many levels more each enlightenment with /enl needs than the one before it")), // Luminarch: enlightenment
                 ("enlighten_min_level", new Property<long>(275, "the level the first enlightenment with /enl needs")), // Luminarch: enlightenment
                 ("fellowship_even_share_level", new Property<long>(50, "level when fellowship XP sharing is no longer restricted")),
@@ -663,6 +665,8 @@ namespace ACE.Server.Managers
                 ("chess_ai_start_time", new Property<double>(-1.0, "the number of seconds for the chess ai to start. defaults to -1 (disabled)")),
                 ("encounter_delay", new Property<double>(1800, "the number of seconds a generator profile for regions is delayed from returning to free slots")),
                 ("encounter_regen_interval", new Property<double>(600, "the number of seconds a generator for regions at which spawns its next set of objects")),
+                ("attribute_xp_growth", new Property<double>(0.077, "above the original limit, how much the total XP for an attribute rises with each point. 0.077 is 7.7%, 0 allows no more points")), // Luminarch: attributes
+                ("vital_xp_growth", new Property<double>(0.075, "above the original limit, how much the total XP for health, stamina or mana rises with each point. 0.075 is 7.5%, 0 allows no more points")), // Luminarch: attributes
                 ("enlighten_xp_bonus", new Property<double>(0.1, "the XP and luminance each enlightenment adds. 0.1 is 10%")), // Luminarch: enlightenment
                 ("fast_missile_modifier", new Property<double>(1.2, "The speed multiplier applied to fast missiles. Defaults to retail value of 1.2")),
                 ("ignore_magic_armor_pvp_scalar", new Property<double>(1.0, "Scales the effectiveness of IgnoreMagicArmor (ie. hollow weapons) in pvp battles. 1.0 = full effectiveness / ignore all enchantments on armor (default), 0.5 = half effectiveness / use half enchantments from armor, 0.0 = no effectiveness / use full enchantments from armor")),

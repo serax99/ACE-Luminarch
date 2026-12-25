@@ -9,6 +9,7 @@ its own documents and scripts. Everything outside it follows upstream unless lis
 - [BANK.md](BANK.md): one bank for all characters of an account
 - [LEVELS.md](LEVELS.md): levels above 275
 - [ENLIGHTENMENT.md](ENLIGHTENMENT.md): giving up the level for lasting bonuses with `/enl`
+- [ATTRIBUTES.md](ATTRIBUTES.md): attributes, health, stamina and mana above their limit with `/attr`
 
 ## Branches
 

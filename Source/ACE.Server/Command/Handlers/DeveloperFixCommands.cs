@@ -80,7 +80,7 @@ namespace ACE.Server.Command.Handlers
                     var rank = attr.Value.LevelFromCP;
 
                     // verify attribute rank
-                    var correctRank = Player.CalcAttributeRank(attr.Value.CPSpent);
+                    var correctRank = AttributeRanks.GetCorrectRank(Player.CalcAttributeRank(attr.Value.CPSpent), rank, DatManager.PortalDat.XpTable.AttributeXpList); // Luminarch: attributes
                     if (rank != correctRank)
                     {
                         Console.WriteLine($"{player.Name}'s {attr.Key} rank is {rank}, should be {correctRank}{fixStr}");
@@ -196,7 +196,7 @@ namespace ACE.Server.Command.Handlers
                     var rank = vital.Value.LevelFromCP;
 
                     // verify vital rank
-                    var correctRank = Player.CalcVitalRank(vital.Value.CPSpent);
+                    var correctRank = AttributeRanks.GetCorrectRank(Player.CalcVitalRank(vital.Value.CPSpent), rank, DatManager.PortalDat.XpTable.VitalXpList); // Luminarch: attributes
                     if (rank != correctRank)
                     {
                         Console.WriteLine($"{player.Name}'s {vital.Key} rank is {rank}, should be {correctRank}{fixStr}");
@@ -916,6 +916,10 @@ namespace ACE.Server.Command.Handlers
                 long augXP = 0;
 
                 if (totalXP >= Player.MaxAvailableExperience) // Luminarch: level cap
+                    continue;
+
+                // what they earned and spent doesn't add up, without anything being wrong
+                if (player.GetProperty(PropertyInt.Enlightenment) > 0 || AttributeRanks.HasRanksAboveTable(player.Biota)) // Luminarch: enlightenment, attributes
                     continue;
 
                 long diffXP = Math.Min(0, player.GetProperty(PropertyInt64.VerifyXp) ?? 0);
