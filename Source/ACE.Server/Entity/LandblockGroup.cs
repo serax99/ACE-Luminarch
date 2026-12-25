@@ -272,6 +272,9 @@ namespace ACE.Server.Entity
         {
             foreach (var value in landblocks)
             {
+                if (value.Variation != landblock.Variation) // Luminarch: variations
+                    return false;
+
                 var distance = Math.Max(
                 Math.Abs(value.Id.LandblockX - landblock.Id.LandblockX),
                 Math.Abs(value.Id.LandblockY - landblock.Id.LandblockY));

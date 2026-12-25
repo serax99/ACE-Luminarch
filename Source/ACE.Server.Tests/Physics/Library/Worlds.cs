@@ -57,7 +57,7 @@ namespace ACE.Server.Tests.Physics.Library
         /// </summary>
         public static OldLandblock OldLandblock(uint landblockId)
         {
-            return OldLScape.get_landblock(landblockId | 0xFFFF);
+            return OldLScape.get_landblock(landblockId | 0xFFFF, 0);
         }
 
         /// <summary>
@@ -131,7 +131,7 @@ namespace ACE.Server.Tests.Physics.Library
             {
                 var cellId = (sample.Id & 0xFFFF0000) | (uint)(0x100 + i);
 
-                oldRooms.Add((OldEnvCell)OldLScape.get_landcell(cellId));
+                oldRooms.Add((OldEnvCell)OldLScape.get_landcell(cellId, 0));
                 rooms.Add((EnvCell)world.GetLandCell(cellId));
             }
 

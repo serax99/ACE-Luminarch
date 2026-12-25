@@ -176,11 +176,14 @@ namespace ACE.Server.Entity
         }
 
 
-        public Landblock(LandblockId id)
+        public int Variation { get; } // Luminarch: variations
+
+        public Landblock(LandblockId id, int variation = Position.NormalWorld) // Luminarch: variations
         {
             //log.DebugFormat("Landblock({0:X8})", (id.Raw | 0xFFFF));
 
             Id = id;
+            Variation = variation; // Luminarch: variations
 
             CellLandblock = DatManager.CellDat.ReadFromDat<CellLandblock>(Id.Raw | 0xFFFF);
             LandblockInfo = DatManager.CellDat.ReadFromDat<LandblockInfo>((uint)Id.Landblock << 16 | 0xFFFE);
@@ -188,13 +191,20 @@ namespace ACE.Server.Entity
             lastActiveTime = DateTime.UtcNow;
 
             var cellLandblock = DBObj.GetCellLandblock(Id.Raw | 0xFFFF);
-            PhysicsLandblock = new Physics.Common.Landblock(cellLandblock);
+            PhysicsLandblock = new Physics.Common.Landblock(cellLandblock) { Variation = variation }; // Luminarch: variations
         }
 
         public void Init(bool reload = false)
         {
             if (!reload)
                 PhysicsLandblock.PostInit();
+
+            // Luminarch: variations. A copy starts empty: the objects of the normal world have fixed guids, and can't be loaded twice.
+            if (Variation != Position.NormalWorld)
+            {
+                CreateWorldObjectsCompleted = true;
+                return;
+            }
 
             Task.Run(() =>
             {
@@ -302,7 +312,7 @@ namespace ACE.Server.Entity
 
                     wo.Location = new Position(pos.ObjCellID, pos.Frame.Origin, pos.Frame.Orientation);
 
-                    var sortCell = LScape.get_landcell(pos.ObjCellID) as SortCell;
+                    var sortCell = LScape.get_landcell(pos.ObjCellID, Variation) as SortCell; // Luminarch: variations
                     if (sortCell != null && sortCell.has_building())
                     {
                         wo.Destroy();
@@ -1256,7 +1266,7 @@ namespace ACE.Server.Entity
             actionQueue.Clear();
 
             // remove physics landblock
-            LScape.unload_landblock(landblockID);
+            LScape.unload_landblock(landblockID, Variation); // Luminarch: variations
 
             PhysicsLandblock.release_shadow_objs();
             PhysicsLandblock.release_static_objs();

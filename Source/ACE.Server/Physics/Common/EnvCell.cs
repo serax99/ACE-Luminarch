@@ -121,7 +121,7 @@ namespace ACE.Server.Physics.Common
             {
                 var blockCellID = ID & 0xFFFF0000 | visibleCellID;
                 if (VisibleCells.ContainsKey(blockCellID)) continue;
-                var cell = (EnvCell)LScape.get_landcell(blockCellID);
+                var cell = (EnvCell)LScape.get_landcell(blockCellID, Variation); // Luminarch: variations
                 VisibleCells.Add(visibleCellID, cell);
             }
         }
@@ -220,7 +220,7 @@ namespace ACE.Server.Physics.Common
             return null;
         }
 
-        public new EnvCell GetVisible(uint cellID)
+        public EnvCell GetVisible(uint cellID) // Luminarch: variations
         {
             EnvCell envCell = null;
             VisibleCells.TryGetValue(cellID, out envCell);
@@ -403,9 +403,9 @@ namespace ACE.Server.Physics.Common
             }
         }
 
-        public static ObjCell get_visible(uint cellID)
+        public static ObjCell get_visible(uint cellID, int variation) // Luminarch: variations
         {
-            var cell = (EnvCell)LScape.get_landcell(cellID);
+            var cell = (EnvCell)LScape.get_landcell(cellID, variation); // Luminarch: variations
             return cell.VisibleCells.Values.First();
         }
 
@@ -432,7 +432,7 @@ namespace ACE.Server.Physics.Common
             if (envCell == null)
                 return false;
 
-            return ID == envCell.ID;
+            return ID == envCell.ID && Variation == envCell.Variation; // Luminarch: variations
         }
 
         public override int GetHashCode()

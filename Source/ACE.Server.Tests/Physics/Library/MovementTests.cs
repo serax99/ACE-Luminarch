@@ -2362,7 +2362,7 @@ namespace ACE.Server.Tests.Physics.Library
                     Both(actor, name,
                         () =>
                         {
-                            var oldCell = OldLScape.get_landcell(pos.Cell);
+                            var oldCell = OldLScape.get_landcell(pos.Cell, 0);
                             var cell = world.GetLandCell(pos.Cell);
 
                             SameBits.Assert(oldCell != null, cell != null, what + ": the cell of the place is there");

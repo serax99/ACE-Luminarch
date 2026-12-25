@@ -819,6 +819,7 @@ namespace ACE.Server.Physics.Animation
         private static void ResetPosition(Position position)
         {
             position.ObjCellID = 0;
+            position.Variation = 0; // Luminarch: variations
             position.Frame.Origin = Vector3.Zero;
             position.Frame.Orientation = Quaternion.Identity;
         }

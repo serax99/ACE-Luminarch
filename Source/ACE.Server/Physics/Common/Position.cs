@@ -13,6 +13,7 @@ namespace ACE.Server.Physics.Common
     {
         public uint ObjCellID;
         public AFrame Frame;
+        public int Variation; // Luminarch: variations
 
         public uint Landblock => ObjCellID >> 16;
 
@@ -48,12 +49,14 @@ namespace ACE.Server.Physics.Common
 
             ObjCellID = p.ObjCellID;
             Frame = new AFrame(p.Frame);
+            Variation = p.Variation; // Luminarch: variations
         }
 
         public Position(ACE.Entity.Position p)
         {
             ObjCellID = p.Cell;
             Frame = new AFrame(p.Pos, p.Rotation);
+            Variation = p.VariationOrNormal; // Luminarch: variations
         }
 
         public void Init()
@@ -65,6 +68,7 @@ namespace ACE.Server.Physics.Common
         {
             ObjCellID = p.ObjCellID;
             Frame = p.Frame;
+            Variation = p.Variation; // Luminarch: variations
         }
 
         public Vector3 LocalToLocal(Position pos, Vector3 offset)
@@ -246,7 +250,7 @@ namespace ACE.Server.Physics.Common
         {
             var dungeonID = blockCellID >> 16;
 
-            var adjustCell = AdjustCell.Get(dungeonID);
+            var adjustCell = AdjustCell.Get(dungeonID, Variation); // Luminarch: variations
             if (adjustCell == null)
             {
                 //Console.WriteLine("Position: couldn't find ObjCellID for indoor cell " + blockCellID.ToString("X8"));
@@ -285,7 +289,7 @@ namespace ACE.Server.Physics.Common
 
         public bool Equals(Position pos)
         {
-            return ObjCellID == pos.ObjCellID && Frame.Equals(pos.Frame);
+            return ObjCellID == pos.ObjCellID && Frame.Equals(pos.Frame) && Variation == pos.Variation; // Luminarch: variations
         }
 
         public override string ToString()

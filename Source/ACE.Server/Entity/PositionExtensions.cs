@@ -50,6 +50,7 @@ namespace ACE.Server.Entity
             {
                 var iPos = new Position();
                 iPos.LandblockId = p.LandblockId;
+                iPos.Variation = p.Variation; // Luminarch: variations
                 iPos.Pos = new Vector3(pos.X, pos.Y, pos.Z);
                 iPos.Rotation = p.Rotation;
                 iPos.LandblockId = new LandblockId(GetCell(iPos));
@@ -66,6 +67,7 @@ namespace ACE.Server.Entity
 
             var position = new Position();
             position.LandblockId = new LandblockId((byte)blockX, (byte)blockY);
+            position.Variation = p.Variation; // Luminarch: variations
             position.PositionX = localX;
             position.PositionY = localY;
             position.PositionZ = pos.Z;
@@ -92,7 +94,7 @@ namespace ACE.Server.Entity
 
                 // outside - could be on landscape, in building, or underground cave
                 var cellID = GetOutdoorCell(p);
-                var landcell = LScape.get_landcell(cellID) as LandCell;
+                var landcell = LScape.get_landcell(cellID, p.VariationOrNormal) as LandCell; // Luminarch: variations
 
                 if (landcell == null)
                     return cellID;
@@ -117,7 +119,7 @@ namespace ACE.Server.Entity
                     // are we below ground? if so, search all of the indoor cells for this landblock
                     if (terrainPos.Z > p.Pos.Z)
                     {
-                        var landblock = LScape.get_landblock(p.LandblockId.Raw);
+                        var landblock = LScape.get_landblock(p.LandblockId.Raw, p.VariationOrNormal); // Luminarch: variations
                         var envCells = landblock.get_envcells();
                         foreach (var envCell in envCells)
                             if (envCell.point_in_cell(p.Pos))
@@ -155,7 +157,7 @@ namespace ACE.Server.Entity
         /// </summary>
         private static uint GetIndoorCell(this Position p)
         {
-            var adjustCell = AdjustCell.Get(p.Landblock);
+            var adjustCell = AdjustCell.Get(p.Landblock, p.VariationOrNormal); // Luminarch: variations
             var envCell = adjustCell.GetCell(p.Pos);
             if (envCell != null)
                 return envCell.Value;
@@ -244,7 +246,7 @@ namespace ACE.Server.Entity
             pos.PositionZ = pos.GetTerrainZ();
 
             // adjust to building height, if applicable
-            var sortCell = LScape.get_landcell(pos.Cell) as SortCell;
+            var sortCell = LScape.get_landcell(pos.Cell, pos.VariationOrNormal) as SortCell; // Luminarch: variations
             if (sortCell != null && sortCell.has_building())
             {
                 var building = sortCell.Building;
@@ -283,10 +285,10 @@ namespace ACE.Server.Entity
 
         public static float GetTerrainZ(this Position p)
         {
-            var landblock = LScape.get_landblock(p.LandblockId.Raw);
+            var landblock = LScape.get_landblock(p.LandblockId.Raw, p.VariationOrNormal); // Luminarch: variations
 
             var cellID = GetOutdoorCell(p);
-            var landcell = (LandCell)LScape.get_landcell(cellID);
+            var landcell = (LandCell)LScape.get_landcell(cellID, p.VariationOrNormal); // Luminarch: variations
 
             if (landcell == null)
                 return p.Pos.Z;
@@ -308,7 +310,7 @@ namespace ACE.Server.Entity
         {
             if (p.Indoors) return true;
 
-            var landcell = (LandCell)LScape.get_landcell(p.Cell);
+            var landcell = (LandCell)LScape.get_landcell(p.Cell, p.VariationOrNormal); // Luminarch: variations
 
             Physics.Polygon walkable = null;
             var terrainPoly = landcell.find_terrain_poly(p.Pos, ref walkable);
@@ -329,7 +331,7 @@ namespace ACE.Server.Entity
 
         public static Position ACEPosition(this Physics.Common.Position pos)
         {
-            return new Position(pos.ObjCellID, pos.Frame.Origin, pos.Frame.Orientation);
+            return new Position(pos.ObjCellID, pos.Frame.Origin, pos.Frame.Orientation) { Variation = pos.Variation }; // Luminarch: variations
         }
 
         public static Physics.Common.Position PhysPosition(this Position pos)

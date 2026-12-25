@@ -586,7 +586,7 @@ namespace ACE.Server.Tests.Physics.Library
                     ((Player)actor.WorldObject).LastContact = !inputs.Chance(3);
 
                     var blockCell = obj.Position.Cell;
-                    var oldCell = OldLScape.get_landcell(pos.Cell);
+                    var oldCell = OldLScape.get_landcell(pos.Cell, 0);
                     var cell = world.GetLandCell(pos.Cell);
                     var expected = false;
                     var actual = false;
@@ -835,7 +835,7 @@ namespace ACE.Server.Tests.Physics.Library
             ((Player)actor.WorldObject).LastContact = !inputs.Chance(3);
 
             var blockCell = obj.Position.Cell;
-            var oldCell = OldLScape.get_landcell(pos.Cell);
+            var oldCell = OldLScape.get_landcell(pos.Cell, 0);
             var cell = world.GetLandCell(pos.Cell);
             var expected = false;
             var actual = false;

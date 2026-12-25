@@ -9,6 +9,7 @@ namespace ACE.Server.Physics.Common
         public bool LoadCells;
         public Dictionary<uint, ObjCell> Cells;
         public int NumCells;
+        public int Variation; // Luminarch: variations
 
         public CellArray()
         {

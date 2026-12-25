@@ -192,7 +192,7 @@ namespace ACE.Server.WorldObjects
             // exclude linkspots from spawning
             if (WeenieClassId == 10762) return true;
 
-            var cell = LScape.get_landcell(Location.Cell);
+            var cell = LScape.get_landcell(Location.Cell, Location.VariationOrNormal); // Luminarch: variations
             if (cell == null)
             {
                 PhysicsObj.DestroyObject();
@@ -201,9 +201,11 @@ namespace ACE.Server.WorldObjects
             }
 
             PhysicsObj.Position.ObjCellID = cell.ID;
+            PhysicsObj.Position.Variation = cell.Variation; // Luminarch: variations
 
             var location = new Physics.Common.Position();
             location.ObjCellID = cell.ID;
+            location.Variation = cell.Variation; // Luminarch: variations
             location.Frame.Origin = Location.Pos;
             location.Frame.Orientation = Location.Rotation;
 
@@ -228,6 +230,7 @@ namespace ACE.Server.WorldObjects
         public void SyncLocation()
         {
             Location.LandblockId = new LandblockId(PhysicsObj.Position.ObjCellID);
+            Location.Variation = PhysicsObj.Position.Variation; // Luminarch: variations
 
             // skip ObjCellID check when updating from physics
             // TODO: update to newer version of ACE.Entity.Position
@@ -751,12 +754,12 @@ namespace ACE.Server.WorldObjects
         {
             if (pos == null) return false;
 
-            var landblock = LScape.get_landblock(pos.Cell);
+            var landblock = LScape.get_landblock(pos.Cell, pos.VariationOrNormal); // Luminarch: variations
             if (landblock == null || !landblock.HasDungeon) return false;
 
             var dungeonID = pos.Cell >> 16;
 
-            var adjustCell = AdjustCell.Get(dungeonID);
+            var adjustCell = AdjustCell.Get(dungeonID, pos.VariationOrNormal); // Luminarch: variations
             var cellID = adjustCell.GetCell(pos.Pos);
 
             if (cellID != null && pos.Cell != cellID.Value)
@@ -772,7 +775,7 @@ namespace ACE.Server.WorldObjects
         {
             if (pos == null) return false;
 
-            var landblock = LScape.get_landblock(pos.Cell);
+            var landblock = LScape.get_landblock(pos.Cell, pos.VariationOrNormal); // Luminarch: variations
             if (landblock == null || !landblock.HasDungeon) return false;
 
             var dungeonID = pos.Cell >> 16;

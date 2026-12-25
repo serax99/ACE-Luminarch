@@ -24,11 +24,11 @@ namespace ACE.Server.Physics.Common
             StabList = bldPortal.StabList;
         }
 
-        public EnvCell GetOtherCell(uint landblockID)
+        public EnvCell GetOtherCell(uint landblockID, int variation) // Luminarch: variations
         {
             var blockCellID = landblockID & 0xFFFF0000 | OtherCellId;
 
-            return (EnvCell)LScape.get_landcell(blockCellID);
+            return (EnvCell)LScape.get_landcell(blockCellID, variation); // Luminarch: variations
         }
 
         public void add_to_stablist(ref List<ushort> stabList, ref uint maxSize, ref uint stabNum)

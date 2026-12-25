@@ -16,6 +16,11 @@ namespace ACE.Entity
         public int? Variation { get; set; }
 
         /// <summary>
+        /// The variation to look things up in: the normal world when this position doesn't state one
+        /// </summary>
+        public int VariationOrNormal => Variation ?? NormalWorld;
+
+        /// <summary>
         /// Gives a position that doesn't state its variation the one passed in. A stated variation is kept.
         /// </summary>
         public void StateVariation(int variation)

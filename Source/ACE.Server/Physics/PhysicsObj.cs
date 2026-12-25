@@ -283,10 +283,10 @@ namespace ACE.Server.Physics
             if (cellID < 0x100)
             {
                 LandDefs.AdjustToOutside(position);
-                return ObjCell.GetVisible(position.ObjCellID);
+                return ObjCell.GetVisible(position.ObjCellID, position.Variation); // Luminarch: variations
             }
 
-            var visibleCell = (EnvCell)ObjCell.GetVisible(position.ObjCellID);
+            var visibleCell = (EnvCell)ObjCell.GetVisible(position.ObjCellID, position.Variation); // Luminarch: variations
             if (visibleCell == null) return null;
 
             var point = position.LocalToGlobal(low_pt);
@@ -301,7 +301,7 @@ namespace ACE.Server.Physics
                 return null;
 
             position.adjust_to_outside();
-            return ObjCell.GetVisible(position.ObjCellID);
+            return ObjCell.GetVisible(position.ObjCellID, position.Variation); // Luminarch: variations
         }
 
         public bool CacheHasPhysicsBSP()
@@ -1461,7 +1461,7 @@ namespace ACE.Server.Physics
                     LandDefs.AdjustToOutside(newPos);
 
                     // ensure walkable slope
-                    var landcell = (LandCell)LScape.get_landcell(newPos.ObjCellID);
+                    var landcell = (LandCell)LScape.get_landcell(newPos.ObjCellID, newPos.Variation); // Luminarch: variations
 
                     Polygon walkable = null;
                     var terrainPoly = landcell.find_terrain_poly(newPos.Frame.Origin, ref walkable);
@@ -1472,11 +1472,11 @@ namespace ACE.Server.Physics
                     // compare: rabbits occasionally spawning in buildings in yaraq,
                     // vs. lich tower @ 3D31FFFF
 
-                    var sortCell = LScape.get_landcell(newPos.ObjCellID) as SortCell;
+                    var sortCell = LScape.get_landcell(newPos.ObjCellID, newPos.Variation) as SortCell; // Luminarch: variations
                     if (sortCell == null || !sortCell.has_building())
                     {
                         // set to ground pos
-                        var landblock = LScape.get_landblock(newPos.ObjCellID);
+                        var landblock = LScape.get_landblock(newPos.ObjCellID, newPos.Variation); // Luminarch: variations
                         var groundZ = landblock.GetZ(newPos.Frame.Origin) + 0.05f;
 
                         if (Math.Abs(newPos.Frame.Origin.Z - groundZ) > ScatterThreshold_Z)
@@ -1502,7 +1502,7 @@ namespace ACE.Server.Physics
                 }
                 if (indoors)
                 {
-                    var landblock = LScape.get_landblock(newPos.ObjCellID);
+                    var landblock = LScape.get_landblock(newPos.ObjCellID, newPos.Variation); // Luminarch: variations
                     var envcells = landblock.get_envcells();
                     var found = false;
                     foreach (var envCell in envcells)
@@ -1709,6 +1709,7 @@ namespace ACE.Server.Physics
             JumpedThisFrame = false;
             var newPos = scratchNewPos ??= new Position();
             newPos.ObjCellID = Position.ObjCellID;
+            newPos.Variation = Position.Variation; // Luminarch: variations
             UpdatePositionInternal(quantum, ref newPos.Frame);
 
             if (PartArray != null && PartArray.GetNumSphere() != 0)
@@ -2411,13 +2412,14 @@ namespace ACE.Server.Physics
                 child.enter_cell(newCell);
 
             CurCell = newCell;
+            Position.Variation = newCell.Variation; // Luminarch: variations
             Position.ObjCellID = newCell.ID;        // warning: Position will be in an inconsistent state here, until set_frame() is run!
             if (PartArray != null && !State.HasFlag(PhysicsState.ParticleEmitter))
                 PartArray.SetCellID(newCell.ID);
 
             if (!DatObject && newCell != null)
             {
-                CurLandblock = LScape.get_landblock(newCell.ID);
+                CurLandblock = LScape.get_landblock(newCell.ID, newCell.Variation); // Luminarch: variations
                 if (CurLandblock != null)
                     CurLandblock.add_server_object(this);
             }
@@ -2428,6 +2430,7 @@ namespace ACE.Server.Physics
             //Console.WriteLine($"{Name}.enter_cell_server({newCell.ID:X8})");
 
             enter_cell(newCell);
+            RequestPos.Variation = newCell.Variation; // Luminarch: variations
             RequestPos.ObjCellID = newCell.ID;      // document this control flow better
 
             // sync location for initial CO
@@ -3532,11 +3535,12 @@ namespace ACE.Server.Physics
         public void set_current_pos(Position newPos)
         {
             Position.ObjCellID = newPos.ObjCellID;
+            Position.Variation = newPos.Variation; // Luminarch: variations
             Position.Frame = new AFrame(newPos.Frame);
 
-            if (CurCell == null || CurCell.ID != Position.ObjCellID)
+            if (CurCell == null || CurCell.ID != Position.ObjCellID || CurCell.Variation != Position.Variation) // Luminarch: variations
             {
-                var newCell = LScape.get_landcell(newPos.ObjCellID);
+                var newCell = LScape.get_landcell(newPos.ObjCellID, newPos.Variation); // Luminarch: variations
 
                 if (WeenieObj.WorldObject is Player player && player.LastContact && newCell is LandCell landCell)
                 {
@@ -3959,10 +3963,12 @@ namespace ACE.Server.Physics
 
             if (CurCell == null)
             {
-                CurCell = LScape.get_landcell(blockCellID);
+                CurCell = LScape.get_landcell(blockCellID, cell?.Variation ?? Position.Variation); // Luminarch: variations
                 if (CurCell == null)
                     return;
             }
+
+            RequestPos.Variation = cell?.Variation ?? CurCell.Variation; // Luminarch: variations
 
             if (cell == null)
                 RequestPos.ObjCellID = RequestPos.GetCell(CurCell.ID);
@@ -4095,6 +4101,7 @@ namespace ACE.Server.Physics
                 PartArray.SetCellID(pos.ObjCellID);
 
             set_cell_id(pos.ObjCellID);
+            Position.Variation = pos.Variation; // Luminarch: variations
             set_frame(pos.Frame);
         }
 

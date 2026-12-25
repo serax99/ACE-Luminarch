@@ -418,6 +418,8 @@ namespace ACE.Server.WorldObjects
             // possible bug: while teleporting, client can still send AutoPos packets from old landblock
             if (Teleporting && !forceUpdate) return false;
 
+            StateLocationVariation(newPosition); // Luminarch: variations
+
             // pre-validate movement
             if (!ValidateMovement(newPosition))
             {
@@ -436,7 +438,7 @@ namespace ACE.Server.WorldObjects
                 {
                     var distSq = Location.SquaredDistanceTo(newPosition);
 
-                    if (distSq > PhysicsGlobals.EpsilonSq)
+                    if (distSq > PhysicsGlobals.EpsilonSq || !Location.InSameVariation(newPosition)) // Luminarch: variations
                     {
                         /*var p = new Physics.Common.Position(newPosition);
                         var dist = PhysicsObj.Position.Distance(p);
@@ -462,7 +464,7 @@ namespace ACE.Server.WorldObjects
                                 verifyContact = true;
                         }
 
-                        var curCell = LScape.get_landcell(newPosition.Cell);
+                        var curCell = LScape.get_landcell(newPosition.Cell, newPosition.VariationOrNormal); // Luminarch: variations
                         if (curCell != null)
                         {
                             //if (PhysicsObj.CurCell == null || curCell.ID != PhysicsObj.CurCell.ID)
@@ -505,7 +507,7 @@ namespace ACE.Server.WorldObjects
 
                 if (!success) return false;
 
-                var landblockUpdate = Location.Cell >> 16 != newPosition.Cell >> 16;
+                var landblockUpdate = Location.Cell >> 16 != newPosition.Cell >> 16 || !Location.InSameVariation(newPosition); // Luminarch: variations
 
                 Location = newPosition;
 
@@ -557,7 +559,7 @@ namespace ACE.Server.WorldObjects
 
                 if (CurrentLandblock.IsDungeon)
                 {
-                    var destBlock = LScape.get_landblock(newPosition.Cell);
+                    var destBlock = LScape.get_landblock(newPosition.Cell, newPosition.Variation ?? Location.VariationOrNormal); // Luminarch: variations
                     if (destBlock != null && destBlock.IsDungeon)
                         return false;
                 }
@@ -580,7 +582,7 @@ namespace ACE.Server.WorldObjects
 
             var landblockUpdate = blockcell << 16 != CurrentLandblock.Id.Landblock;
 
-            Location = new ACE.Entity.Position(blockcell, pos, rotate);
+            Location = new ACE.Entity.Position(blockcell, pos, rotate) { Variation = PhysicsObj.Position.Variation }; // Luminarch: variations
 
             return landblockUpdate;
         }

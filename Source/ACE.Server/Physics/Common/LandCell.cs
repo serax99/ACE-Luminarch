@@ -65,9 +65,9 @@ namespace ACE.Server.Physics.Common
             return objInfo.ValidateWalkable(checkPos, walkable.Plane, WaterType != LandDefs.WaterType.NotWater, waterDepth, transition, ID);
         }
 
-        public new static LandCell Get(uint cellID)
+        public new static LandCell Get(uint cellID, int variation) // Luminarch: variations
         {
-            return (LandCell)LScape.get_landcell(cellID);
+            return (LandCell)LScape.get_landcell(cellID, variation); // Luminarch: variations
         }
 
         public new void Init()
@@ -200,7 +200,7 @@ namespace ACE.Server.Physics.Common
                     if (id >> 16 != cellID >> 16)
                         continue;
 
-                    var cell = LScape.get_landcell(cellID);
+                    var cell = LScape.get_landcell(cellID, cellArray.Variation); // Luminarch: variations
 
                     cellArray.add_cell(cellID, cell);
                 }
@@ -215,7 +215,7 @@ namespace ACE.Server.Physics.Common
             if (x >= 0 && y >= 0 && x < 2040 && y < 2040)
             {
                 var cellID = (((y >> 3) | 32 * (x & 0xFFFFFFF8)) << 16) | ((y & 7) + 8 * (x & 7) + 1);
-                var landCell = Get(cellID);
+                var landCell = Get(cellID, cellArray.Variation); // Luminarch: variations
                 if (landCell != null)
                     cellArray.add_cell(cellID, landCell);
             }

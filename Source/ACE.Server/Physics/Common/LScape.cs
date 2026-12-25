@@ -51,14 +51,14 @@ namespace ACE.Server.Physics.Common
         /// This function is thread safe
         /// </summary>
         /// <param name="blockCellID">Any landblock + cell ID within the landblock</param>
-        public static Landblock get_landblock(uint blockCellID)
+        public static Landblock get_landblock(uint blockCellID, int variation) // Luminarch: variations
         {
             var landblockID = blockCellID | 0xFFFF;
 
             if (PhysicsEngine.Instance.Server)
             {
                 var lbid = new LandblockId(landblockID);
-                var lbmLandblock = LandblockManager.GetLandblock(lbid, false, false);
+                var lbmLandblock = LandblockManager.GetLandblock(lbid, variation, false, false); // Luminarch: variations
 
                 return lbmLandblock.PhysicsLandblock;
             }
@@ -102,20 +102,20 @@ namespace ACE.Server.Physics.Common
             }
         }
 
-        public static bool unload_landblock(uint landblockID)
+        public static bool unload_landblock(uint landblockID, int variation) // Luminarch: variations
         {
             if (PhysicsEngine.Instance.Server)
             {
                 // todo: Instead of ACE.Server.Entity.Landblock.Unload() calling this function, it should be calling PhysicsLandblock.Unload()
                 // todo: which would then call AdjustCell.AdjustCells.Remove()
 
-                AdjustCell.AdjustCells.TryRemove(landblockID >> 16, out _);
+                AdjustCell.AdjustCells.TryRemove((landblockID >> 16, variation), out _); // Luminarch: variations
                 return true;
             }
 
             var result = Landblocks.TryRemove(landblockID, out _);
             // todo: Like mentioned above, the following function should be moved to ACE.Server.Physics.Common.Landblock.Unload()
-            AdjustCell.AdjustCells.TryRemove(landblockID >> 16, out _);
+            AdjustCell.AdjustCells.TryRemove((landblockID >> 16, variation), out _); // Luminarch: variations
             return result;
         }
 
@@ -123,11 +123,11 @@ namespace ACE.Server.Physics.Common
         /// Gets the landcell from a landblock. If the cell is an indoor cell and hasn't been loaded, it will be loaded.<para />
         /// This function is thread safe
         /// </summary>
-        public static ObjCell get_landcell(uint blockCellID)
+        public static ObjCell get_landcell(uint blockCellID, int variation) // Luminarch: variations
         {
             //Console.WriteLine($"get_landcell({blockCellID:X8}");
 
-            var landblock = get_landblock(blockCellID);
+            var landblock = get_landblock(blockCellID, variation); // Luminarch: variations
             if (landblock == null)
                 return null;
 
@@ -154,6 +154,7 @@ namespace ACE.Server.Physics.Common
                         return cell;
 
                     cell = DBObj.GetEnvCell(blockCellID);
+                    cell.Variation = landblock.Variation; // Luminarch: variations
                     landblock.LandCells.TryAdd((int)cellID, cell);
                     var envCell = (EnvCell)cell;
                     envCell.PostInit();

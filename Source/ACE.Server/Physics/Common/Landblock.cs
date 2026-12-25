@@ -32,6 +32,7 @@ namespace ACE.Server.Physics.Common
         public List<LandCell> DrawArray;
         public List<PhysicsObj> Scenery;
         public List<PhysicsObj> ServerObjects { get; set; }
+        public int Variation { get; init; } // Luminarch: variations
 
         public static bool UseSceneFiles = true;
 
@@ -145,7 +146,7 @@ namespace ACE.Server.Physics.Common
             var cellY = (int)point.Y / 24;
 
             var blockCellID = (ID & 0xFFFF0000) | (uint)(cellX * 8 + cellY) + 1;
-            return (LandCell)LScape.get_landcell((uint)blockCellID);
+            return (LandCell)LScape.get_landcell((uint)blockCellID, Variation); // Luminarch: variations
         }
 
         public void destroy_buildings()
@@ -473,7 +474,10 @@ namespace ACE.Server.Physics.Common
         {
             // should be length SideCellCount ^ 2
             foreach (var landCell in LandCells.Values)
+            {
                 landCell.CurLandblock = this;
+                landCell.Variation = Variation; // Luminarch: variations
+            }
         }
 
         public void init_static_objs()
@@ -696,7 +700,7 @@ namespace ACE.Server.Physics.Common
             var cellID = startCell;
             for (var i = 0; i < Info.NumCells; i++)
             {
-                var envCell = (EnvCell)LScape.get_landcell(cellID++);
+                var envCell = (EnvCell)LScape.get_landcell(cellID++, Variation); // Luminarch: variations
                 if (envCell != null)
                     envcells.Add(envCell);
                 else

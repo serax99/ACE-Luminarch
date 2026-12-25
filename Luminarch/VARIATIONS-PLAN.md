@@ -1,6 +1,6 @@
 # Variations plan
 
-Status: step 1 is done. Based on upstream commit 6c95d966 (2026-12-24).
+Status: steps 1 and 2 are done. Based on upstream commit 6c95d966 (2026-12-24).
 
 ## Goal
 
@@ -34,8 +34,7 @@ An object's `Location` always states its variation: `WorldObject` fills it in wh
 putting a location back after a temporary change, as `Teleport` does, could pick up the wrong variation.
 
 An object that has no location yet starts in the normal world unless told otherwise. So code that creates an object next to
-another one must copy the variation. `GeneratorProfile`, `ActivateLinks`, `Game` and `ACEPosition()` don't yet: that is part
-of steps 2 and 3.
+another one must copy the variation. `GeneratorProfile`, `ActivateLinks` and `Game` don't yet: that is part of step 3.
 
 The game client knows nothing about variations. To it, every copy is the same place.
 
@@ -45,15 +44,24 @@ Upstream finds landblocks and cells by number, then works with the objects it fo
 cell objects, collision and visibility are separated without further checks. The work is in making each lookup
 ask for the right copy.
 
-- `LandblockManager` keeps its two arrays for the normal world. Other variations go in a separate table keyed by variation and
-  landblock, so the normal path stays as fast as it is now.
-- `LScape.get_landblock` and `get_landcell` gain a variation argument. Physics code passes on the one held by the cell or
-  object it is working with.
+- `LandblockManager` keeps its landblocks in a `LandblockTable`: an array for the normal world, as before, and a dictionary for
+  the other variations.
+- `LScape.get_landblock`, `get_landcell` and the other lookups by number take a variation. Physics code passes on the one held
+  by the cell, position or cell array it is working with. The argument is required on purpose: a lookup that an ACE update adds
+  without it won't compile, so it can't quietly use the normal world.
+- `LandblockManager.GetLandblock` and `IsLoaded` without a variation mean the normal world. Houses use them. The compiler
+  can't catch a mistake there, so check new uses after an update.
 - `AdjustCell` caches cells by dungeon number, so its key must include the variation.
 - Landblock groups decide what may run on separate threads. A group must hold only one variation.
 
 Code that compares places by number also needs a variation check. Known places: the distance methods in `Position`,
 fellowship range, generators, dungeon broadcasts, missiles and spells that cross landblocks, and `HousePortal`.
+
+Each loaded copy of a landblock takes about 1.3 to 1.4 MB for its cells and scenery, before any monsters or items. That was
+measured on a dungeon with 279 rooms and on Holtburg. An outdoor copy also loads its neighbours, so one player outdoors
+needs at least nine landblocks, or about 13 MB.
+
+Until step 3, a landblock in a variation loads empty.
 
 ## Object IDs
 
@@ -97,7 +105,7 @@ code and is untested. Until the switch, our edits to the old engine should only 
 ## Differences from Leaftide
 
 - **Fewer edits to upstream files.** Leaftide's variation code appears in 94 files that upstream also has, partly because other
-  features are mixed in. I expect 35 to 45 here. Step 2 will show whether that holds.
+  features are mixed in. After step 2 we have edited 28, with about 160 lines added. I still expect 35 to 45 in the end.
 - **"Not stated" and "normal world" are different.** Leaftide treats them the same, so a forgotten variation can silently
   send something to the normal world.
 - **World database untouched.** Leaftide adds columns to two world tables, which an ACE world update would remove.
@@ -110,8 +118,8 @@ Each step ends with a working server and can be merged alone.
 | Step | Work | Done when |
 |---|---|---|
 | 1. Position (done) | Add the value, the two rules, copying and equality | Unit tests pass. Nothing changes in game |
-| 2. Landblocks and physics | Separate landblocks per variation, lookups, groups, unloading | Tests show two copies loaded, with objects that don't see or hit each other |
-| 3. Travel and contents | Temporary IDs, object loading, admin command `/televar` | Two players in different copies of a dungeon can't see, hear or hit each other |
+| 2. Landblocks and physics (done) | Separate landblocks per variation, lookups, groups, unloading | Tests show two copies loaded, with objects that don't see or hit each other |
+| 3. Travel and contents | Temporary IDs, object loading, admin command `/televar`, clearing the old copy's objects from a player's view | Two players in different copies of a dungeon can't see, hear or hit each other |
 | 4. Saving | Shard column, login, corpses | Logging out and dying in a permanent variation work across a restart |
 | 5. Permanent variations | The two tables, portals, admin commands to place objects | An admin can build a variation in game and link a portal to it |
 | 6. Private runs | Create, enter, close, exit point | Many runs open and close with no landblocks or IDs left behind |
@@ -131,6 +139,6 @@ Steps 1 to 3 carry most of the risk. If step 2 needs far more edits than expecte
 | Risk | Guard |
 |---|---|
 | A missed lookup puts someone in the normal copy | Log an error when an object and its landblock disagree on variation |
-| Memory use: each copy loads its own cells | Measure in step 2, and limit open private runs |
+| Memory use: each copy loads its own cells | About 1.4 MB per landblock (step 2). Limit open private runs |
 | Upstream replaces the physics engine midway | Keep physics edits to passing the value along |
 | Items duplicated or lost between copies | Keep #4503 intact, and test corpses, drops and trades across copies |

@@ -36,6 +36,8 @@ namespace ACE.Server.Physics.Common
 
         public Landblock CurLandblock;
 
+        public int Variation; // Luminarch: variations
+
         /// <summary>
         /// Returns TRUE if this is a house cell that can be protected by a housing barrier
         /// </summary>
@@ -134,7 +136,7 @@ namespace ACE.Server.Physics.Common
             if (objCell == null)
                 return false;
 
-            return ID.Equals(objCell.ID);
+            return ID.Equals(objCell.ID) && Variation == objCell.Variation; // Luminarch: variations
         }
 
         public virtual TransitionState FindCollisions(Transition transition)
@@ -198,7 +200,7 @@ namespace ACE.Server.Physics.Common
             }
         }
 
-        public static ObjCell Get(uint cellID)
+        public static ObjCell Get(uint cellID, int variation) // Luminarch: variations
         {
             if (cellID == 0) return null;
 
@@ -206,7 +208,7 @@ namespace ACE.Server.Physics.Common
             if (cellID >= 0x100)
                 return DBObj.GetEnvCell(cellID);
 
-            return LandCell.Get(cellID);
+            return LandCell.Get(cellID, variation); // Luminarch: variations
         }
 
         public PhysicsObj GetObject(int id)
@@ -228,7 +230,7 @@ namespace ACE.Server.Physics.Common
             }
         }
 
-        public static ObjCell GetVisible(uint cellID)
+        public static ObjCell GetVisible(uint cellID, int variation) // Luminarch: variations
         {
             if (cellID == 0) return null;
 
@@ -237,7 +239,7 @@ namespace ACE.Server.Physics.Common
                return EnvCell.get_visible(cellID);
             else
                 return LandCell.Get(cellID);*/
-            return LScape.get_landcell(cellID);
+            return LScape.get_landcell(cellID, variation); // Luminarch: variations
         }
 
         public void Init()
@@ -336,8 +338,9 @@ namespace ACE.Server.Physics.Common
         {
             cellArray.NumCells = 0;
             cellArray.AddedOutside = false;
+            cellArray.Variation = position.Variation; // Luminarch: variations
 
-            var visibleCell = GetVisible(position.ObjCellID);
+            var visibleCell = GetVisible(position.ObjCellID, position.Variation); // Luminarch: variations
 
             if ((position.ObjCellID & 0xFFFF) >= 0x100)
             {

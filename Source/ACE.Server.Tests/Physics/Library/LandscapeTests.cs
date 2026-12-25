@@ -40,7 +40,7 @@ namespace ACE.Server.Tests.Physics.Library
 
             foreach (var sample in Worlds.Samples().Where(s => s.Cells > 0).OrderByDescending(s => s.Cells).Take(24))
             {
-                var expected = OldAdjustCell.Get(sample.Id >> 16);
+                var expected = OldAdjustCell.Get(sample.Id >> 16, 0);
                 var landblock = world.GetLandblock(sample.Id);
                 var cells = landblock.GetEnvCells();
 
@@ -246,7 +246,7 @@ namespace ACE.Server.Tests.Physics.Library
                     var cellId = (sample.Id & 0xFFFF0000) | (uint)(0x100 + i);
                     var what = $"cell {cellId:X8}";
 
-                    var expected = (OldEnvCell)OldLScape.get_landcell(cellId);
+                    var expected = (OldEnvCell)OldLScape.get_landcell(cellId, 0);
                     var actual = (EnvCell)world.GetLandCell(cellId);
 
                     SameBits.Assert(expected != null, actual != null, what + " is there");
@@ -337,7 +337,7 @@ namespace ACE.Server.Tests.Physics.Library
 
                 for (var i = 0; i < sample.Cells; i++)
                 {
-                    var expected = ((OldEnvCell)OldLScape.get_landcell(firstRoom + (uint)i)).StaticObjects;
+                    var expected = ((OldEnvCell)OldLScape.get_landcell(firstRoom + (uint)i, 0)).StaticObjects;
                     var actual = ((EnvCell)world.GetLandCell(firstRoom + (uint)i)).StaticObjects;
 
                     SameBits.Assert(expected.Count, actual.Count, $"cell {firstRoom + i:X8} placed objects");

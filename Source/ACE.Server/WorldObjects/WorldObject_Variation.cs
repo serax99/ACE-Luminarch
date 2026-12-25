@@ -11,7 +11,7 @@ namespace ACE.Server.WorldObjects
         /// A new Location that doesn't state its variation takes the one this object is in now,
         /// or the normal world when it has no location yet.
         /// </summary>
-        private void StateLocationVariation(Position newLocation)
+        protected void StateLocationVariation(Position newLocation)
         {
             if (newLocation.Variation != null)
                 return;
