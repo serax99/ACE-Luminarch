@@ -11,6 +11,7 @@ using ACE.Common;
 using ACE.Database;
 using ACE.Entity;
 using ACE.Entity.Enum;
+using ACE.Entity.Enum.Properties;
 using ACE.Server.Entity;
 using ACE.Server.Factories;
 using ACE.Server.Managers;
@@ -84,9 +85,29 @@ namespace ACE.Server.Tests.Luminarch
 
             while (time.Elapsed.TotalSeconds < seconds)
             {
+                WorldManager.ActionQueue.RunActions();  // what is in containers is loaded through this
                 LandblockManager.Tick(0);
                 Thread.Sleep(15);
             }
+        }
+
+        /// <summary>
+        /// Unloads a landblock as if nobody had been there for a while
+        /// </summary>
+        private static void Unload(Landblock landblock)
+        {
+            typeof(Landblock).GetField("lastActiveTime", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(landblock, DateTime.MinValue);
+            LandblockManager.AddToDestructionQueue(landblock);
+            LandblockManager.Tick(0);
+
+            Assert.DoesNotContain(landblock, LandblockManager.GetLoadedLandblocks());
+        }
+
+        private static void WaitForSaves()
+        {
+            var saved = new ManualResetEventSlim();
+            DatabaseManager.Shard.GetCurrentQueueWaitTime(_ => saved.Set());
+            Assert.IsTrue(saved.Wait(10000));
         }
 
         private static List<WorldObject> Placed(Landblock landblock)
@@ -171,9 +192,7 @@ namespace ACE.Server.Tests.Luminarch
 
             item.SaveBiotaToDatabase();
 
-            var saved = new ManualResetEventSlim();
-            DatabaseManager.Shard.GetCurrentQueueWaitTime(_ => saved.Set());
-            Assert.IsTrue(saved.Wait(10000));
+            WaitForSaves();
 
             try
             {
@@ -188,6 +207,90 @@ namespace ACE.Server.Tests.Luminarch
             finally
             {
                 item.Destroy();
+            }
+        }
+
+        [TestMethod]
+        public void ACorpseComesBackInItsVariationWithItsItems()
+        {
+            const int variation = 7;
+
+            Load(Dungeon, variation);
+
+            var corpse = (Corpse)WorldObjectFactory.CreateNewWorldObject(DatabaseManager.World.GetCachedWeenie("corpse"));
+            corpse.Name = "Corpse of a test";
+            corpse.Level = 50;
+            corpse.TimeToRot = 3600;
+            corpse.VictimId = 0x50000001;
+            corpse.Location = new Position(0x8A0201C2, 59.822445f, -59.574703f, 0.005f, 0, 0, 0, 1) { Variation = variation };
+
+            var item = WorldObjectFactory.CreateNewWorldObject(273);    // pyreal
+            Assert.IsTrue(corpse.TryAddToInventory(item));
+            Assert.IsTrue(corpse.EnterWorld());
+
+            // as Creature.CreateCorpse does
+            corpse.SaveBiotaToDatabase();
+            item.SaveBiotaToDatabase();
+            Run(0.5);
+
+            Unload(corpse.CurrentLandblock);
+            WaitForSaves();
+
+            var again = Load(Dungeon, variation);
+            Run(2);
+
+            var returned = again.GetObject(corpse.Guid) as Corpse;
+
+            try
+            {
+                Assert.IsNotNull(returned, "the corpse is gone");
+                Assert.AreNotSame(corpse, returned);
+                Assert.AreEqual(variation, returned.Location.Variation);
+                Assert.IsTrue(returned.InventoryLoaded);
+                Assert.IsTrue(returned.Inventory.ContainsKey(item.Guid), "the corpse has lost its item");
+
+                foreach (var other in new[] { 0, variation + 1 })
+                {
+                    var landblock = Load(Dungeon, other);
+                    Run(1);
+                    Assert.IsNull(landblock.GetObject(corpse.Guid), $"the corpse is in {other} too");
+                }
+            }
+            finally
+            {
+                (returned ?? corpse).Destroy();
+            }
+        }
+
+        /// <summary>
+        /// The lifestone, the places for recalls, and so on
+        /// </summary>
+        [TestMethod]
+        public void OtherSavedPositionsKeepTheirVariation()
+        {
+            var types = new[] { PositionType.Sanctuary, PositionType.LinkedLifestone, PositionType.LastOutsideDeath, PositionType.TeleportedCharacter, PositionType.Save1 };
+            var wo = WorldObjectFactory.CreateNewWorldObject(273);
+
+            try
+            {
+                // new rows, then changed ones
+                foreach (var variation in new int?[] { 4, 0, 9, null })
+                {
+                    foreach (var type in types)
+                        wo.SetPosition(type, new Position(0xA9B40019, 84, 7.1f, 94, 0, 0, 0, 1) { Variation = variation });
+
+                    wo.SaveBiotaToDatabase();
+                    WaitForSaves();
+
+                    var loaded = WorldObjectFactory.CreateWorldObject(DatabaseManager.Shard.BaseDatabase.GetBiota(wo.Guid.Full, true));
+
+                    foreach (var type in types)
+                        Assert.AreEqual(variation, loaded.GetPosition(type).Variation, type.ToString());
+                }
+            }
+            finally
+            {
+                wo.Destroy();
             }
         }
 
@@ -252,12 +355,7 @@ namespace ACE.Server.Tests.Luminarch
                 foreach (var wo in landblock.GetAllWorldObjectsForDiagnostics())
                     ids.Add(wo.Guid.Full);
 
-                // as if nobody had been there for a while
-                typeof(Landblock).GetField("lastActiveTime", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(landblock, DateTime.MinValue);
-                LandblockManager.AddToDestructionQueue(landblock);
-                LandblockManager.Tick(0);
-
-                Assert.DoesNotContain(landblock, LandblockManager.GetLoadedLandblocks());
+                Unload(landblock);
             }
 
             Assert.IsGreaterThan(100, ids.Count);

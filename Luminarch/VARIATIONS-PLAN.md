@@ -1,6 +1,6 @@
 # Variations plan
 
-Status: steps 1 to 3 are done, but step 3 has not been played with the game client yet. Based on upstream commit 6c95d966 (2026-12-24).
+Status: steps 1 to 4 are done. They have been played with the game client. Based on upstream commit 6c95d966 (2026-12-24).
 
 ## Goal
 
@@ -96,6 +96,10 @@ ACE's world update recreates the world database, so nothing of ours can live the
 The server adds the column itself at startup, from `Database/Updates/Shard`. It came earlier than planned: without it, an item
 dropped in a variation would also have appeared in the normal world, as a duplicate.
 
+Every saved position keeps its variation, not only an object's location. So a player who used a lifestone in a variation comes back
+to that lifestone, in that variation, after dying anywhere. A player bound to a lifestone in the normal world comes back there, and
+the corpse stays in the variation where the player died. Step 6 must keep players from binding to a lifestone in a private run.
+
 A permanent variation can start from the normal world's objects, from only its own, or from both. That choice is stored per
 variation and landblock.
 
@@ -118,7 +122,7 @@ code and is untested. Until the switch, our edits to the old engine should only 
 ## Differences from Leaftide
 
 - **Fewer edits to upstream files.** Leaftide's variation code appears in 94 files that upstream also has, partly because other
-  features are mixed in. After step 3 we have edited 35, with about 180 lines added. The first estimate was 35 to 45 in all. Four
+  features are mixed in. After step 4 we have edited 36, with about 190 lines added, plus 4 of its test files. The first estimate was 35 to 45 in all. Three
   steps remain, so expect the top of that range, or a little over.
 - **"Not stated" and "normal world" are different.** Leaftide treats them the same, so a forgotten variation can silently
   send something to the normal world.
@@ -133,8 +137,8 @@ Each step ends with a working server and can be merged alone.
 |---|---|---|
 | 1. Position (done) | Add the value, the two rules, copying and equality | Unit tests pass. Nothing changes in game |
 | 2. Landblocks and physics (done) | Separate landblocks per variation, lookups, groups, unloading | Tests show two copies loaded, with objects that don't see or hit each other |
-| 3. Travel and contents (done, but not played yet) | Temporary IDs, object loading, admin command `/televar`, clearing the old copy's objects from a player's view | Two players in different copies of a dungeon can't see, hear or hit each other |
-| 4. Saving | Login and corpses (the column is done) | Logging out and dying in a permanent variation work across a restart |
+| 3. Travel and contents (done) | Temporary IDs, object loading, admin command `/televar`, clearing the old copy's objects from a player's view | Two players in different copies of a dungeon can't see, hear or hit each other |
+| 4. Saving (done) | Login, corpses and lifestones | Logging out and dying in a permanent variation work across a restart |
 | 5. Permanent variations | The two tables, portals, admin commands to place objects | An admin can build a variation in game and link a portal to it |
 | 6. Private runs | Create, enter, close, exit point | Many runs open and close with no landblocks or IDs left behind |
 | 7. Everything else | Range checks, broadcasts, fellowships, generators | Every place that compares landblock numbers has been reviewed |
