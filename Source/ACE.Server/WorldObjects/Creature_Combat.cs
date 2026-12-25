@@ -494,7 +494,7 @@ namespace ACE.Server.WorldObjects
             //if (this is Player)
                 //Console.WriteLine($"StanceMod: {stanceMod}");
 
-            var effectiveDefense = (uint)Math.Round(GetCreatureSkill(defenseSkill).Current * defenseMod * burdenMod * stanceMod + defenseImbues);
+            var effectiveDefense = (uint)Math.Round(GetCreatureSkill(defenseSkill).Current * defenseMod * burdenMod * stanceMod + defenseImbues + GetAugmentDefense(combatType)); // Luminarch: augmentations
 
             if (IsExhausted) effectiveDefense = 0;
 

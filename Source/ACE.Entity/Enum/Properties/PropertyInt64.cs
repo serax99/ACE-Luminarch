@@ -10,6 +10,19 @@ namespace ACE.Entity.Enum.Properties
         Undef                 = 0,
         [Ephemeral]
         QuestBonus            = 45000, // Luminarch: quest bonus. The points of the player's account
+        AugCreature           = 45001, // Luminarch: augmentations. How many the player has, in the order of the enum Augment
+        AugItem               = 45002, // Luminarch: augmentations
+        AugLife               = 45003, // Luminarch: augmentations
+        AugWar                = 45004, // Luminarch: augmentations
+        AugVoid               = 45005, // Luminarch: augmentations
+        AugMelee              = 45006, // Luminarch: augmentations
+        AugMissile            = 45007, // Luminarch: augmentations
+        AugSummon             = 45008, // Luminarch: augmentations
+        AugMeleeDefense       = 45009, // Luminarch: augmentations
+        AugMissileDefense     = 45010, // Luminarch: augmentations
+        AugMagicDefense       = 45011, // Luminarch: augmentations
+        AugDuration           = 45012, // Luminarch: augmentations
+        AugSpecialize         = 45013, // Luminarch: augmentations
         [SendOnLogin]
         TotalExperience       = 1,
         [SendOnLogin]

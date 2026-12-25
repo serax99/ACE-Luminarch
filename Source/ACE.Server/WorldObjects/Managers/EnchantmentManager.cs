@@ -182,8 +182,11 @@ namespace ACE.Server.WorldObjects.Managers
                 // should be update the StatModVal here?
 
                 var duration = spell.Duration;
-                if (caster is Player player && player.AugmentationIncreasedSpellDuration > 0 && !isWeaponSpell && spell.DotDuration == 0)
-                    duration *= 1.0f + player.AugmentationIncreasedSpellDuration * 0.2f;
+                if (caster is Player player && player.SpellDurationBonus > 0 && !isWeaponSpell && spell.DotDuration == 0)
+                    duration *= 1.0f + player.SpellDurationBonus; // Luminarch: augmentations
+
+                if (caster is Player strengthener && !isWeaponSpell && !spell.IsDamageOverTime) // Luminarch: augmentations. The caster can have more of them than at the last cast
+                    refreshSpell.StatModValue = strengthener.GetAugmentedStrength(spell, spell.StatModVal);
 
                 var timeRemaining = refreshSpell.Duration + refreshSpell.StartTime;
 
@@ -219,8 +222,8 @@ namespace ACE.Server.WorldObjects.Managers
             {
                 entry.Duration = spell.Duration;
 
-                if (caster is Player player && player.AugmentationIncreasedSpellDuration > 0 && !isWeaponSpell && spell.DotDuration == 0)
-                    entry.Duration *= 1.0f + player.AugmentationIncreasedSpellDuration * 0.2f;
+                if (caster is Player player && player.SpellDurationBonus > 0 && !isWeaponSpell && spell.DotDuration == 0)
+                    entry.Duration *= 1.0f + player.SpellDurationBonus; // Luminarch: augmentations
             }
             else
             {
@@ -267,6 +270,9 @@ namespace ACE.Server.WorldObjects.Managers
                 }
                 //Console.WriteLine($"enchantment_statModVal: {entry.StatModValue}");
             }
+
+            if (caster is Player strengthener && !isWeaponSpell) // Luminarch: augmentations
+                entry.StatModValue = strengthener.GetAugmentedStrength(spell, entry.StatModValue);
 
             // handle equipment sets
             if (caster != null && caster.HasItemSet && caster.ItemSetContains(spell.Id))

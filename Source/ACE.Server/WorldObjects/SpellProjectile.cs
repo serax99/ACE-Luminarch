@@ -442,6 +442,8 @@ namespace ACE.Server.WorldObjects
                     criticalHit = true;
             }
 
+            var augmentDamage = sourcePlayer != null && !IsWeaponSpell ? sourcePlayer.GetAugmentSpellPower(Spell.School) : 0; // Luminarch: augmentations
+
             var absorbMod = GetAbsorbMod(target);
 
             bool isPVP = sourcePlayer != null && targetPlayer != null;
@@ -465,7 +467,7 @@ namespace ACE.Server.WorldObjects
             // life magic projectiles: ie., martyr's hecatomb
             if (Spell.MetaSpellType == ACE.Entity.Enum.SpellType.LifeProjectile)
             {
-                lifeMagicDamage = LifeProjectileDamage * Spell.DamageRatio;
+                lifeMagicDamage = LifeProjectileDamage * Spell.DamageRatio + augmentDamage; // Luminarch: augmentations
 
                 // could life magic projectiles crit?
                 // if so, did they use the same 1.5x formula as war magic, instead of 2.0x?
@@ -509,9 +511,9 @@ namespace ACE.Server.WorldObjects
                     // No more crits that do less damage than non-crits!
 
                     if (isPVP) // PvP: 50% of the MIN damage added to normal damage roll
-                        critDamageBonus = Spell.MinDamage * 0.5f;
+                        critDamageBonus = (Spell.MinDamage + augmentDamage) * 0.5f; // Luminarch: augmentations
                     else   // PvE: 50% of the MAX damage added to normal damage roll
-                        critDamageBonus = Spell.MaxDamage * 0.5f;
+                        critDamageBonus = (Spell.MaxDamage + augmentDamage) * 0.5f; // Luminarch: augmentations
 
                     // verify: CriticalMultiplier only applied to the additional crit damage,
                     // whereas CD/CDR applied to the total damage (base damage + additional crit damage)
@@ -534,7 +536,7 @@ namespace ACE.Server.WorldObjects
                         skillBonus = Spell.MinDamage * percentageBonus;
                     }
                 }
-                baseDamage = ThreadSafeRandom.Next(Spell.MinDamage, Spell.MaxDamage);
+                baseDamage = ThreadSafeRandom.Next(Spell.MinDamage, Spell.MaxDamage) + augmentDamage; // Luminarch: augmentations
 
                 weaponResistanceMod = GetWeaponResistanceModifier(weapon, sourceCreature, attackSkill, Spell.DamageType);
 

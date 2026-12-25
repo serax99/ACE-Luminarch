@@ -224,6 +224,9 @@ namespace ACE.Server.Entity
 
             if (GeneralFailure) return 0.0f;
 
+            var augmentDamage = attacker.GetAugmentDamage(CombatType); // Luminarch: augmentations
+            BaseDamage += augmentDamage;
+
             // get damage modifiers
             PowerMod = attacker.GetPowerMod(Weapon);
             AttributeMod = attacker.GetAttributeMod(Weapon);
@@ -285,7 +288,7 @@ namespace ACE.Server.Entity
                     if (pkBattle)
                         DamageRatingMod = Creature.AdditiveCombine(DamageRatingMod, PkDamageMod);
 
-                    DamageBeforeMitigation = BaseDamageMod.MaxDamage * AttributeMod * PowerMod * SlayerMod * DamageRatingMod * CriticalDamageMod;
+                    DamageBeforeMitigation = (BaseDamageMod.MaxDamage + augmentDamage) * AttributeMod * PowerMod * SlayerMod * DamageRatingMod * CriticalDamageMod; // Luminarch: augmentations
                 }
             }
 

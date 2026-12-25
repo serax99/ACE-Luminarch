@@ -50,7 +50,7 @@ namespace ACE.Server.Managers
         /// <summary>
         /// Makes all of the changes, or none of them
         /// </summary>
-        /// <param name="kind">deposit, withdraw, transfer, vendor, enlightenment or admin. Only an admin's change goes through when the bank is locked</param>
+        /// <param name="kind">deposit, withdraw, transfer, vendor, enlightenment, augment or admin. Only an admin's change goes through when the bank is locked</param>
         /// <param name="character">Who does it, for the log</param>
         public static BankResult Apply(string kind, string character, params BankChange[] changes)
         {

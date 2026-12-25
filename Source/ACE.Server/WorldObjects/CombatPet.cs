@@ -59,6 +59,8 @@ namespace ACE.Server.WorldObjects
             // doing this the easiest way for the code here, and just removing during appraisal
             Faction1Bits = player.Faction1Bits;
 
+            ApplyAugments(player); // Luminarch: augmentations
+
             return true;
         }
 

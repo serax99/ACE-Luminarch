@@ -542,6 +542,7 @@ namespace ACE.Server.Managers
                 ("chat_log_townchans", new Property<bool>(false, "log advocate town chat")),
                 ("chat_requires_account_15days", new Property<bool>(false, "global chat privileges requires accounts to be 15 days or older")),
                 ("attr_command", new Property<bool>(true, "if TRUE, players can use /attr to raise attributes and vitals, also above the original limit")), // Luminarch: attributes
+                ("aug_command", new Property<bool>(true, "if TRUE, players can use /aug to buy augmentations with luminance")), // Luminarch: augmentations
                 ("bank_pays_vendors", new Property<bool>(true, "if TRUE, vendors take the pyreals a player has no coins for from the bank")), // Luminarch: bank
                 ("bank_transfers", new Property<bool>(true, "if TRUE, players can send what they have in the bank to the bank of others")), // Luminarch: bank
                 ("chess_enabled", new Property<bool>(true, "if FALSE then chess will be disabled")),

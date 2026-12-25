@@ -53,7 +53,7 @@ namespace ACE.Server.WorldObjects
 
         public static string GetItemName(uint wcid) => DatabaseManager.World.GetCachedWeenie(wcid)?.GetName() ?? $"item {wcid}";
 
-        private long GetBanked(string currency) => Bank.IsLocked(BankAccountId) ? 0 : Bank.GetBalance(BankAccountId, currency) ?? 0;
+        public long GetBanked(string currency) => Bank.IsLocked(BankAccountId) ? 0 : Bank.GetBalance(BankAccountId, currency) ?? 0;
 
         /// <returns>What keeps the character from enlightening at this moment and place, or null</returns>
         public string GetEnlightenmentProblem()

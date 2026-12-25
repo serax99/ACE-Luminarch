@@ -493,6 +493,9 @@ namespace ACE.Server.WorldObjects
             int tryBoost = ThreadSafeRandom.Next(minBoostValue, maxBoostValue);
             tryBoost = (int)Math.Round(tryBoost * targetCreature.GetResistanceMod(resistanceType));
 
+            if (player != null && tryBoost != 0) // Luminarch: augmentations
+                tryBoost += Math.Sign(tryBoost) * player.GetAugmentSpellPower(spell.School);
+
             int boost = tryBoost;
 
             // handle cloak damage proc for harm other
@@ -765,6 +768,12 @@ namespace ACE.Server.WorldObjects
                     srcVitalChange = reduced;
                     destVitalChange = (uint)Math.Round(srcVitalChange * (1.0f - spell.LossPercent) * boostMod);
                 }
+            }
+
+            if (player != null && isDrain && srcVitalChange > 0) // Luminarch: augmentations
+            {
+                srcVitalChange += (uint)player.GetAugmentSpellPower(spell.School);
+                destVitalChange += (uint)player.GetAugmentSpellPower(spell.School);
             }
 
             string srcVital, destVital;
@@ -2004,6 +2013,9 @@ namespace ACE.Server.WorldObjects
 
             var player = this as Player;
             var creatureSource = this as Creature;
+
+            if (player != null && spell.School == MagicSchool.VoidMagic) // Luminarch: augmentations
+                enchantment_statModVal += player.GetAugmentSpellPower(spell.School) * 0.01f;
 
             var damageRatingMod = 1.0f;
 

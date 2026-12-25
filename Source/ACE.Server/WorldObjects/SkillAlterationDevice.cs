@@ -8,6 +8,7 @@ using ACE.Entity.Enum;
 using ACE.Entity.Enum.Properties;
 using ACE.Entity.Models;
 using ACE.Server.Entity;
+using ACE.Server.Managers;
 using ACE.Server.Network.GameEvent.Events;
 using ACE.Server.Network.GameMessages.Messages;
 using ACE.Server.WorldObjects.Entity;
@@ -135,7 +136,7 @@ namespace ACE.Server.WorldObjects
                             specializedCost = heritageAdjustedCost.PrimaryCost;
                     }
 
-                    if (GetTotalSpecializedCredits(player) + specializedCost > 70)
+                    if (GetTotalSpecializedCredits(player) + specializedCost > 70 + (int)player.GetAugmentPoints(Augment.Specialize)) // Luminarch: augmentations
                     {
                         player.Session.Network.EnqueueSend(new GameEventWeenieErrorWithString(player.Session, WeenieErrorWithString.TooManyCreditsInSpecializedSkills, skill.Skill.ToSentence()));
                         return false;

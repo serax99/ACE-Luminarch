@@ -155,6 +155,14 @@ namespace ACE.Entity.Models
             }
         }
 
+        /// <summary>
+        /// Luminarch: augmentations. Of two equally powerful spells, the one a player made stronger counts
+        /// </summary>
+        private static float GetStrength(PropertiesEnchantmentRegistry e)
+        {
+            return System.Math.Abs((e.StatModType & EnchantmentTypeFlags.Multiplicative) != 0 ? e.StatModValue - 1 : e.StatModValue);
+        }
+
         // this ensures level 8 item self spells always take precedence over level 8 item other spells
         private static HashSet<int> Level8AuraSelfSpells = new HashSet<int>
         {
@@ -180,6 +188,7 @@ namespace ACE.Entity.Models
                     //select categories.OrderByDescending(c => c.LayerId).First();
                     select categories.OrderByDescending(c => c.PowerLevel)
                         .ThenByDescending(c => Level8AuraSelfSpells.Contains(c.SpellId))
+                        .ThenByDescending(GetStrength) // Luminarch: augmentations
                         .ThenByDescending(c => setSpells.Contains(c.SpellId) ? c.SpellId : c.StartTime).First();
 
                 return results.ToList();
@@ -209,6 +218,7 @@ namespace ACE.Entity.Models
                     //select categories.OrderByDescending(c => c.LayerId).First();
                     select categories.OrderByDescending(c => c.PowerLevel)
                         .ThenByDescending(c => Level8AuraSelfSpells.Contains(c.SpellId))
+                        .ThenByDescending(GetStrength) // Luminarch: augmentations
                         .ThenByDescending(c => setSpells.Contains(c.SpellId) ? c.SpellId : c.StartTime).First();
 
                 return results.ToList();
@@ -254,6 +264,7 @@ namespace ACE.Entity.Models
                     //select categories.OrderByDescending(c => c.LayerId).First();
                     select categories.OrderByDescending(c => c.PowerLevel)
                         .ThenByDescending(c => Level8AuraSelfSpells.Contains(c.SpellId))
+                        .ThenByDescending(GetStrength) // Luminarch: augmentations
                         .ThenByDescending(c => setSpells.Contains(c.SpellId) ? c.SpellId : c.StartTime).First();
 
                 return results.ToList();

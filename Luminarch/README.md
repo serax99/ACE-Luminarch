@@ -10,6 +10,7 @@ its own documents and scripts. Everything outside it follows upstream unless lis
 - [LEVELS.md](LEVELS.md): levels above 275
 - [ENLIGHTENMENT.md](ENLIGHTENMENT.md): giving up the level for lasting bonuses with `/enl`
 - [ATTRIBUTES.md](ATTRIBUTES.md): attributes, health, stamina and mana above their limit with `/attr`
+- [AUGMENTATIONS.md](AUGMENTATIONS.md): 13 augmentations bought with luminance with `/aug`
 
 ## Branches
 

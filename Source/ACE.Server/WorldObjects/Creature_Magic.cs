@@ -175,7 +175,7 @@ namespace ACE.Server.WorldObjects
             var weaponDefenseMod = GetWeaponMagicDefenseModifier(this);
             var defenseImbues = (uint)GetDefenseImbues(ImbuedEffectType.MagicDefense);
 
-            var effectiveMagicDefense = (uint)Math.Round((current * weaponDefenseMod) + defenseImbues);
+            var effectiveMagicDefense = (uint)Math.Round((current * weaponDefenseMod) + defenseImbues + GetAugmentDefense(CombatType.Magic)); // Luminarch: augmentations
 
             //Console.WriteLine($"EffectiveMagicDefense: {effectiveMagicDefense}");
 
