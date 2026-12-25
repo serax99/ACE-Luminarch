@@ -393,6 +393,275 @@ namespace ACE.Server.Tests.Luminarch
             Assert.IsFalse(portal.NoRecall);
         }
 
+        private static readonly Position hub = new(0x8A0201C2, 59.822445f, -59.574703f, 0.005f, 0, 0, 0, 1);
+        private static readonly Position town = new(0xA9B40019, 84, 7.1f, 94, 0, 0, 0, 1);
+
+        private static Corpse PlayerCorpse(Position location, params WorldObject[] items)
+        {
+            var corpse = (Corpse)WorldObjectFactory.CreateNewWorldObject(DatabaseManager.World.GetCachedWeenie("corpse"));
+            corpse.Name = "Corpse of a test";
+            corpse.Level = 50;
+            corpse.TimeToRot = 3600;
+            corpse.VictimId = 0x50000001;
+            corpse.Location = location;
+
+            foreach (var item in items)
+                Assert.IsTrue(corpse.TryAddToInventory(item));
+
+            return corpse;
+        }
+
+        private static void WaitUntilClosed(params VariationRun[] runs)
+        {
+            foreach (var run in runs)
+                VariationRuns.Close(run);
+
+            var timeout = Stopwatch.StartNew();
+
+            while (runs.Any(r => VariationRuns.Get(r.Variation) != null))
+            {
+                Assert.IsLessThan(20, timeout.Elapsed.TotalSeconds, "the runs don't close");
+                Run(0.1);
+            }
+
+            WaitForSaves();
+        }
+
+        private static bool IsSaved(WorldObject wo) => DatabaseManager.Shard.BaseDatabase.GetBiota(wo.Guid.Full, true) != null;
+
+        [TestMethod]
+        [DataRow(0)]
+        [DataRow(3)]    // the exit can be in a permanent variation too
+        public void ACorpseLeavesARunWhenItClosesAndTheRestIsGone(int exitVariation)
+        {
+            var exit = new Position(town) { Variation = exitVariation };
+            var run = VariationRuns.Create(hub, exit, deathPenalty: true);
+            Assert.IsTrue(VariationRuns.IsOpen(run.Variation));
+            Assert.IsLessThan(0, run.Variation);
+
+            var landblock = Load(Dungeon, run.Variation);
+            var normal = Load(Dungeon, 0);
+            CollectionAssert.AreEqual(Placed(normal).Where(w => !IsHousing(w)).Select(w => w.WeenieClassId).Order().ToList(), Placed(landblock).Select(w => w.WeenieClassId).Order().ToList());
+
+            var item = WorldObjectFactory.CreateNewWorldObject(273);
+            var corpse = PlayerCorpse(new Position(run.Entrance), item);
+            var empty = PlayerCorpse(new Position(run.Entrance));
+            var dropped = WorldObjectFactory.CreateNewWorldObject(273);
+            dropped.Location = new Position(run.Entrance);
+
+            foreach (var wo in new[] { corpse, empty, dropped })
+            {
+                Assert.IsTrue(wo.EnterWorld());
+                wo.SaveBiotaToDatabase();
+            }
+
+            item.SaveBiotaToDatabase();
+            Run(0.5);
+
+            // however long nobody has been here, it stays loaded while the run is open
+            typeof(Landblock).GetField("lastActiveTime", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(landblock, DateTime.MinValue);
+            LandblockManager.AddToDestructionQueue(landblock);
+            LandblockManager.Tick(0);
+            Assert.Contains(landblock, LandblockManager.GetLoadedLandblocks());
+
+            WaitUntilClosed(run);
+            Run(0.5);
+
+            Assert.IsFalse(LandblockManager.GetLoadedLandblocks().Any(l => l.Variation == run.Variation));
+            Assert.IsFalse(ServerObjectManager.ServerObjects.Values.Any(o => o.Position.Variation == run.Variation), "objects of the run are left behind");
+            Assert.IsFalse(VariationRunDatabase.GetAll().Any(r => r.Id == run.Id));
+            Assert.IsFalse(IsSaved(empty) || IsSaved(dropped));
+
+            // in the world, and once more from the database
+            var moved = LandblockManager.GetLandblock(exit.LandblockId, exitVariation, false);
+            Assert.AreSame(corpse, moved.GetObject(corpse.Guid));
+            Assert.IsNotNull(corpse.PhysicsObj.CurCell);
+            Assert.AreEqual(exitVariation, corpse.Location.Variation);
+
+            Unload(moved);
+            WaitForSaves();
+            moved = Load(Town, exitVariation);
+            Run(2);
+            var again = (Corpse)moved.GetObject(corpse.Guid);
+
+            Assert.IsNotNull(again);
+            Assert.AreNotSame(corpse, again);
+            Assert.IsTrue(again.Inventory.ContainsKey(item.Guid));
+            Assert.AreEqual(1, moved.GetAllWorldObjectsForDiagnostics().Count(w => w.Guid == corpse.Guid));
+            again.Destroy();
+        }
+
+        [TestMethod]
+        public void ManyRunsLeaveNothingBehind()
+        {
+            Load(Dungeon, 0);
+            Run(1);
+
+            var landblocks = LandblockManager.GetLoadedLandblocks().Count;
+            var temporary = ServerObjectManager.ServerObjects.Keys.Count(g => VariationGuids.IsTemporary(new ObjectGuid(g)));
+            var numbers = new HashSet<int>();
+
+            for (var round = 0; round < 3; round++)
+            {
+                var runs = Enumerable.Range(0, 15).Select(_ => VariationRuns.Create(hub, hub)).ToArray();
+                Assert.IsTrue(runs.All(r => numbers.Add(r.Id)), "a number was used twice");
+
+                foreach (var run in runs)
+                    Load(Dungeon, run.Variation);
+
+                if (round > 0)
+                    Run(3);     // in the first round they close while they are still filling up
+
+                WaitUntilClosed(runs);
+            }
+
+            Run(1);
+
+            Assert.AreEqual(landblocks, LandblockManager.GetLoadedLandblocks().Count);
+            Assert.AreEqual(temporary, ServerObjectManager.ServerObjects.Keys.Count(g => VariationGuids.IsTemporary(new ObjectGuid(g))));
+            Assert.IsFalse(ServerObjectManager.ServerObjects.Values.Any(o => numbers.Contains(-o.Position.Variation)));
+            Assert.IsFalse(VariationRunDatabase.GetAll().Any(r => numbers.Contains(r.Id)));
+        }
+
+        [TestMethod]
+        public void ARunHasTheObjectsOfItsSource()
+        {
+            const int variation = 50;
+
+            var sign = VariationInstances.Copy([DatabaseManager.World.GetCachedInstancesByLandblock(Dungeon).First(i => !i.IsLinkChild && i.LandblockInstanceLink.Count == 0)]);
+            VariationDatabase.Save(Dungeon, variation, sign, false);
+
+            try
+            {
+                var run = VariationRuns.Create(hub, hub, variation);
+                var landblock = Load(Dungeon, run.Variation);
+
+                CollectionAssert.AreEqual(Describe(sign), Describe(landblock.Instances));
+                Assert.IsFalse(landblock.SpawnsEncounters);
+
+                WaitUntilClosed(run);
+
+                // what arrives too late finds nothing, and it unloads as any other
+                var late = Load(Dungeon, run.Variation);
+                Assert.IsEmpty(late.Instances);
+                Unload(late);
+            }
+            finally
+            {
+                VariationDatabase.Remove(Dungeon, variation);
+            }
+        }
+
+        [TestMethod]
+        public void AnEmptyRunClosesByItself()
+        {
+            var run = VariationRuns.Create(hub, hub);
+            Load(Dungeon, run.Variation);
+
+            run.LastUsed = DateTime.UtcNow - VariationRuns.EmptyTime + TimeSpan.FromSeconds(3);
+            Run(1.5);
+            Assert.IsTrue(VariationRuns.IsOpen(run.Variation));
+
+            Run(4);
+            Assert.IsNull(VariationRuns.Get(run.Variation));
+            Assert.IsFalse(LandblockManager.GetLoadedLandblocks().Any(l => l.Variation == run.Variation));
+        }
+
+        [TestMethod]
+        public void ThereIsALimitToTheNumberOfRuns()
+        {
+            var runs = Enumerable.Range(0, VariationRuns.MaxOpen).Select(_ => VariationRuns.Create(hub, hub)).ToArray();
+
+            try
+            {
+                Assert.IsTrue(runs.All(r => r != null));
+                Assert.IsNull(VariationRuns.Create(hub, hub));
+            }
+            finally
+            {
+                WaitUntilClosed(runs.Where(r => r != null).ToArray());
+            }
+
+            Assert.IsFalse(VariationRunDatabase.GetAll().Any(saved => runs.Any(r => r?.Id == saved.Id)));
+        }
+
+        [TestMethod]
+        public void NobodyLogsInToAClosedRun()
+        {
+            ACE.Entity.Models.PropertiesPosition At(uint cell, int variation) => new() { ObjCellId = cell, RotationW = 1, Variation = variation };
+
+            ACE.Entity.Models.PropertiesPosition Login(int variation, int? lifestone)
+            {
+                var biota = new ACE.Entity.Models.Biota { PropertiesPosition = new Dictionary<PositionType, ACE.Entity.Models.PropertiesPosition> { [PositionType.Location] = At(hub.Cell, variation) } };
+                if (lifestone != null)
+                    biota.PropertiesPosition[PositionType.Sanctuary] = At(town.Cell, lifestone.Value);
+
+                VariationRuns.CheckLogin(biota);
+                return biota.PropertiesPosition[PositionType.Location];
+            }
+
+            const int closed = -2000000000;
+            Assert.AreEqual((town.Cell, 1), (Login(closed, 1).ObjCellId, Login(closed, 1).Variation));
+            Assert.AreEqual((hub.Cell, 0), (Login(closed, null).ObjCellId, Login(closed, null).Variation));
+            Assert.AreEqual((hub.Cell, 0), (Login(closed, closed).ObjCellId, Login(closed, closed).Variation));
+            Assert.AreEqual((hub.Cell, 2), (Login(2, 1).ObjCellId, Login(2, 1).Variation));
+
+            var run = VariationRuns.Create(hub, hub);
+            Assert.AreEqual((hub.Cell, run.Variation), (Login(run.Variation, 1).ObjCellId, Login(run.Variation, 1).Variation));
+            WaitUntilClosed(run);
+        }
+
+        [TestMethod]
+        public void ARunThatWasOpenWhenTheServerStoppedIsClearedUp()
+        {
+            var exit = new Position(town) { Variation = 60 };
+            var id = VariationRunDatabase.Add(exit);
+            var there = new Position(hub) { Variation = -id };
+
+            var item = WorldObjectFactory.CreateNewWorldObject(273);
+            var corpse = PlayerCorpse(new Position(there), item);
+            var pack = (Container)WorldObjectFactory.CreateNewWorldObject(136);     // pack
+            var packed = WorldObjectFactory.CreateNewWorldObject(273);
+            Assert.IsTrue(pack.TryAddToInventory(packed));
+            pack.Location = new Position(there);
+
+            // it was picked up in the run, and still has its place there
+            var carried = WorldObjectFactory.CreateNewWorldObject(273);
+            carried.Location = new Position(there);
+            carried.ContainerId = 0x50000001;
+
+            WorldObject[] all = [item, corpse, pack, packed, carried];
+
+            // not through the server's own database object: that remembers what it saved, but not after a restart
+            var shard = new ShardDatabase();
+            foreach (var wo in all)
+                Assert.IsTrue(shard.SaveBiota(wo.Biota, wo.BiotaDatabaseLock));
+
+            try
+            {
+                VariationRuns.Recover();
+                WaitForSaves();
+
+                Assert.IsFalse(IsSaved(pack) || IsSaved(packed), "what was dropped is still there");
+                Assert.IsTrue(IsSaved(carried), "something a player carries is gone");
+                Assert.IsTrue(IsSaved(corpse) && IsSaved(item));
+                Assert.IsFalse(VariationRunDatabase.GetAll().Any(r => r.Id == id));
+
+                var landblock = Load(Town, 60);
+                Run(2);
+                var again = (Corpse)landblock.GetObject(corpse.Guid);
+                Assert.IsNotNull(again);
+                Assert.IsTrue(again.Inventory.ContainsKey(item.Guid));
+                Assert.AreEqual(60, again.Location.Variation);
+                again.Destroy();
+            }
+            finally
+            {
+                foreach (var wo in all)
+                    DatabaseManager.Shard.RemoveBiota(wo.Guid.Full, null);
+            }
+        }
+
         /// <summary>
         /// The lifestone, the places for recalls, and so on
         /// </summary>

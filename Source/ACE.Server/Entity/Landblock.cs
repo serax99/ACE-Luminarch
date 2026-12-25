@@ -278,6 +278,8 @@ namespace ACE.Server.Entity
             {
                 foreach (var fso in factoryShardObjects)
                     AddWorldObject(fso);
+
+                DynamicsLoaded = true; // Luminarch: variations
             }));
         }
 
@@ -1238,7 +1240,7 @@ namespace ACE.Server.Entity
         /// Checked again right before unloading: a player may have entered (and made the landblock active)
         /// after its heartbeat queued it for destruction earlier in the same tick.
         /// </summary>
-        public bool CanUnload => !Permaload && !HasPlayers && lastActiveTime + UnloadInterval < DateTime.UtcNow;
+        public bool CanUnload => RunHasClosed || (!KeptForRun && !Permaload && !HasPlayers && lastActiveTime + UnloadInterval < DateTime.UtcNow); // Luminarch: variations
 
         /// <summary>
         /// Handles the cleanup process for a landblock

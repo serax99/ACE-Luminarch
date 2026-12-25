@@ -95,6 +95,8 @@ namespace ACE.Server.Managers
         /// </summary>
         public static void PreloadConfigLandblocks()
         {
+            VariationRuns.Recover(); // Luminarch: variations
+
             if (!ConfigManager.Config.Server.LandblockPreloading)
             {
                 log.LogInformation("Preloading Landblocks Disabled...");
@@ -290,6 +292,8 @@ namespace ACE.Server.Managers
             ServerPerformanceMonitor.RestartEvent(ServerPerformanceMonitor.MonitorType.LandblockManager_TickSingleThreadedWork);
             TickSingleThreadedWork();
             ServerPerformanceMonitor.RegisterEventEnd(ServerPerformanceMonitor.MonitorType.LandblockManager_TickSingleThreadedWork);
+
+            VariationRuns.Tick(); // Luminarch: variations
 
             // clean up inactive landblocks
             UnloadLandblocks();

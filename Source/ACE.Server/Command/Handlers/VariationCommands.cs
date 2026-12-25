@@ -170,6 +170,12 @@ namespace ACE.Server.Command.Handlers
                 return;
             }
 
+            if (portal.Location.VariationOrNormal < Position.NormalWorld)
+            {
+                VariationEditing.Tell(session, "This is a private run. Its portals can't be changed.");
+                return;
+            }
+
             if (portal.Location.VariationOrNormal == Position.NormalWorld)
                 VariationPortals.Set(portal, variation);
             else
@@ -195,7 +201,7 @@ namespace ACE.Server.Command.Handlers
 
         private static string Describe(int variation)
         {
-            return variation == Position.NormalWorld ? "the normal world" : $"variation {variation}";
+            return variation == Position.NormalWorld ? "the normal world" : variation < Position.NormalWorld ? $"private run {-variation}" : $"variation {variation}";
         }
     }
 }

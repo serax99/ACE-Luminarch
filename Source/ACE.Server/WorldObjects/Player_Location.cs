@@ -653,7 +653,7 @@ namespace ACE.Server.WorldObjects
         /// </summary>
         public void Teleport(Position _newPosition, bool fromPortal = false)
         {
-            var newPosition = new Position(_newPosition);
+            var newPosition = new Position(VariationRuns.GetDestination(this, _newPosition)); // Luminarch: variations
             newPosition.StateVariation(Position.NormalWorld); // Luminarch: variations
             //newPosition.PositionZ += 0.005f;
             newPosition.PositionZ += 0.005f * (ObjScale ?? 1.0f);
@@ -860,6 +860,8 @@ namespace ACE.Server.WorldObjects
         public static void HandleNoLogLandblock(Biota biota, out bool playerWasMovedFromNoLogLandblock)
         {
             playerWasMovedFromNoLogLandblock = false;
+
+            VariationRuns.CheckLogin(biota); // Luminarch: variations
 
             if (biota.WeenieType == WeenieType.Sentinel || biota.WeenieType == WeenieType.Admin) return;
 

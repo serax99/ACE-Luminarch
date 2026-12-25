@@ -1,4 +1,5 @@
 using ACE.Entity;
+using ACE.Server.Managers;
 
 namespace ACE.Server.WorldObjects
 {
@@ -29,6 +30,11 @@ namespace ACE.Server.WorldObjects
 
             return true;
         }
+
+        /// <summary>
+        /// In most private runs a player who dies leaves no corpse, so loses no items, and gets no vitae
+        /// </summary>
+        private bool DiesWithoutPenalty => Location != null && VariationRuns.Get(Location.VariationOrNormal)?.DeathPenalty == false;
 
         /// <summary>
         /// After a teleport, ACE waits a second before it sends the objects around the player.

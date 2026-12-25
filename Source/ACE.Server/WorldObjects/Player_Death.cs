@@ -207,7 +207,7 @@ namespace ACE.Server.WorldObjects
 
             // update vitae
             // players who died in a PKLite fight do not accrue vitae
-            if (!IsPKLiteDeath(topDamager))
+            if (!IsPKLiteDeath(topDamager) && !DiesWithoutPenalty) // Luminarch: variations
                 InflictVitaePenalty();
 
             if (IsPKDeath(topDamager) || AugmentationSpellsRemainPastDeath == 0)
@@ -230,7 +230,8 @@ namespace ACE.Server.WorldObjects
 
             dieChain.AddAction(this, () =>
             {
-                CreateCorpse(topDamager, hadVitae);
+                if (!DiesWithoutPenalty) // Luminarch: variations
+                    CreateCorpse(topDamager, hadVitae);
 
                 ThreadSafeTeleportOnDeath(); // enter portal space
 

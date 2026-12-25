@@ -1,6 +1,6 @@
 # Variations plan
 
-Status: steps 1 to 5 are done. They have been played with the game client. Based on upstream commit 6c95d966 (2026-12-24).
+Status: steps 1 to 6 are done. Steps 1 to 5 have been played with the game client; step 6 has been tried there too. Based on upstream commit 6c95d966 (2026-12-24).
 
 ## Goal
 
@@ -21,7 +21,7 @@ The idea comes from Infinite Leaftide. The code will be new, for the reasons und
 | `null` | Not stated |
 | `0` | The normal world |
 | 1 and up | A permanent variation |
-| below 0 | A private run, never reused while the server is up |
+| below 0 | A private run. Never used again, also after a restart |
 
 Two rules cover the 230 or so places that create a position without knowing about variations:
 
@@ -116,6 +116,38 @@ Limits:
 A portal with a chosen variation can't be recalled or tied to. ACE saves only which kind of portal it was, so a recall would lead to
 the normal world.
 
+## Private runs
+
+A run is a temporary copy of an area. Code that needs one, such as Proving Grounds, uses `VariationRuns`:
+
+| Call | What it does |
+|---|---|
+| `Create(entrance, exit, source, deathPenalty)` | Makes a run. `source` is the permanent variation whose objects it has, or 0 for the normal world. Returns null if 100 are open |
+| `Enter(run, player)` | Takes a player in. The caller decides who may enter |
+| `Close(run)` | Sends the players to the exit, and removes the run once they have left |
+
+Admins can try runs with `/privaterun start`, `list`, `join`, `leave` and `close`.
+
+- **A run stays as its players left it.** Its landblocks don't unload while it is open, so killed monsters return only as their
+  generators make new ones.
+- **A run closes by itself** after five minutes with nobody in it.
+- **Dying costs nothing** unless the run was made with `deathPenalty`: no corpse, no lost items or pyreals, and no vitae. The player
+  still goes to their lifestone and loses their enchantments, as after any death.
+- **With `deathPenalty`** the usual rules apply, and corpses that hold items move to the exit when the run closes.
+- **Items dropped** in a run are lost when it closes. Players are told so on entry.
+- **Players who log out in a run** return to it if it is still open, and appear at its exit otherwise.
+- **Lifestones and bindstones** in a run can't be bound to.
+- **Portals** follow the rules above. In a run of variation 1, a portal to variation 1 stays in the run. All others, but those within
+  one landblock, lead out of it.
+- **A teleport to a run that has closed**, such as `/home 1` to a place saved there, leads to the player's lifestone.
+- **Objects can't be placed** in a run. Build a permanent variation, and use it as the source.
+
+Each open run has a row in `variation_run` with its exit. When the server starts, it uses those rows to move the corpses and players of
+runs that were still open, and to remove what else was in them. MySQL 8 never hands out a number twice, but older versions can after a restart.
+
+A corpse waits until the landblock at the exit has loaded its saved objects (`Landblock.DynamicsLoaded`). Otherwise that could load the
+corpse from the database too, and there would be two.
+
 ## Saved data
 
 ACE's world update recreates the world database, so nothing of ours can live there.
@@ -126,19 +158,14 @@ ACE's world update recreates the world database, so nothing of ours can live the
 | Landblocks with their own objects in a variation | Shard table `variation_landblock` |
 | Those objects, and the links between them | Shard tables `variation_landblock_instance` and `variation_landblock_instance_link` |
 | Portals of the normal world that lead to a variation | Shard table `variation_portal` |
+| Private runs that are open, and their exits | Shard table `variation_run` |
 
 The server adds the column itself at startup, from `Database/Updates/Shard`. It came earlier than planned: without it, an item
 dropped in a variation would also have appeared in the normal world, as a duplicate.
 
 Every saved position keeps its variation, not only an object's location. So a player who used a lifestone in a variation comes back
 to that lifestone, in that variation, after dying anywhere. A player bound to a lifestone in the normal world comes back there, and
-the corpse stays in the variation where the player died. Step 6 must keep players from binding to a lifestone in a private run.
-
-Private runs don't survive a restart. These cases need fixed answers:
-
-- **Logging in to a run that no longer exists:** the player appears at the run's exit point.
-- **Dying in a run:** the corpse must not vanish with the run. It moves to the exit point when the run closes.
-- **Items dropped in a run:** they are lost when it closes. Players should be told on entry.
+the corpse stays in the variation where the player died.
 
 ## The two physics engines
 
@@ -153,8 +180,8 @@ code and is untested. Until the switch, our edits to the old engine should only 
 ## Differences from Leaftide
 
 - **Fewer edits to upstream files.** Leaftide's variation code appears in 94 files that upstream also has, partly because other
-  features are mixed in. After step 5 we have edited 38, with about 208 lines added, plus 4 of its test files. The first estimate was 35 to 45 in all. Two
-  steps remain, so expect the top of that range, or a little over.
+  features are mixed in. After step 6 we have edited 40, with about 229 lines added, plus 4 of its test files. The first estimate was 35 to 45 in all. One
+  step remains, so expect the top of that range, or a little over.
 - **"Not stated" and "normal world" are different.** Leaftide treats them the same, so a forgotten variation can silently
   send something to the normal world.
 - **World database untouched.** Leaftide adds columns to two world tables, which an ACE world update would remove.
@@ -171,7 +198,7 @@ Each step ends with a working server and can be merged alone.
 | 3. Travel and contents (done) | Temporary IDs, object loading, admin command `/televar`, clearing the old copy's objects from a player's view | Two players in different copies of a dungeon can't see, hear or hit each other |
 | 4. Saving (done) | Login, corpses and lifestones | Logging out and dying in a permanent variation work across a restart |
 | 5. Permanent variations (done) | The two tables, portals, admin commands to place objects | An admin can build a variation in game and link a portal to it |
-| 6. Private runs | Create, enter, close, exit point | Many runs open and close with no landblocks or IDs left behind |
+| 6. Private runs (done) | Create, enter, close, exit point | Many runs open and close with no landblocks or IDs left behind |
 | 7. Everything else | Range checks, broadcasts, fellowships, generators | Every place that compares landblock numbers has been reviewed |
 
 Steps 1 to 3 carry most of the risk. If step 2 needs far more edits than expected, stop and reconsider before going on.
@@ -190,6 +217,6 @@ Steps 1 to 3 carry most of the risk. If step 2 needs far more edits than expecte
 | Risk | Guard |
 |---|---|
 | A missed lookup puts someone in the normal copy | `Landblock.CheckVariation` logs an error (step 3) |
-| Memory use: each copy loads its own cells | About 1.4 MB per landblock (step 2). Limit open private runs |
+| Memory use: each copy loads its own cells | About 1.4 MB per landblock (step 2). At most 100 private runs can be open |
 | Upstream replaces the physics engine midway | Keep physics edits to passing the value along |
 | Items duplicated or lost between copies | Keep #4503 intact, and test corpses, drops and trades across copies |

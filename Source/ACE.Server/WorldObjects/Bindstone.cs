@@ -6,6 +6,7 @@ using ACE.Entity.Enum.Properties;
 using ACE.Entity.Models;
 using ACE.Server.Entity;
 using ACE.Server.Entity.Actions;
+using ACE.Server.Managers;
 using ACE.Server.Network.GameEvent.Events;
 using ACE.Server.Network.GameMessages.Messages;
 
@@ -60,6 +61,8 @@ namespace ACE.Server.WorldObjects
                 player.Session.Network.EnqueueSend(new GameEventWeenieError(player.Session, WeenieError.YouDoNotHaveAuthorityInAllegiance));
                 return;
             }
+
+            if (VariationRuns.RefuseBinding(player)) return; // Luminarch: variations
 
             var actionChain = new ActionChain();
             if (player.CombatMode != CombatMode.NonCombat)

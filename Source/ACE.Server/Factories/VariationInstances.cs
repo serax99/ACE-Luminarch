@@ -16,11 +16,22 @@ namespace ACE.Server.Factories
     public static class VariationInstances
     {
         /// <summary>
-        /// The instances for a landblock of a variation: its own ones if it has any, or else those of the normal world
+        /// The instances for a landblock of a variation: its own ones if it has any, or else those of the normal world.<para />
+        /// A private run has those of the variation it was made from.
         /// </summary>
         public static List<LandblockInstance> Load(Landblock landblock, List<LandblockInstance> normal)
         {
-            var own = landblock.Variation > 0 ? VariationDatabase.Get(landblock.Id.Landblock, landblock.Variation) : null;
+            var run = VariationRuns.Get(landblock.Variation);
+
+            if (landblock.Variation < 0 && run == null)
+            {
+                // Something came here after the run closed. There is nothing to see.
+                landblock.SetInstances([], false, false);
+                return [];
+            }
+
+            var source = run?.Source ?? landblock.Variation;
+            var own = source > 0 ? VariationDatabase.Get(landblock.Id.Landblock, source) : null;
             var instances = Copy(own?.Instances ?? normal);
 
             landblock.SetInstances(instances, own != null, own?.Encounters ?? true);

@@ -1,0 +1,52 @@
+using System;
+
+using ACE.Entity;
+
+namespace ACE.Server.Entity
+{
+    /// <summary>
+    /// Luminarch: variations. A private run: a temporary copy of an area for one player or group. See VariationRuns.
+    /// </summary>
+    public class VariationRun
+    {
+        public int Id { get; }
+
+        public int Variation => -Id;
+
+        /// <summary>
+        /// The permanent variation whose objects this run has, or 0 for those of the normal world
+        /// </summary>
+        public int Source { get; }
+
+        public Position Entrance { get; }
+
+        /// <summary>
+        /// Where players and their corpses go when the run closes
+        /// </summary>
+        public Position Exit { get; }
+
+        /// <summary>
+        /// Do players who die here leave a corpse and get vitae, as everywhere else?
+        /// </summary>
+        public bool DeathPenalty { get; }
+
+        /// <summary>
+        /// When the run was made, or a player was last seen in it
+        /// </summary>
+        public DateTime LastUsed { get; set; } = DateTime.UtcNow;
+
+        /// <summary>
+        /// When the run began to close, or null while it is open. From then on nobody can enter.
+        /// </summary>
+        public DateTime? ClosingSince { get; set; }
+
+        public VariationRun(int id, int source, Position entrance, Position exit, bool deathPenalty)
+        {
+            Id = id;
+            Source = source;
+            Entrance = new Position(entrance) { Variation = Variation };
+            Exit = new Position(exit);
+            DeathPenalty = deathPenalty;
+        }
+    }
+}

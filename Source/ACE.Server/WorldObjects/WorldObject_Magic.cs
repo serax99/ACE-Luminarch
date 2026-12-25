@@ -971,6 +971,8 @@ namespace ACE.Server.WorldObjects
             {
                 case SpellId.LifestoneTie1:  // Lifestone Tie
 
+                    if (VariationRuns.RefuseBinding(player)) break; // Luminarch: variations
+
                     if (target.WeenieType == WeenieType.LifeStone)
                     {
                         player.SendChatMessage(this, "You have successfully linked with the life stone.", ChatMessageType.Magic);

@@ -1,9 +1,11 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 
 using Microsoft.Extensions.Logging;
 
 using ACE.Database.Models.World;
+using ACE.Entity;
 using ACE.Server.Managers;
 using ACE.Server.WorldObjects;
 
@@ -41,6 +43,44 @@ namespace ACE.Server.Entity
             Instances = new List<LandblockInstance>(instances);
             HasOwnInstances = own;
             SpawnsEncounters = encounters;
+        }
+
+        /// <summary>
+        /// Have the objects that are saved here, such as corpses, been added?
+        /// </summary>
+        public bool DynamicsLoaded { get; private set; }
+
+        /// <summary>
+        /// The landblocks of a private run stay loaded until it closes. Otherwise its monsters would be back when its players return.
+        /// </summary>
+        private bool KeptForRun => Variation < Position.NormalWorld && VariationRuns.Get(Variation) != null;
+
+        /// <summary>
+        /// Then this can unload at once, without having been inactive for a while
+        /// </summary>
+        private bool RunHasClosed => Variation < Position.NormalWorld && !KeptForRun && !HasPlayers;
+
+        /// <summary>
+        /// The corpses of players that have something in them
+        /// </summary>
+        public List<Corpse> GetPlayerCorpses()
+        {
+            ProcessPendingWorldObjectAdditionsAndRemovals();
+
+            return worldObjects.Values.OfType<Corpse>().Where(c => !c.IsDestroyed && !c.IsMonster && c.Inventory.Count > 0).ToList();
+        }
+
+        /// <summary>
+        /// Destroys all that is here, also what is saved in the database. Only for a private run, once its players have left.
+        /// </summary>
+        public void DestroyContents()
+        {
+            ProcessPendingWorldObjectAdditionsAndRemovals();
+
+            foreach (var wo in worldObjects.Values.Where(w => w is not Player).ToList())
+                wo.Destroy(false, true);
+
+            ProcessPendingWorldObjectAdditionsAndRemovals();
         }
 
         /// <summary>

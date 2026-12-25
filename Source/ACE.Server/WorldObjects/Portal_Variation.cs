@@ -2,6 +2,7 @@ using ACE.Entity;
 using ACE.Entity.Enum;
 using ACE.Entity.Enum.Properties;
 using ACE.Entity.Models;
+using ACE.Server.Managers;
 
 namespace ACE.Server.WorldObjects
 {
@@ -36,7 +37,12 @@ namespace ACE.Server.WorldObjects
         /// </summary>
         private void StateVariation(Position destination)
         {
-            if (DestinationVariation != null)
+            var run = VariationRuns.Get(Location?.VariationOrNormal ?? Position.NormalWorld);
+
+            // a run of variation 1 is a copy of it, so its portals to variation 1 lead to another place in the run
+            if (run != null && run.Source != Position.NormalWorld && DestinationVariation == run.Source)
+                destination.Variation = run.Variation;
+            else if (DestinationVariation != null)
                 destination.Variation = DestinationVariation;
             else if (destination.Variation == null && Location != null && destination.Landblock == Location.Landblock)
                 destination.Variation = Location.Variation;

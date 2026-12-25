@@ -5,6 +5,7 @@ using ACE.Entity.Enum;
 using ACE.Entity.Enum.Properties;
 using ACE.Entity.Models;
 using ACE.Server.Entity.Actions;
+using ACE.Server.Managers;
 using ACE.Server.Network.GameEvent.Events;
 using ACE.Server.Network.GameMessages.Messages;
 
@@ -45,6 +46,8 @@ namespace ACE.Server.WorldObjects
         {
             if (!(worldObject is Player player))
                 return;
+
+            if (VariationRuns.RefuseBinding(player)) return; // Luminarch: variations
 
             var actionChain = new ActionChain();
             if (player.CombatMode != CombatMode.NonCombat)
