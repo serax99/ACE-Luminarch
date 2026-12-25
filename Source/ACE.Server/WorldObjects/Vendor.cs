@@ -556,13 +556,19 @@ namespace ACE.Server.WorldObjects
                 var cost = GetSellCost(item);
 
                 // detect rollover?
+                if ((long)totalPrice + cost > int.MaxValue) // Luminarch: bank
+                {
+                    CleanupCreatedItems(defaultItems);
+                    return false;
+                }
+
                 totalPrice += cost;
             }
 
             // verify player has enough currency
             if (AlternateCurrency == null)
             {
-                if (player.CoinValue < totalPrice)
+                if (player.CoinValue < totalPrice && !player.PayVendorFromBank(totalPrice, this)) // Luminarch: bank
                 {
                     CleanupCreatedItems(defaultItems);
                     return false;
@@ -572,7 +578,7 @@ namespace ACE.Server.WorldObjects
             {
                 var playerAltCurrency = player.GetNumInventoryItemsOfWCID(AlternateCurrency.Value);
 
-                if (playerAltCurrency < totalPrice)
+                if (playerAltCurrency < totalPrice && !player.PayVendorFromBank(totalPrice, this)) // Luminarch: bank
                 {
                     CleanupCreatedItems(defaultItems);
                     return false;

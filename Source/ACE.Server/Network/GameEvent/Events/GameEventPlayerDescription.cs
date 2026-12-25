@@ -65,6 +65,7 @@ namespace ACE.Server.Network.GameEvent.Events
             Writer.Write((uint)Session.Player.WeenieType);
 
             var _propertiesInt = Session.Player.GetAllPropertyIntWhere(SendOnLoginProperties.PropertiesInt);
+            _propertiesInt[PropertyInt.CoinValue] = Session.Player.SpendableCoins; // Luminarch: bank
 
             if (_propertiesInt.Count != 0)
             {

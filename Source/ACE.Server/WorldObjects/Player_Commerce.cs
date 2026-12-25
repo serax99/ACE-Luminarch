@@ -64,7 +64,7 @@ namespace ACE.Server.WorldObjects
 
             var currencyWcid = vendor.AlternateCurrency ?? coinStackWcid;
 
-            SpendCurrency(currencyWcid, cost, true);
+            SpendCurrency(currencyWcid, Math.Min(cost, (uint)GetCarried(currencyWcid)), true); // Luminarch: bank, which has paid the rest
 
             vendor.MoneyIncome += (int)cost;
 
@@ -331,7 +331,7 @@ namespace ACE.Server.WorldObjects
             CoinValue = coins;
 
             if (sendUpdateMessageIfChanged)
-                Session.Network.EnqueueSend(new GameMessagePrivateUpdatePropertyInt(this, PropertyInt.CoinValue, CoinValue ?? 0));
+                Session.Network.EnqueueSend(new GameMessagePrivateUpdatePropertyInt(this, PropertyInt.CoinValue, SpendableCoins)); // Luminarch: bank
         }
 
         private List<WorldObject> SpendCurrency(uint currentWcid, uint amount, bool destroy = false)
