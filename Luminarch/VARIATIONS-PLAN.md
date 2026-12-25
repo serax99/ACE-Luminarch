@@ -1,6 +1,6 @@
 # Variations plan
 
-Status: steps 1 and 2 are done. Based on upstream commit 6c95d966 (2026-12-24).
+Status: steps 1 to 3 are done, but step 3 has not been played with the game client yet. Based on upstream commit 6c95d966 (2026-12-24).
 
 ## Goal
 
@@ -34,7 +34,9 @@ An object's `Location` always states its variation: `WorldObject` fills it in wh
 putting a location back after a temporary change, as `Teleport` does, could pick up the wrong variation.
 
 An object that has no location yet starts in the normal world unless told otherwise. So code that creates an object next to
-another one must copy the variation. `GeneratorProfile`, `ActivateLinks` and `Game` don't yet: that is part of step 3.
+another one must copy the variation. If it doesn't, `Landblock.CheckVariation` logs an error that starts with `[VARIATION]` when
+the object is added directly to a landblock. The old chess code in `Game`, used only when `chess_enabled` is off, still puts
+its pieces in the normal world.
 
 The game client knows nothing about variations. To it, every copy is the same place.
 
@@ -61,17 +63,25 @@ Each loaded copy of a landblock takes about 1.3 to 1.4 MB for its cells and scen
 measured on a dungeon with 279 rooms and on Holtburg. An outdoor copy also loads its neighbours, so one player outdoors
 needs at least nine landblocks, or about 13 MB.
 
-Until step 3, a landblock in a variation loads empty.
-
 ## Object IDs
 
 Each object placed in the world has a fixed ID that contains its landblock number. A second copy would reuse the same IDs, and the
 server keeps one table of physics objects by ID. So:
 
 - Objects in the normal world keep their fixed IDs.
-- Objects in any other variation get a temporary ID when loaded, and links between them are matched up again.
+- Objects in any other variation get a temporary ID when loaded, and links between them are matched up again
+  (`VariationInstances`, `VariationGuids`).
+- Temporary IDs run from 7FF00000 to 7FFFFFFF. That is in the range of placed objects, so ACE's own rules for those apply: they
+  can't be picked up and don't rot. No landblock uses these IDs, and neither does any of the 365,196 objects in world database
+  v0.9.296. There are about a million. One is used again only after all the others, and never while an object has it.
 - Placed objects in a variation are not saved. They are created fresh each time the area loads.
-- Houses are not loaded in variations.
+- Houses, and everything linked to them, are not loaded in variations. Rooms that only a house's owner may enter follow the
+  normal world's house.
+
+For now every variation is filled with the normal world's objects. Step 5 makes that a choice.
+
+Until step 5, don't use the commands that change placed objects, such as `/createinst` and `/removeinst`, inside a variation. They
+work on the normal world's data.
 
 ## Saved data
 
@@ -79,9 +89,12 @@ ACE's world update recreates the world database, so nothing of ours can live the
 
 | Data | Where |
 |---|---|
-| Variation of a saved position (characters, corpses) | New nullable column on the shard table `biota_properties_position` |
+| Variation of a saved position (characters, corpses, dropped items) | Column `variation` on the shard table `biota_properties_position` (done in step 3) |
 | Objects placed in a permanent variation | New shard table `variation_landblock_instance` |
 | Portals that lead to a variation | New shard table `variation_portal` |
+
+The server adds the column itself at startup, from `Database/Updates/Shard`. It came earlier than planned: without it, an item
+dropped in a variation would also have appeared in the normal world, as a duplicate.
 
 A permanent variation can start from the normal world's objects, from only its own, or from both. That choice is stored per
 variation and landblock.
@@ -105,7 +118,8 @@ code and is untested. Until the switch, our edits to the old engine should only 
 ## Differences from Leaftide
 
 - **Fewer edits to upstream files.** Leaftide's variation code appears in 94 files that upstream also has, partly because other
-  features are mixed in. After step 2 we have edited 28, with about 160 lines added. I still expect 35 to 45 in the end.
+  features are mixed in. After step 3 we have edited 35, with about 180 lines added. The first estimate was 35 to 45 in all. Four
+  steps remain, so expect the top of that range, or a little over.
 - **"Not stated" and "normal world" are different.** Leaftide treats them the same, so a forgotten variation can silently
   send something to the normal world.
 - **World database untouched.** Leaftide adds columns to two world tables, which an ACE world update would remove.
@@ -119,8 +133,8 @@ Each step ends with a working server and can be merged alone.
 |---|---|---|
 | 1. Position (done) | Add the value, the two rules, copying and equality | Unit tests pass. Nothing changes in game |
 | 2. Landblocks and physics (done) | Separate landblocks per variation, lookups, groups, unloading | Tests show two copies loaded, with objects that don't see or hit each other |
-| 3. Travel and contents | Temporary IDs, object loading, admin command `/televar`, clearing the old copy's objects from a player's view | Two players in different copies of a dungeon can't see, hear or hit each other |
-| 4. Saving | Shard column, login, corpses | Logging out and dying in a permanent variation work across a restart |
+| 3. Travel and contents (done, but not played yet) | Temporary IDs, object loading, admin command `/televar`, clearing the old copy's objects from a player's view | Two players in different copies of a dungeon can't see, hear or hit each other |
+| 4. Saving | Login and corpses (the column is done) | Logging out and dying in a permanent variation work across a restart |
 | 5. Permanent variations | The two tables, portals, admin commands to place objects | An admin can build a variation in game and link a portal to it |
 | 6. Private runs | Create, enter, close, exit point | Many runs open and close with no landblocks or IDs left behind |
 | 7. Everything else | Range checks, broadcasts, fellowships, generators | Every place that compares landblock numbers has been reviewed |
@@ -131,6 +145,8 @@ Steps 1 to 3 carry most of the risk. If step 2 needs far more edits than expecte
 
 - **Unit tests** for the rules, groups and ID handling. These need nothing extra.
 - **Physics tests** need the game's `.dat` files.
+- **Database tests** (`VariationDatabaseTests`) load real areas. They need the `.dat` files and `LUMINARCH_TEST_CONFIG`, the path of
+  a `Config.js` for a database that is only for tests: they save things in it.
 - **Play tests** from step 3 on need a MySQL server, the `.dat` files and two game clients.
 - **Normal world check** at every step: with no variations in use, the server behaves as upstream does.
 
@@ -138,7 +154,7 @@ Steps 1 to 3 carry most of the risk. If step 2 needs far more edits than expecte
 
 | Risk | Guard |
 |---|---|
-| A missed lookup puts someone in the normal copy | Log an error when an object and its landblock disagree on variation |
+| A missed lookup puts someone in the normal copy | `Landblock.CheckVariation` logs an error (step 3) |
 | Memory use: each copy loads its own cells | About 1.4 MB per landblock (step 2). Limit open private runs |
 | Upstream replaces the physics engine midway | Keep physics edits to passing the value along |
 | Items duplicated or lost between copies | Keep #4503 intact, and test corpses, drops and trades across copies |

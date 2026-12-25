@@ -239,6 +239,8 @@ namespace ACE.Server.WorldObjects
             // a DO and then a CO is the only thing that fixes this issue (/objsend can help with this)
             // this part probably deviates from retail a bit, but is the equivalent automated fix
 
+            if (LeaveVariation(newPosition)) return; // Luminarch: variations
+
             var fixLevel = PropertyManager.GetLong("teleport_visibility_fix").Item;
 
             // disabled by default

@@ -395,7 +395,7 @@ namespace ACE.Entity
         /// </summary>
         public float SquaredDistanceTo(Position p)
         {
-            if (p == null) return float.MaxValue;
+            if (p == null || !InSameVariation(p)) return float.MaxValue; // Luminarch: variations
 
             if (p.LandblockId == this.LandblockId)
             {
@@ -420,7 +420,7 @@ namespace ACE.Entity
         /// </summary>
         public float Distance2D(Position p)
         {
-            if (p == null) return float.MaxValue;
+            if (p == null || !InSameVariation(p)) return float.MaxValue; // Luminarch: variations
 
             // originally this returned the offset instead of distance...
             if (p.LandblockId == this.LandblockId)
@@ -444,7 +444,7 @@ namespace ACE.Entity
         /// </summary>
         public float Distance2DSquared(Position p)
         {
-            if (p == null) return float.MaxValue;
+            if (p == null || !InSameVariation(p)) return float.MaxValue; // Luminarch: variations
 
             // originally this returned the offset instead of distance...
             if (p.LandblockId == this.LandblockId)
@@ -468,7 +468,7 @@ namespace ACE.Entity
         /// </summary>
         public float DistanceTo(Position p)
         {
-            if (p == null) return float.MaxValue;
+            if (p == null || !InSameVariation(p)) return float.MaxValue; // Luminarch: variations
 
             // originally this returned the offset instead of distance...
             if (p.LandblockId == this.LandblockId)

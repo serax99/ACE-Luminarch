@@ -37,7 +37,7 @@ namespace ACE.Server.Entity
     /// landblock goes from 0 to 192.  "indoor" (dungeon) landblocks have no
     /// functional limit as players can't freely roam in/out of them
     /// </summary>
-    public class Landblock : IActor
+    public partial class Landblock : IActor // Luminarch: variations
     {
         private static readonly ILogger log = LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
 
@@ -199,13 +199,6 @@ namespace ACE.Server.Entity
             if (!reload)
                 PhysicsLandblock.PostInit();
 
-            // Luminarch: variations. A copy starts empty: the objects of the normal world have fixed guids, and can't be loaded twice.
-            if (Variation != Position.NormalWorld)
-            {
-                CreateWorldObjectsCompleted = true;
-                return;
-            }
-
             Task.Run(() =>
             {
                 CreateWorldObjects();
@@ -225,7 +218,10 @@ namespace ACE.Server.Entity
         private void CreateWorldObjects()
         {
             var objects = DatabaseManager.World.GetCachedInstancesByLandblock(Id.Landblock);
-            var shardObjects = DatabaseManager.Shard.BaseDatabase.GetStaticObjectsByLandblock(Id.Landblock);
+            var shardObjects = Variation == Position.NormalWorld ? DatabaseManager.Shard.BaseDatabase.GetStaticObjectsByLandblock(Id.Landblock) : new List<Database.Models.Shard.Biota>(); // Luminarch: variations
+            if (Variation != Position.NormalWorld) // Luminarch: variations
+                objects = VariationInstances.Copy(objects);
+
             var factoryObjects = WorldObjectFactory.CreateNewWorldObjects(objects, shardObjects);
 
             actionQueue.EnqueueAction(new ActionEventDelegate(() =>
@@ -254,6 +250,8 @@ namespace ACE.Server.Entity
                         }
                     }
 
+                    if (fo.Location != null)
+                        fo.Location.Variation = Variation; // Luminarch: variations
                     AddWorldObject(fo);
                     fo.ActivateLinks(objects, shardObjects, parent);
 
@@ -273,7 +271,7 @@ namespace ACE.Server.Entity
         /// </summary>
         private void SpawnDynamicShardObjects()
         {
-            var dynamics = DatabaseManager.Shard.BaseDatabase.GetDynamicObjectsByLandblock(Id.Landblock);
+            var dynamics = DatabaseManager.Shard.BaseDatabase.GetDynamicObjectsByLandblock(Id.Landblock, Variation);
             var factoryShardObjects = WorldObjectFactory.CreateWorldObjects(dynamics);
 
             actionQueue.EnqueueAction(new ActionEventDelegate(() =>
@@ -310,7 +308,7 @@ namespace ACE.Server.Entity
 
                     pos.Frame.Origin.Z = PhysicsLandblock.GetZ(pos.Frame.Origin);
 
-                    wo.Location = new Position(pos.ObjCellID, pos.Frame.Origin, pos.Frame.Orientation);
+                    wo.Location = new Position(pos.ObjCellID, pos.Frame.Origin, pos.Frame.Orientation) { Variation = Variation }; // Luminarch: variations
 
                     var sortCell = LScape.get_landcell(pos.ObjCellID, Variation) as SortCell; // Luminarch: variations
                     if (sortCell != null && sortCell.has_building())
@@ -950,6 +948,8 @@ namespace ACE.Server.Entity
                     // This may still crash...
                 }
             }
+
+            CheckVariation(wo); // Luminarch: variations
 
             wo.CurrentLandblock = this;
 

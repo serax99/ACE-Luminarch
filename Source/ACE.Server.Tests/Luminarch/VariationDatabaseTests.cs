@@ -1,0 +1,267 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
+using System.Reflection;
+using System.Threading;
+
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+using ACE.Common;
+using ACE.Database;
+using ACE.Entity;
+using ACE.Entity.Enum;
+using ACE.Server.Entity;
+using ACE.Server.Factories;
+using ACE.Server.Managers;
+using ACE.Server.Physics.Managers;
+using ACE.Server.Tests.Physics.Library;
+using ACE.Server.WorldObjects;
+
+namespace ACE.Server.Tests.Luminarch
+{
+    /// <summary>
+    /// Copies of real areas, filled from the world database and run by the server's own tick.<para />
+    /// These need the dat files, and LUMINARCH_TEST_CONFIG: the path of a Config.js whose databases are only for tests, as things are saved in them.
+    /// </summary>
+    [TestClass]
+    public class VariationDatabaseTests
+    {
+        private const ushort Dungeon = 0x8A02;      // Facility Hub
+        private const ushort Town = 0xA9B4;         // Holtburg
+
+        private static bool started;
+
+        [ClassInitialize]
+        public static void StartServer(TestContext _)
+        {
+            DatFiles.Require();
+
+            var config = Environment.GetEnvironmentVariable("LUMINARCH_TEST_CONFIG");
+            if (string.IsNullOrEmpty(config))
+                Assert.Inconclusive("LUMINARCH_TEST_CONFIG is not set");
+
+            ConfigManager.Initialize(config);
+            DatabaseManager.Initialize();
+            DatabaseManager.Start();
+            started = true;
+            PropertyManager.Initialize();
+            GuidManager.Initialize();
+            EventManager.Initialize();
+        }
+
+        [ClassCleanup]
+        public static void StopServer()
+        {
+            if (started)
+                DatabaseManager.Stop();
+        }
+
+        [TestCleanup]
+        public void NothingLostItsVariation()
+        {
+            Assert.AreEqual(0, Landblock.VariationErrors);
+        }
+
+        private static Landblock Load(ushort id, int variation)
+        {
+            var landblock = LandblockManager.GetLandblock(new LandblockId((uint)id << 16 | 0xFFFF), variation, false);
+            var timeout = Stopwatch.StartNew();
+
+            while (!landblock.CreateWorldObjectsCompleted)
+            {
+                Assert.IsLessThan(30, timeout.Elapsed.TotalSeconds, $"{id:X4} did not load");
+                LandblockManager.Tick(0);
+                Thread.Sleep(5);
+            }
+
+            return landblock;
+        }
+
+        private static void Run(double seconds)
+        {
+            var time = Stopwatch.StartNew();
+
+            while (time.Elapsed.TotalSeconds < seconds)
+            {
+                LandblockManager.Tick(0);
+                Thread.Sleep(15);
+            }
+        }
+
+        private static List<WorldObject> Placed(Landblock landblock)
+        {
+            return landblock.GetAllWorldObjectsForDiagnostics().Where(w => w.Guid.IsStatic()).ToList();
+        }
+
+        /// <summary>
+        /// A house or part of one, and whatever is linked to it
+        /// </summary>
+        private static bool IsHousing(WorldObject wo)
+        {
+            return (wo.ParentLink != null && IsHousing(wo.ParentLink)) || wo is House or SlumLord or Hook or Storage or HousePortal || wo.WeenieType == WeenieType.BootSpot;
+        }
+
+        private static void AssertAllIn(Landblock landblock, int variation)
+        {
+            foreach (var wo in landblock.GetAllWorldObjectsForDiagnostics())
+            {
+                var what = $"{wo.Name} 0x{wo.Guid} in {landblock.Id.Landblock:X4}";
+
+                Assert.AreEqual(variation, wo.Location.Variation, what);
+                Assert.AreSame(landblock, wo.CurrentLandblock, what);
+
+                if (wo.PhysicsObj.CurCell == null)
+                    continue;   // linkspots are never put in a cell
+
+                Assert.AreEqual(variation, wo.PhysicsObj.Position.Variation, what);
+                Assert.AreEqual(variation, wo.PhysicsObj.CurCell.Variation, what);
+                Assert.IsTrue(wo.PhysicsObj.ObjMaint.GetKnownObjectsValues().All(o => o.Position.Variation == variation), what + " knows an object of another copy");
+            }
+        }
+
+        [TestMethod]
+        [DataRow(Dungeon)]
+        [DataRow(Town)]
+        [DataRow((ushort)0x0007)]
+        [DataRow((ushort)0x01E3)]
+        [DataRow((ushort)0x7F04)]
+        public void ACopyHasTheObjectsOfTheNormalWorld(ushort id)
+        {
+            var normal = Load(id, 0);
+            var first = Load(id, 1);
+            var second = Load(id, 2);
+
+            Run(6);     // generators spawn
+
+            var expected = Placed(normal).Where(w => !IsHousing(w)).Select(w => w.WeenieClassId).Order().ToList();
+            Console.WriteLine($"{id:X4}: {expected.Count} placed, {string.Join(" / ", new[] { normal, first, second }.Select(l => l.GetAllWorldObjectsForDiagnostics().Count))} in all");
+            Assert.IsNotEmpty(expected);
+
+            foreach (var copy in new[] { first, second })
+            {
+                var placed = Placed(copy);
+
+                Assert.IsTrue(placed.All(w => VariationGuids.IsTemporary(w.Guid)));
+                Assert.IsFalse(placed.Any(IsHousing));
+                CollectionAssert.AreEqual(expected, placed.Select(w => w.WeenieClassId).Order().ToList());
+
+                // as many things came from generators, give or take what is random
+                var spawned = copy.GetAllWorldObjectsForDiagnostics().Count - placed.Count;
+                var normallySpawned = normal.GetAllWorldObjectsForDiagnostics().Count(w => !w.Guid.IsStatic());
+
+                Assert.IsLessThanOrEqualTo(Math.Max(5, normallySpawned / 4), Math.Abs(spawned - normallySpawned), $"{spawned} spawned, {normallySpawned} in the normal world");
+            }
+
+            AssertAllIn(normal, 0);
+            AssertAllIn(first, 1);
+            AssertAllIn(second, 2);
+
+            Assert.IsFalse(first.GetAllWorldObjectsForDiagnostics().Select(w => w.Guid).Intersect(second.GetAllWorldObjectsForDiagnostics().Select(w => w.Guid)).Any());
+        }
+
+        [TestMethod]
+        public void ADroppedItemIsSavedInItsVariationOnly()
+        {
+            Load(Dungeon, 0);
+
+            var item = WorldObjectFactory.CreateNewWorldObject(273);    // pyreal
+            item.Location = new Position(0x8A0201C2, 59.822445f, -59.574703f, 0.005f, 0, 0, 0, 1) { Variation = 5 };
+            Assert.IsTrue(item.EnterWorld());
+
+            item.SaveBiotaToDatabase();
+
+            var saved = new ManualResetEventSlim();
+            DatabaseManager.Shard.GetCurrentQueueWaitTime(_ => saved.Set());
+            Assert.IsTrue(saved.Wait(10000));
+
+            try
+            {
+                var shard = DatabaseManager.Shard.BaseDatabase;
+
+                Assert.IsFalse(shard.GetDynamicObjectsByLandblock(Dungeon, 0).Any(b => b.Id == item.Guid.Full), "the item is in the normal world too");
+                Assert.IsFalse(shard.GetDynamicObjectsByLandblock(Dungeon, 6).Any(b => b.Id == item.Guid.Full));
+
+                var row = shard.GetDynamicObjectsByLandblock(Dungeon, 5).Single(b => b.Id == item.Guid.Full);
+                Assert.AreEqual(5, WorldObjectFactory.CreateWorldObject(row).Location.Variation);
+            }
+            finally
+            {
+                item.Destroy();
+            }
+        }
+
+        /// <summary>
+        /// One in every 50 landblocks with something in it, all over the world
+        /// </summary>
+        [TestMethod]
+        public void CopiesFromAllOverTheWorldAreComplete()
+        {
+            List<ushort> ids;
+            using (var context = new ACE.Database.Models.World.WorldDbContext())
+                ids = context.LandblockInstance.Select(i => i.Landblock.Value).Distinct().ToList().Order().Where((_, i) => i % 50 == 0).Select(i => (ushort)i).ToList();
+
+            Assert.IsGreaterThan(20, ids.Count);
+            Assert.IsTrue(ids.Any(i => i >> 8 > 0x80), "no landblocks from the east");
+
+            var total = 0;
+
+            foreach (var id in ids)
+            {
+                var normal = Load(id, 0);
+                var copy = Load(id, 3);
+                Run(0.05);
+
+                var expected = Placed(normal).Where(w => !IsHousing(w)).Select(w => w.WeenieClassId).Order().ToList();
+                var actual = Placed(copy).Select(w => w.WeenieClassId).Order().ToList();
+                CollectionAssert.AreEqual(expected, actual, $"{id:X4}: {string.Join(" ", expected)} / {string.Join(" ", actual)} after {total}, {LandblockManager.GetLoadedLandblocks().Count} loaded");
+                total += expected.Count;
+
+                AssertAllIn(copy, 3);
+                AssertAllIn(normal, 0);
+            }
+
+            Console.WriteLine($"{ids.Count} landblocks, {total} placed objects");
+        }
+
+        [TestMethod]
+        public void PlacedObjectsOfACopyAreNeverSaved()
+        {
+            var placed = Placed(Load(Dungeon, 8));
+            Assert.IsNotEmpty(placed);
+
+            foreach (var wo in placed)
+            {
+                wo.SaveBiotaToDatabase();
+
+                Assert.IsFalse(wo.BiotaOriginatedFromOrHasBeenSavedToDatabase());
+                Assert.IsFalse(wo.IsStaticThatShouldPersistToShard() || wo.IsDynamicThatShouldPersistToShard(), wo.Name);
+            }
+        }
+
+        [TestMethod]
+        public void AnUnloadedCopyLeavesNothingBehind()
+        {
+            var ids = new HashSet<uint>();
+
+            for (var i = 0; i < 10; i++)
+            {
+                var landblock = Load(Dungeon, 900);
+                Run(0.5);
+
+                foreach (var wo in landblock.GetAllWorldObjectsForDiagnostics())
+                    ids.Add(wo.Guid.Full);
+
+                // as if nobody had been there for a while
+                typeof(Landblock).GetField("lastActiveTime", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(landblock, DateTime.MinValue);
+                LandblockManager.AddToDestructionQueue(landblock);
+                LandblockManager.Tick(0);
+
+                Assert.DoesNotContain(landblock, LandblockManager.GetLoadedLandblocks());
+            }
+
+            Assert.IsGreaterThan(100, ids.Count);
+            Assert.AreEqual(0, ids.Count(g => ServerObjectManager.GetObjectA(g) != null), "objects are left behind");
+        }
+    }
+}

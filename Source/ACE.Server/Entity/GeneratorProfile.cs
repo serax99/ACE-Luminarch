@@ -344,6 +344,8 @@ namespace ACE.Server.Entity
                     obj.Location = new ACE.Entity.Position(Generator.Location.Cell, Generator.Location.PositionX + Biota.OriginX ?? 0, Generator.Location.PositionY + Biota.OriginY ?? 0, Generator.Location.PositionZ + Biota.OriginZ ?? 0, Biota.AnglesX ?? 0, Biota.AnglesY ?? 0, Biota.AnglesZ ?? 0, Biota.AnglesW ?? 0);
             }
 
+            obj.Location.Variation = Generator.Location.Variation; // Luminarch: variations
+
             if (!VerifyLandblock(obj) || !VerifyWalkableSlope(obj))
                 return false;
 
