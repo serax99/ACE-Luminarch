@@ -1,6 +1,6 @@
 # Variations plan
 
-Status: steps 1 to 6 are done. Steps 1 to 5 have been played with the game client; step 6 has been tried there too. Based on upstream commit 6c95d966 (2026-12-24).
+Status: all seven steps are done. Steps 1 to 6 have been played with the game client; step 7 only with simulated players. Based on upstream commit 6c95d966 (2026-12-24).
 
 ## Goal
 
@@ -28,7 +28,8 @@ Two rules cover the 230 or so places that create a position without knowing abou
 1. **Moving keeps the current variation.** If a new location doesn't state one, it takes the object's present one. The client
    never sends a variation, so ordinary movement can't change it.
 2. **Teleporting goes to the normal world** unless the destination states a variation. Existing portals, recalls and
-   lifestones therefore work unchanged.
+   lifestones therefore work unchanged. Portals, scripts and sending spells that lead to another place in the same landblock are the
+   exception: they stay in the variation (`StayInVariation`), or the next room of a dungeon would be in another copy.
 
 An object's `Location` always states its variation: `WorldObject` fills it in when a location is loaded or set. Without that,
 putting a location back after a temporary change, as `Teleport` does, could pick up the wrong variation.
@@ -58,8 +59,22 @@ ask for the right copy.
 - `AdjustCell` caches cells by dungeon number, so its key must include the variation.
 - Landblock groups decide what may run on separate threads. A group must hold only one variation.
 
-Code that compares places by number also needs a variation check. Known places: the distance methods in `Position`,
-fellowship range, generators, dungeon broadcasts, missiles and spells that cross landblocks, and `HousePortal`.
+### Code that compares places by number
+
+Such code also needs a variation check. Step 7 went through all of it. After an ACE update, check new code of these kinds:
+
+| Kind | How it is handled |
+|---|---|
+| Distances, in `ACE.Entity.Position` and in the physics `Position` | `float.MaxValue` between variations. Fellowship range, chat, trade, use range, chess, pets, vendors and what monsters chase all rely on this |
+| Offsets and directions (`GetOffset`, `ToGlobal`, `GetBlockDist`) | No check. Only use them for objects known to be in one variation |
+| Broadcasts, signals, fog, adjacent landblocks | They start from a landblock object, whose neighbours are of its own variation |
+| Generators, links, corpses, missiles, summoned portals | The new object takes the variation of what made it |
+| A walk to a position (`Creature.MoveTo`) | Always within the creature's variation |
+| Teleports by scripts and sending spells | `StayInVariation` |
+| Checks on being on a house's property, and the house rules for fighting | Never apply in a variation, as houses are only in the normal world. The barrier around a house's rooms does (see "Object IDs") |
+| `HousePortal`, `/addenc`, `Game` (old chess) | Only for the normal world |
+
+A script that sets a player's lifestone (`SetSanctuaryPosition`) sets it in the normal world.
 
 Each loaded copy of a landblock takes about 1.3 to 1.4 MB for its cells and scenery, before any monsters or items. That was
 measured on a dungeon with 279 rooms and on Holtburg. An outdoor copy also loads its neighbours, so one player outdoors
@@ -180,8 +195,7 @@ code and is untested. Until the switch, our edits to the old engine should only 
 ## Differences from Leaftide
 
 - **Fewer edits to upstream files.** Leaftide's variation code appears in 94 files that upstream also has, partly because other
-  features are mixed in. After step 6 we have edited 40, with about 229 lines added, plus 4 of its test files. The first estimate was 35 to 45 in all. One
-  step remains, so expect the top of that range, or a little over.
+  features are mixed in. We have edited 47, with about 246 lines added, plus 4 of its test files. The first estimate was 35 to 45.
 - **"Not stated" and "normal world" are different.** Leaftide treats them the same, so a forgotten variation can silently
   send something to the normal world.
 - **World database untouched.** Leaftide adds columns to two world tables, which an ACE world update would remove.
@@ -199,7 +213,7 @@ Each step ends with a working server and can be merged alone.
 | 4. Saving (done) | Login, corpses and lifestones | Logging out and dying in a permanent variation work across a restart |
 | 5. Permanent variations (done) | The two tables, portals, admin commands to place objects | An admin can build a variation in game and link a portal to it |
 | 6. Private runs (done) | Create, enter, close, exit point | Many runs open and close with no landblocks or IDs left behind |
-| 7. Everything else | Range checks, broadcasts, fellowships, generators | Every place that compares landblock numbers has been reviewed |
+| 7. Everything else (done) | Range checks, broadcasts, fellowships, generators | Every place that compares landblock numbers has been reviewed |
 
 Steps 1 to 3 carry most of the risk. If step 2 needs far more edits than expected, stop and reconsider before going on.
 

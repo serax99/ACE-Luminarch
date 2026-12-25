@@ -1255,7 +1255,7 @@ namespace ACE.Server.WorldObjects
             else if (itemCaster != null)
             {
                 if (itemCaster.PortalSummonLoc != null)
-                    summonLoc = new Position(PortalSummonLoc);
+                    summonLoc = new Position(PortalSummonLoc) { Variation = PortalSummonLoc.Variation ?? (itemCaster.Location ?? targetCreature?.Location)?.Variation }; // Luminarch: variations
                 else
                 {
                     if (itemCaster.Location != null)
@@ -1333,6 +1333,7 @@ namespace ACE.Server.WorldObjects
                 portalSendingChain.AddAction(targetPlayer, () =>
                 {
                     var teleportDest = new Position(spell.Position);
+                    targetPlayer.StayInVariation(teleportDest); // Luminarch: variations
                     AdjustDungeon(teleportDest);
 
                     targetPlayer.Teleport(teleportDest);
@@ -1346,6 +1347,7 @@ namespace ACE.Server.WorldObjects
                 // monsters can cast some portal spells on themselves too, possibly?
                 // under certain circumstances, such as ensuring the destination is the same landblock
                 var teleportDest = new Position(spell.Position);
+                targetCreature.StayInVariation(teleportDest); // Luminarch: variations
                 AdjustDungeon(teleportDest);
 
                 targetCreature.FakeTeleport(teleportDest);
@@ -1386,6 +1388,7 @@ namespace ACE.Server.WorldObjects
             portalSendingChain.AddAction(targetPlayer, () =>
             {
                 var teleportDest = new Position(spell.Position);
+                targetPlayer.StayInVariation(teleportDest); // Luminarch: variations
                 AdjustDungeon(teleportDest);
 
                 targetPlayer.Teleport(teleportDest);

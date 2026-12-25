@@ -99,16 +99,19 @@ namespace ACE.Server.Physics.Common
 
         public float Distance(Position pos)
         {
+            if (Variation != pos.Variation) return float.MaxValue; // Luminarch: variations
             return GetOffset(pos).Length();
         }
 
         public float DistanceSquared(Position pos)
         {
+            if (Variation != pos.Variation) return float.MaxValue; // Luminarch: variations
             return GetOffset(pos).LengthSquared();
         }
 
         public static double CylinderDistance(float radius, float height, Position pos, float otherRadius, float otherHeight, Position otherPos)
         {
+            if (pos.Variation != otherPos.Variation) return float.MaxValue; // Luminarch: variations
             var offset = pos.GetOffset(otherPos);
             var reach = offset.Length() - (radius + otherRadius);
 
@@ -126,6 +129,7 @@ namespace ACE.Server.Physics.Common
         // custom, based on above
         public static double CylinderDistanceSq(float radius, float height, Position pos, float otherRadius, float otherHeight, Position otherPos)
         {
+            if (pos.Variation != otherPos.Variation) return float.MaxValue; // Luminarch: variations
             var offset = pos.GetOffset(otherPos);
             var reach = offset.Length() - (radius + otherRadius);
 
@@ -273,6 +277,7 @@ namespace ACE.Server.Physics.Common
         /// </summary>
         public float Distance2DSquared(Position p)
         {
+            if (Variation != p.Variation) return float.MaxValue; // Luminarch: variations
             if (Landblock == p.Landblock)
             {
                 var dx = Frame.Origin.X - p.Frame.Origin.X;

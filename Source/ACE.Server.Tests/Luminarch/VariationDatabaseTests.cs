@@ -586,6 +586,46 @@ namespace ACE.Server.Tests.Luminarch
         }
 
         [TestMethod]
+        public void APlayerInACopyIsNotOnAHousesProperty()
+        {
+            const ushort cottages = 0x3B9C;
+            var instance = DatabaseManager.World.GetCachedInstancesByLandblock(cottages).First(i => DatabaseManager.World.GetCachedWeenie(i.WeenieClassId).WeenieType == WeenieType.House);
+            var house = House.Load(instance.Guid);
+
+            Player NewPlayer(int variation) => new(DatabaseManager.World.GetCachedWeenie("human"), GuidManager.NewPlayerGuid(), 0)
+            {
+                Location = new Position(house.Location) { Variation = variation }
+            };
+
+            Assert.IsTrue(house.OnProperty(NewPlayer(0)));
+            Assert.IsFalse(house.OnProperty(NewPlayer(1)));
+            Assert.IsFalse(house.OnProperty(NewPlayer(-1)));
+        }
+
+        [TestMethod]
+        public void APortalSummonedAtAFixedPlaceIsInTheSummonersCopy()
+        {
+            const uint dais = 29713;    // has a PortalSummonLoc
+            const int variation = 951;
+
+            var caster = WorldObjectFactory.CreateNewWorldObject(dais);
+            var place = caster.PortalSummonLoc;
+            Assert.IsNull(place.Variation);
+
+            var landblock = LandblockManager.GetLandblock(place.LandblockId, variation, false);
+            caster.Location = new Position(place) { Variation = variation };
+            caster.LinkedPortalOneDID = 42851;
+
+            typeof(WorldObject).GetMethod("HandleCastSpell_PortalSummon", BindingFlags.NonPublic | BindingFlags.Instance)
+                .Invoke(caster, [new ACE.Server.Entity.Spell(157), null, caster]);
+
+            Assert.IsTrue(SpinWait.SpinUntil(() => { LandblockManager.Tick(0); return Gateways(landblock).Any(); }, 10000), "no portal in the summoner's copy");
+            Assert.AreEqual(variation, Gateways(landblock).Single().Location.Variation);
+
+            static IEnumerable<Portal> Gateways(Landblock l) => l.GetWorldObjectsForPhysicsHandling().OfType<Portal>().Where(p => p.OriginalPortal == 42851);
+        }
+
+        [TestMethod]
         public void NobodyLogsInToAClosedRun()
         {
             ACE.Entity.Models.PropertiesPosition At(uint cell, int variation) => new() { ObjCellId = cell, RotationW = 1, Variation = variation };

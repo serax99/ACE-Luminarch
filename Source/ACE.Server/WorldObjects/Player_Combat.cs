@@ -1032,7 +1032,7 @@ namespace ACE.Server.WorldObjects
 
         public bool CheckHouseRestrictions(Player player)
         {
-            if (Location.Cell == player.Location.Cell)
+            if (Location.Cell == player.Location.Cell || Location.VariationOrNormal != ACE.Entity.Position.NormalWorld) // Luminarch: variations
                 return true;
 
             // dealing with outdoor cell equivalents at this point, if applicable

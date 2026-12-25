@@ -236,6 +236,84 @@ namespace ACE.Server.Tests.Luminarch
         }
 
         [TestMethod]
+        public void NothingIsNearSomethingInAnotherCopy()
+        {
+            var spot = TownSpot(100, 100, 421);
+            var a = Place(spot);
+            var b = Place(In(spot, 422));
+
+            PhysicsPosition from = a.PhysicsObj.Position, to = b.PhysicsObj.Position;
+
+            Assert.AreEqual(float.MaxValue, from.Distance(to));
+            Assert.AreEqual(float.MaxValue, from.DistanceSquared(to));
+            Assert.AreEqual(float.MaxValue, from.Distance2DSquared(to));
+            Assert.AreEqual(float.MaxValue, a.GetCylinderDistance(b));
+            Assert.AreEqual(float.MaxValue, a.PhysicsObj.get_distance_to_object(b.PhysicsObj, true));
+            Assert.AreEqual(float.MaxValue, a.PhysicsObj.get_distance_sq_to_object(b.PhysicsObj, true));
+
+            var near = new PhysicsPosition(from);
+            near.Frame.Origin.X += 3;
+            Assert.AreEqual(3, from.Distance(near), 0.01f);
+        }
+
+        [TestMethod]
+        public void AWalkToAnUnstatedPositionStaysInTheCopy()
+        {
+            var creature = Place(TownSpot(100, 100, 431));
+
+            // as a script gives it
+            var goal = TownSpot(105, 100, 431);
+            goal.Variation = null;
+
+            creature.MoveTo(goal);
+
+            var walk = creature.PhysicsObj.MovementManager.MoveToManager;
+            Assert.AreEqual(431, walk.CurrentTargetPosition.Variation);
+            Assert.IsLessThan(6f, walk.GetCurrentDistance());
+        }
+
+        [TestMethod]
+        public void AWatcherIsToldOnceWhenItsTargetChangesCopies()
+        {
+            var spot = TownSpot(100, 100, 441);
+            var target = Place(spot).PhysicsObj;
+
+            target.add_voyeur(1, 0.5f, 0);
+            var watcher = target.TargetManager.VoyeurTable[1];
+            Assert.AreEqual(441, watcher.LastSentPosition.Variation);
+
+            target.set_current_pos(new PhysicsPosition(In(spot, 442)));
+            target.TargetManager.CheckAndUpdateVoyeur(watcher);
+
+            Assert.AreEqual(442, watcher.LastSentPosition.Variation);
+        }
+
+        [TestMethod]
+        public void OnlyATeleportWithinTheLandblockStaysInTheCopy()
+        {
+            var creature = Place(TownSpot(100, 100, 451));
+
+            var near = TownSpot(20, 20, 0);
+            near.Variation = null;
+            creature.StayInVariation(near);
+            Assert.AreEqual(451, near.Variation);
+
+            var far = new Position(Dungeon | 0x100, Vector3.Zero, Quaternion.Identity);
+            creature.StayInVariation(far);
+            Assert.IsNull(far.Variation);
+
+            var stated = TownSpot(20, 20, 0);
+            creature.StayInVariation(stated);
+            Assert.AreEqual(0, stated.Variation);
+        }
+
+        [TestMethod]
+        public void APhysicsPositionKeepsTheVariation()
+        {
+            Assert.AreEqual(5, TownSpot(20, 20, 5).PhysPosition().Variation);
+        }
+
+        [TestMethod]
         public void LandblockGroupsHoldOneVariation()
         {
             var id = new LandblockId(Town | 0xFFFF);

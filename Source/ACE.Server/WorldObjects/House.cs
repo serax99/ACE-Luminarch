@@ -587,7 +587,7 @@ namespace ACE.Server.WorldObjects
 
         public bool OnProperty(Player player)
         {
-            if (Location == null)
+            if (Location == null || player.Location.VariationOrNormal != Position.NormalWorld) // Luminarch: variations
                 return false;
 
             if (HouseType == HouseType.Apartment)

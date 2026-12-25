@@ -160,6 +160,7 @@ namespace ACE.Server.Physics.Combat
             {
                 voyeur.LastSentPosition.ObjCellID = pos.ObjCellID;
                 voyeur.LastSentPosition.Frame = pos.Frame;
+                voyeur.LastSentPosition.Variation = pos.Variation; // Luminarch: variations
             }
 
             // The watcher copies both positions before it keeps anything (ReceiveUpdate)

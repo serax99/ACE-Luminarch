@@ -4765,7 +4765,7 @@ namespace ACE.Server.Command.Handlers
 
             obj.Location = obj.PhysicsObj.Position.ACEPosition();
 
-            if (prevLoc.Landblock != obj.Location.Landblock)
+            if (prevLoc.Landblock != obj.Location.Landblock || !prevLoc.InSameVariation(obj.Location)) // Luminarch: variations
             {
                 LandblockManager.RelocateObjectForPhysics(obj, true);
             }

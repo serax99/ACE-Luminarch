@@ -354,7 +354,7 @@ namespace ACE.Server.WorldObjects
                 PhysicsObj.UpdateTime = Physics.Common.PhysicsTimer.CurrentTime;
 
             var mvp = new MovementParameters(motion.MoveToParameters);
-            PhysicsObj.MoveToPosition(new Physics.Common.Position(position), mvp);
+            PhysicsObj.MoveToPosition(new Physics.Common.Position(position) { Variation = PhysicsObj.Position.Variation }, mvp); // Luminarch: variations
 
             AddMoveToTick();
         }
