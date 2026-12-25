@@ -242,6 +242,9 @@ namespace ACE.Server.WorldObjects
                     // You must be an Advocate to interact with that portal.
                     return new ActivationResult(new GameEventWeenieError(player.Session, WeenieError.YouMustBeAnAdvocateToUsePortal));
                 }
+
+                if (!HasQuestBonus(player)) // Luminarch: quest bonus
+                    return new ActivationResult(false);
             }
 
             if (QuestRestriction != null && !player.IgnorePortalRestrictions)

@@ -36,6 +36,8 @@ namespace ACE.Server.WorldObjects
             Character.TotalLogins++;
             CharacterChangesDetected = true;
 
+            QuestBonus.Refresh(this); // Luminarch: quest bonus
+
             Sequences.SetSequence(SequenceType.ObjectInstance, new UShortSequence((ushort)Character.TotalLogins));
 
             if (BarberActive)

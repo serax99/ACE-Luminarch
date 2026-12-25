@@ -1304,6 +1304,7 @@ namespace ACE.Server.WorldObjects
 
             gateway.Quest = portal.Quest;
             gateway.QuestRestriction = portal.QuestRestriction;
+            gateway.QuestBonusRequired = portal.QuestBonusRequired; // Luminarch: quest bonus
 
             gateway.Biota.PropertiesEmote = portal.Biota.PropertiesEmote;
 

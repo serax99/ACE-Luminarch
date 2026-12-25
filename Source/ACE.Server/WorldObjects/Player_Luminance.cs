@@ -26,7 +26,7 @@ namespace ACE.Server.WorldObjects
             // should this be passed upstream to fellowship?
             var enchantment = GetXPAndLuminanceModifier(xpType);
 
-            var m_amount = (long)Math.Round(amount * enchantment * modifier);
+            var m_amount = (long)Math.Round(amount * enchantment * modifier * GetQuestBonusModifier()); // Luminarch: quest bonus
 
             GrantLuminance(m_amount, xpType, shareType);
         }

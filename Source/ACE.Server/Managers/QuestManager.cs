@@ -190,6 +190,7 @@ namespace ACE.Server.Managers
                     player.CharacterChangesDetected = true;
 
                     player.ContractManager.NotifyOfQuestUpdate(quest.QuestName);
+                    QuestBonus.Record(player, quest); // Luminarch: quest bonus
                 }
             }
             else
@@ -211,6 +212,7 @@ namespace ACE.Server.Managers
                     player.CharacterChangesDetected = true;
 
                     player.ContractManager.NotifyOfQuestUpdate(quest.QuestName);
+                    QuestBonus.Record(player, quest); // Luminarch: quest bonus
                 }
             }
         }
@@ -242,6 +244,7 @@ namespace ACE.Server.Managers
                     player.CharacterChangesDetected = true;
 
                     player.ContractManager.NotifyOfQuestUpdate(quest.QuestName);
+                    QuestBonus.Record(player, quest); // Luminarch: quest bonus
                 }
             }
             else
@@ -257,6 +260,7 @@ namespace ACE.Server.Managers
                     player.CharacterChangesDetected = true;
 
                     player.ContractManager.NotifyOfQuestUpdate(quest.QuestName);
+                    QuestBonus.Record(player, quest); // Luminarch: quest bonus
                 }
             }
         }

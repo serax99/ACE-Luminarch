@@ -10,6 +10,7 @@ namespace ACE.Entity.Enum.Properties
     public enum PropertyInt : ushort
     {
         Undef                                    = 0,
+        QuestBonusRequired                       = 45000, // Luminarch: quest bonus. The points a portal needs
         ItemType                                 = 1,
         [AssessmentProperty]
         CreatureType                             = 2,

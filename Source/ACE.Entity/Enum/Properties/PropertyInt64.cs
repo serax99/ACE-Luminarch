@@ -8,6 +8,8 @@ namespace ACE.Entity.Enum.Properties
     public enum PropertyInt64 : ushort
     {
         Undef                 = 0,
+        [Ephemeral]
+        QuestBonus            = 45000, // Luminarch: quest bonus. The points of the player's account
         [SendOnLogin]
         TotalExperience       = 1,
         [SendOnLogin]

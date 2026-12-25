@@ -5,6 +5,7 @@ its own documents and scripts. Everything outside it follows upstream unless lis
 
 - [VARIATIONS-PLAN.md](VARIATIONS-PLAN.md): the design for alternate versions of dungeons and areas
 - [FELLOWSHIPS.md](FELLOWSHIPS.md): larger fellowships and `/fship`
+- [QUEST-BONUS.md](QUEST-BONUS.md): more experience for doing many different quests
 
 ## Branches
 
