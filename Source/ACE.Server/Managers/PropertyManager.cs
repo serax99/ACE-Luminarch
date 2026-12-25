@@ -592,6 +592,8 @@ namespace ACE.Server.Managers
                 ("pkl_server", new Property<bool>(false, "set this to TRUE for pink servers")),
                 ("quest_bonus_enabled", new Property<bool>(true, "if TRUE, players earn more XP and luminance for each different quest their account has received and completed")), // Luminarch: quest bonus
                 ("quest_info_enabled", new Property<bool>(false, "toggles the /myquests player command")),
+                ("vault_enabled", new Property<bool>(true, "if TRUE, players can store items for their whole account with /vault")), // Luminarch: vault
+                ("vault_takes_attuned", new Property<bool>(false, "if TRUE, the vault also takes attuned items, which hands them to the other characters of the account")), // Luminarch: vault
                 ("rares_real_time", new Property<bool>(true, "allow for second chance roll based on an rng seeded timestamp for a rare on rare eligible kills that do not generate a rare, rares_max_seconds_between defines maximum seconds before second chance kicks in")),
                 ("rares_real_time_v2", new Property<bool>(false, "chances for a rare to be generated on rare eligible kills are modified by the last time one was found per each player, rares_max_days_between defines maximum days before guaranteed rare generation")),
                 ("runrate_add_hooks", new Property<bool>(false, "if TRUE, adds some runrate hooks that were missing from retail (exhaustion done, raise skill/attribute")),
@@ -643,6 +645,8 @@ namespace ACE.Server.Managers
                 ("max_level", new Property<long>(0, "the highest level players can reach. 0 is no limit, 275 is the limit of the original game. Used after a restart")), // Luminarch: level cap
                 ("pk_timer", new Property<long>(20, "the number of seconds where a player cannot perform certain actions (ie. teleporting) after becoming involved in a PK battle")),
                 ("player_save_interval", new Property<long>(300, "the number of seconds between automatic player saves")),
+                ("vault_keeper_weenie", new Property<long>(718, "the vendor that the keeper of the vault looks like")), // Luminarch: vault
+                ("vault_slots", new Property<long>(500, "how many items the vault of each account has room for. A stack is one item. The client may struggle with much more")), // Luminarch: vault
                 ("rares_max_days_between", new Property<long>(45, "for rares_real_time_v2: the maximum number of days a player can go before a rare is generated on rare eligible creature kills")),
                 ("rares_max_seconds_between", new Property<long>(5256000, "for rares_real_time: the maximum number of seconds a player can go before a second chance at a rare is allowed on rare eligible creature kills that did not generate a rare")),
                 ("summoning_killtask_multicredit_cap", new Property<long>(2, "if allow_summoning_killtask_multicredit is enabled, the maximum # of killtask credits a player can receive from 1 kill")),

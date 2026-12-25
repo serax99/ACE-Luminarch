@@ -72,6 +72,8 @@ namespace ACE.Entity.Enum.Properties
         [Ephemeral]
         PetDevice                        = 45,
 
+        VaultAccount                     = 45000, // Luminarch: vault. The account whose vault an item is in
+
         /* Custom Properties */
         PCAPRecordedObjectIID            = 8000,
         PCAPRecordedParentIID            = 8008,

@@ -45,7 +45,7 @@ namespace ACE.Server.Network.GameEvent.Events
                 Writer.WriteString16L(string.Empty);
             }
 
-            var numItems = vendor.DefaultItemsForSale.Count + vendor.UniqueItemsForSale.Count;
+            var numItems = vendor.ItemsForSaleCount; // Luminarch: vault
 
             Writer.Write(numItems);
 

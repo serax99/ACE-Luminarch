@@ -12,6 +12,7 @@ its own documents and scripts. Everything outside it follows upstream unless lis
 - [ATTRIBUTES.md](ATTRIBUTES.md): attributes, health, stamina and mana above their limit with `/attr`
 - [AUGMENTATIONS.md](AUGMENTATIONS.md): 13 augmentations bought with luminance with `/aug`
 - [PROVING-GROUNDS.md](PROVING-GROUNDS.md): challenges for one player, with rankings, with `/pg`
+- [VAULT.md](VAULT.md): item storage for all characters of an account, with `/vault`
 - [CUSTOM-CONTENT.md](CUSTOM-CONTENT.md): our own items, monsters, quests and placed objects, and updating ACE's world
 
 ## Branches

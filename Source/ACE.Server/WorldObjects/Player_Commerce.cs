@@ -46,6 +46,12 @@ namespace ACE.Server.WorldObjects
                 return;
             }
 
+            if (vendor is VaultKeeper keeper) // Luminarch: vault
+            {
+                BuyFromVaultKeeper(keeper, items);
+                return;
+            }
+
             // if this succeeds, it automatically calls player.FinalizeBuyTransaction()
             if (!vendor.BuyItems_ValidateTransaction(items, this))
                 Session.Network.EnqueueSend(new GameEventInventoryServerSaveFailed(Session, Guid.Full));
@@ -140,6 +146,12 @@ namespace ACE.Server.WorldObjects
             {
                 Session.Network.EnqueueSend(new GameEventInventoryServerSaveFailed(Session, Guid.Full));
                 SendUseDoneEvent(WeenieError.NoObject);
+                return;
+            }
+
+            if (vendor is VaultKeeper keeper) // Luminarch: vault
+            {
+                SellToVaultKeeper(keeper, itemProfiles);
                 return;
             }
 

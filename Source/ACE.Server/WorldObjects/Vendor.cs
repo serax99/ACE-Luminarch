@@ -199,7 +199,9 @@ namespace ACE.Server.WorldObjects
         /// Helper function to replace the previous 'AllItemsForSale' combiner
         /// While AllItemsForSale was a useful concept, it was only used in 2 places, and was inefficient
         /// </summary>
-        public void forEachItem(Action<WorldObject> action)
+        public virtual int ItemsForSaleCount => DefaultItemsForSale.Count + UniqueItemsForSale.Count; // Luminarch: vault
+
+        public virtual void forEachItem(Action<WorldObject> action) // Luminarch: vault
         {
             foreach (var kvp in DefaultItemsForSale)
                 action(kvp.Value);
@@ -216,7 +218,7 @@ namespace ACE.Server.WorldObjects
         /// <summary>
         /// Searches the vendor's inventory for an item
         /// </summary>
-        public bool TryGetItemForSale(ObjectGuid itemGuid, out WorldObject itemForSale)
+        public virtual bool TryGetItemForSale(ObjectGuid itemGuid, out WorldObject itemForSale) // Luminarch: vault
         {
             return DefaultItemsForSale.TryGetValue(itemGuid, out itemForSale) || UniqueItemsForSale.TryGetValue(itemGuid, out itemForSale);
         }
