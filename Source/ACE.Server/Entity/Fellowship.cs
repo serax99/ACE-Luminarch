@@ -24,7 +24,7 @@ namespace ACE.Server.Entity
         /// <summary>
         /// The maximum # of fellowship members
         /// </summary>
-        public static int MaxFellows = 9;
+        public static int MaxFellows => FellowshipRules.MaxSize; // Luminarch: fellowships
 
         public string FellowshipName;
         public uint FellowshipLeaderGuid;
@@ -154,6 +154,8 @@ namespace ACE.Server.Entity
                 inviter.Session.Network.EnqueueSend(new GameEventWeenieError(inviter.Session, WeenieError.YourFellowshipIsFull));
                 return;
             }
+
+            if (player.Fellowship != null) return; // Luminarch: fellowships (it was made or joined while the invitation was open)
 
             FellowshipMembers.TryAdd(player.Guid.Full, new WeakReference<Player>(player));
             player.Fellowship = inviter.Fellowship;
@@ -525,7 +527,7 @@ namespace ACE.Server.Entity
             // but with a significant boost to the amount of xp, based on # of fellowship members
             else if (EvenShare)
             {
-                var totalAmount = (ulong)Math.Round(amount * GetMemberSharePercent());
+                var totalAmount = (ulong)Math.Round(amount * GetMemberSharePercent(FellowshipRules.GetXpSharers(this, player, xpType).Count)); // Luminarch: fellowships
 
                 foreach (var member in fellowshipMembers.Values)
                 {
@@ -543,7 +545,7 @@ namespace ACE.Server.Entity
             // based on each fellowship member's level
             else
             {
-                var levelXPSum = fellowshipMembers.Values.Select(p => p.GetXPToNextLevel(p.Level.Value)).Sum();
+                var levelXPSum = FellowshipRules.GetXpSharers(this, player, xpType).Select(p => p.GetXPToNextLevel(p.Level.Value)).Sum(); // Luminarch: fellowships
 
                 foreach (var member in fellowshipMembers.Values)
                 {
@@ -581,7 +583,7 @@ namespace ACE.Server.Entity
                 // updated: retail supposedly did not do this
                 //var shareableMembers = GetFellowshipMembers().Values.Where(f => f.MaximumLuminance != null).ToList();
 
-                var shareableMembers = GetFellowshipMembers().Values.ToList();
+                var shareableMembers = FellowshipRules.GetLuminanceSharers(this, player); // Luminarch: fellowships
 
                 if (shareableMembers.Count == 0)
                     return;
@@ -602,11 +604,9 @@ namespace ACE.Server.Entity
             }
         }
 
-        internal double GetMemberSharePercent()
+        public static double GetMemberSharePercent(int memberCount) // Luminarch: fellowships
         {
-            var fellowshipMembers = GetFellowshipMembers();
-
-            switch (fellowshipMembers.Count)
+            switch (memberCount) // Luminarch: fellowships
             {
                 case 1:
                     return 1.0;
@@ -628,7 +628,7 @@ namespace ACE.Server.Entity
                     return .3;
                     // TODO: handle fellowship mods with > 9 players?
             }
-            return 1.0;
+            return memberCount > 9 ? FellowshipRules.GetLargeSharePercent(memberCount) : 1.0; // Luminarch: fellowships
         }
 
         public const int MaxDistance = 600;

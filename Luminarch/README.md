@@ -4,6 +4,7 @@ Luminarch is a custom server built on [ACEmulator](https://github.com/ACEmulator
 its own documents and scripts. Everything outside it follows upstream unless listed here.
 
 - [VARIATIONS-PLAN.md](VARIATIONS-PLAN.md): the design for alternate versions of dungeons and areas
+- [FELLOWSHIPS.md](FELLOWSHIPS.md): larger fellowships and `/fship`
 
 ## Branches
 
