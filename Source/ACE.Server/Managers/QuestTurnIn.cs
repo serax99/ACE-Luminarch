@@ -17,21 +17,28 @@ namespace ACE.Server.Managers
     {
         private readonly Player player;
         private readonly QuestPoints.Step step;
+        private readonly uint item;
 
-        private QuestTurnIn(Player player, QuestPoints.Step step)
+        private bool taken;
+        private bool rewarded;
+
+        public QuestTurnIn(Player player, QuestPoints.Step step, uint item, bool taken)
         {
             this.player = player;
             this.step = step;
+            this.item = item;
+            this.taken = taken;
         }
 
         /// <summary>
-        /// Called when an NPC takes an item, before it answers. An NPC answers one player at a time.
+        /// Called when an NPC gets an item, before it answers. An NPC answers one player at a time.
         /// </summary>
-        public static void Start(WorldObject npc, Player player, WorldObject item)
+        /// <param name="taken">False if the NPC only looks at the item. It may take it as a part of its answer.</param>
+        public static void Start(WorldObject npc, Player player, WorldObject item, bool taken = true)
         {
             var step = QuestBonus.List?.FindTurnIn(npc.WeenieClassId, item.WeenieClassId);
 
-            npc.EmoteManager.QuestTurnIn = step != null ? new QuestTurnIn(player, step) : null;
+            npc.EmoteManager.QuestTurnIn = step != null ? new QuestTurnIn(player, step, item.WeenieClassId, taken) : null;
         }
 
         /// <summary>
@@ -41,14 +48,25 @@ namespace ACE.Server.Managers
         public QuestTurnIn OnEmote(PropertiesEmote set, PropertiesEmoteAction emote, WorldObject target)
         {
             // it was used, or saw something, so this no longer is the answer to the item
-            if (IsStart(set.Category) && set.Category != EmoteCategory.Give)
+            if (IsStart(set.Category) && set.Category is not (EmoteCategory.Give or EmoteCategory.Refuse))
                 return null;
 
-            if (target != player || !IsReward(emote, step.Item.Value))
+            if (target != player || !IsDone(emote))
                 return this;
 
             QuestBonus.Record(player, step);
             return null;
+        }
+
+        /// <summary>
+        /// If the NPC has both taken the item and given a reward, in any order
+        /// </summary>
+        public bool IsDone(PropertiesEmoteAction emote)
+        {
+            taken |= (EmoteType)emote.Type == EmoteType.TakeItems && emote.WeenieClassId == item;
+            rewarded |= IsReward(emote, item);
+
+            return taken && rewarded;
         }
 
         /// <summary>
@@ -80,7 +98,7 @@ namespace ACE.Server.Managers
         {
             var all = sets.ToList();
             var flags = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            var open = new Queue<PropertiesEmote>(all.Where(s => s.Category == EmoteCategory.Give && s.WeenieClassId == item));
+            var open = new Queue<PropertiesEmote>(all.Where(s => s.Category is (EmoteCategory.Give or EmoteCategory.Refuse) && s.WeenieClassId == item));
             var seen = open.ToHashSet();
 
             while (open.TryDequeue(out var set))
@@ -110,17 +128,17 @@ namespace ACE.Server.Managers
 
             foreach (var step in list.Steps.Where(s => s.Item.HasValue))
             {
-                foreach (var npc in step.Npcs)
+                foreach (var (npc, item) in step.Npcs.SelectMany(npc => step.GetItems().Select(item => (npc, item))))
                 {
                     var sets = DatabaseManager.World.GetCachedWeenie(npc)?.PropertiesEmote;
 
-                    if (sets == null || !sets.Any(s => s.Category == EmoteCategory.Give && s.WeenieClassId == step.Item))
+                    if (sets == null || !sets.Any(s => s.Category is (EmoteCategory.Give or EmoteCategory.Refuse) && s.WeenieClassId == item))
                     {
-                        problems.Add($"{step.Id}: the NPC {npc} doesn't take this item, so nobody can get it.");
+                        problems.Add($"{step.Id}: the NPC {npc} doesn't take the item {item}, so nobody can get it.");
                         continue;
                     }
 
-                    foreach (var flag in GetFlags(sets, step.Item.Value).Where(f => list.Find(f) is { Worth: > 0 } other && other != step))
+                    foreach (var flag in GetFlags(sets, item).Where(f => list.Find(f) is { Worth: > 0 } other && other != step && step.Also?.Contains(f, StringComparer.OrdinalIgnoreCase) != true))
                         problems.Add($"{step.Id}: the NPC {npc} also gives the flag {flag}, which has points. Take one of them off the list.");
                 }
             }

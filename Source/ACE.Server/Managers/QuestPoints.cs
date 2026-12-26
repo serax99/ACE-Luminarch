@@ -51,10 +51,22 @@ namespace ACE.Server.Managers
             public string Choice { get; set; }
 
             /// <summary>
+            /// Flags with points of their own that the NPC may give for the same item, because they belong to something else
+            /// </summary>
+            public List<string> Also { get; set; }
+
+            /// <summary>
             /// For a turn-in without a flag: the weenies of the NPC, and of the item
             /// </summary>
             public List<uint> Npcs { get; set; }
             public uint? Item { get; set; }
+
+            /// <summary>
+            /// For a turn-in: more items that count as the same one, so that it pays once for all of them
+            /// </summary>
+            public List<uint> SameItems { get; set; }
+
+            public IEnumerable<uint> GetItems() => Item.HasValue ? (SameItems ?? []).Prepend(Item.Value) : [];
 
             /// <summary>
             /// For a pickup without a flag: the weenie of the item
@@ -198,14 +210,19 @@ namespace ACE.Server.Managers
                 throw new InvalidDataException($"The step {step.Id} is in the list twice.");
             if (step.Npcs is { Count: > 0 } != step.Item.HasValue)
                 throw new InvalidDataException($"The step {step.Id} needs both \"npcs\" and \"item\", or neither.");
+            if (step.SameItems != null && !step.Item.HasValue)
+                throw new InvalidDataException($"The step {step.Id} has \"sameItems\", but no \"item\".");
 
             step.Quest = quest;
             step.Worth = step.With != null ? 0 : step.Points ?? worth;
 
             foreach (var npc in step.Npcs ?? [])
             {
-                if (!turnIns.TryAdd((npc, step.Item.Value), step))
-                    throw new InvalidDataException($"The step {step.Id} is the same turn-in as {turnIns[(npc, step.Item.Value)].Id}.");
+                foreach (var item in step.GetItems())
+                {
+                    if (!turnIns.TryAdd((npc, item), step))
+                        throw new InvalidDataException($"The step {step.Id} is the same turn-in as {turnIns[(npc, item)].Id}.");
+                }
             }
 
             if (step.Pickup.HasValue && !pickups.TryAdd(step.Pickup.Value, step))

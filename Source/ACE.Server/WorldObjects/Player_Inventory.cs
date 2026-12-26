@@ -3476,6 +3476,7 @@ namespace ACE.Server.WorldObjects
                     Session.Network.EnqueueSend(new GameMessageSystemChat($"You allow {target.Name} to examine your {item.NameWithMaterial}.", ChatMessageType.Broadcast));
                     Session.Network.EnqueueSend(new GameEventInventoryServerSaveFailed(Session, item.Guid.Full, WeenieError.TradeAiRefuseEmote));
 
+                    QuestTurnIn.Start(target, this, item, false); // Luminarch: quest bonus
                     target.EmoteManager.ExecuteEmoteSet(emoteResult, this);
                 }
                 else

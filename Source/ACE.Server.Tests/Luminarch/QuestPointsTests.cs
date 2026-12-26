@@ -76,9 +76,18 @@ namespace ACE.Server.Tests.Luminarch
         [DataRow("Atamarr Tasks", 27)]
         [DataRow("Slave Master Quest", 16)]
         [DataRow("Clutch of Kings (Broodu)", 10)]
-        [DataRow("Small Tasks", 2)]
-        [DataRow("Lesser Olthoi Armor", 27)]
-        [DataRow("Greater Olthoi Armor", 27)]
+        [DataRow("Small Tasks", 71)]
+        [DataRow("Lesser Olthoi Armor", 32)]
+        [DataRow("Greater Olthoi Armor", 32)]
+        [DataRow("Harvester Pincer Quest", 6)]
+        [DataRow("Armored Tusker Tusk Quest", 6)]
+        [DataRow("Crafting Forges (Low)", 7)]
+        [DataRow("Baron's Amulet of Life Giving Quest", 7)]
+        [DataRow("Adept Test", 9)]
+        [DataRow("Aug Gem: Sir Bellas", 8)]
+        [DataRow("Undead Mechanic Quest", 25)]
+        [DataRow("Sword of Bellenesse", 10)]
+        [DataRow("Lady Aerfalle Quest (Low)", 9)]
         public void OurListHasTheQuestsAsAgreed(string quest, int points)
         {
             Assert.AreEqual(points, Ours().Quests.Single(q => q.Name == quest).Worth);
@@ -94,6 +103,9 @@ namespace ACE.Server.Tests.Luminarch
         [DataRow(6, "LumAtamarrIron", "LumAtamarrCopper", "LumAtamarrBronze", "AtamarrDone")]
         [DataRow(13, "LumAtamarrIron", "LumAtamarrCopper", "LumAtamarrBronze", "LumAtamarrSilver")]
         [DataRow(5, "NeftetFreeHatsheputWait")]
+        [DataRow(5, "LumCoralGolemsKilled")]
+        [DataRow(0, "CraftingForgeCompleted0710", "ForgeEssenceGiven1204", "FacesMukkirComplete1005", "OswaldLogicWrong")]
+        [DataRow(6, "pickup:32937")]
         [DataRow(2, "LifestoneFound1111", "ToTheBarkeep")]
         [DataRow(4, "InvokingStoneArwic30", "InvokingStoneAyan30", "InvokingStoneTurnIn")]
         [DataRow(0, "ApplicationGiven", "RecruitSent", "WaspWingGiven", "OilGiven")]
@@ -116,6 +128,14 @@ namespace ACE.Server.Tests.Luminarch
         }
 
         [TestMethod]
+        public void EveryQuestOfOurListCanBeFinished()
+        {
+            var open = Ours().Quests.Where(q => q.Name != "" && !q.Completion && q.Steps.All(s => s.Type != QuestPoints.CompletionType)).Select(q => q.Name);
+
+            CollectionAssert.AreEqual(new[] { "Small Tasks" }, open.ToArray());
+        }
+
+        [TestMethod]
         public void OurListKnowsTurnInsByNpcAndItem()
         {
             var list = Ours();
@@ -123,6 +143,9 @@ namespace ACE.Server.Tests.Luminarch
             Assert.AreEqual("GaveOlthoiScoutNote1", list.FindTurnIn(24248, 24252).Id);
             Assert.AreEqual("Alfrin's Stolen Supplies", list.Steps.First(s => s.Item == 30488).Quest.Name);
             Assert.IsNull(list.FindTurnIn(5772, 30488), "a town crier");
+
+            var powder = list.Steps.Single(s => s.Item == 42644);
+            Assert.AreSame(powder, list.FindTurnIn(powder.Npcs[0], 43133), "both kinds of powder are one step");
             Assert.AreEqual("Eastham Sewer Quest", list.FindPickup(1313).Quest.Name);
             Assert.AreEqual("Training Academy Quest", list.FindPickup(12709).Quest.Name);
         }
@@ -144,6 +167,23 @@ namespace ACE.Server.Tests.Luminarch
             };
 
             CollectionAssert.AreEquivalent(new[] { "Done" }, QuestTurnIn.GetFlags(sets, 5).ToArray());
+        }
+
+        [TestMethod]
+        public void AnItemThatAnNpcLooksAtCountsOnceItIsTakenAndRewarded()
+        {
+            static PropertiesEmoteAction Emote(EmoteType type, long? amount = null, uint? item = null) => new() { Type = (uint)type, Amount64 = amount, WeenieClassId = item };
+
+            var step = Ours().FindTurnIn(24248, 24252);
+            var item = step.Item.Value;
+
+            var shown = new QuestTurnIn(null, step, item, false);
+            Assert.IsFalse(shown.IsDone(Emote(EmoteType.Tell)));
+            Assert.IsFalse(shown.IsDone(Emote(EmoteType.TakeItems, null, item + 1)), "another item");
+            Assert.IsFalse(shown.IsDone(Emote(EmoteType.AwardXP, 100)), "not taken yet");
+            Assert.IsTrue(shown.IsDone(Emote(EmoteType.TakeItems, null, item)));
+
+            Assert.IsTrue(new QuestTurnIn(null, step, item, true).IsDone(Emote(EmoteType.AwardXP, 100)));
         }
 
         [TestMethod]
