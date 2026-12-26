@@ -45,6 +45,19 @@ Then set `@modifystring web_public_address https://luminarch.example.com` and `@
 first makes the browser send the sign-in only over HTTPS. The second makes the limit of requests count for each visitor instead of for all
 together. Set it only if nobody but the website can reach port 9080, as visitors could make up their address otherwise.
 
+## Where the steps of a quest are
+
+The journal shows for each step who or what it needs, with coordinates, the nearest town, and the way into a dungeon. The server finds this out
+from the world database when it starts, in the background, in about 6 seconds. So nobody has to write it down, and **our own content shows up
+after a restart**. It follows:
+
+- who gives a flag, and what has to be defeated, opened or picked up for it
+- who carries, gives or sells an item, which chest has it, or what it is made from
+- portals into a dungeon, also through other dungeons. If there is none: an NPC, a switch or a gem that brings players there
+
+It shows up to 6 ways to get something with up to 3 places each. It doesn't know what is only in a [variation](VARIATIONS-PLAN.md), what comes from
+random loot, or whether an event is on.
+
 ## Security
 
 - **Signing in** needs a code from `/weblogin`. It works once, for 5 minutes. The website never asks for a password.
@@ -52,6 +65,7 @@ together. Set it only if nobody but the website can reach port 9080, as visitors
 - **Banned accounts** can't change anything.
 - **Without signing in**, everybody can see what is for sale and the names of the sellers' characters.
 - **Limits:** 100 requests in 10 seconds for each visitor, and small requests only.
+- **Where quest steps are** can be read by everybody at `/api/places`.
 - `/api/journal`, `/api/market` and the others only answer what the pages need. They have no rules of their own.
 
-Code: the folder `Web` in `ACE.Server`.
+Code: the folder `Web` in `ACE.Server`. The places are in `WorldPlaces.cs` and `WorldPlacesLoader.cs`.

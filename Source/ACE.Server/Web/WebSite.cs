@@ -115,6 +115,8 @@ namespace ACE.Server.Web
                 PublicAddress = string.IsNullOrWhiteSpace(shown) ? DefaultPublicAddress : shown.Trim().TrimEnd('/');
 
                 log.LogInformation("[WEB] The website listens on {Address}", address);
+
+                _ = WorldPlacesLoader.Start();
             }
             catch (Exception ex)
             {
@@ -262,6 +264,20 @@ namespace ACE.Server.Web
 
                 return Task.FromResult(Results.Json(new { ok = true, character = user.Character, points = journal.Points, total = journal.Total, bonus = QuestBonus.Percent(modifier), quests = journal.Quests }));
             })));
+
+            // where the steps of a quest are. The same for everybody
+            site.MapGet("/api/places", async (string quest) =>
+            {
+                try
+                {
+                    return await WorldPlacesLoader.Get(quest) is { } steps ? Results.Json(new { ok = true, steps }) : Results.Json(new { ok = false, text = "There is no such quest." });
+                }
+                catch (Exception)
+                {
+                    // it is in the log already
+                    return Results.Json(new { ok = false, text = "The places aren't available at the moment." });
+                }
+            });
 
             site.MapGet("/api/suit", (HttpContext context, uint? character, bool? market) => ForUser(context, async user =>
             {
