@@ -55,6 +55,112 @@ namespace ACE.Server.Tests.Luminarch
         }
 
         [TestMethod]
+        public void OnTheMapADungeonIsItsEntrance()
+        {
+            var world = World();
+            world.AddSpot(5, new(Deep, 1, 1));
+            world.AddSpot(4, new(Lost, 1, 1));
+
+            Assert.AreEqual(new WorldPlaces.Point(42, 26), world.GetPoint(new(Deep, 1, 1)), "through the sewer");
+            Assert.AreEqual(new WorldPlaces.Point(42, 26), world.GetPoint(new(Field, 0, 0)));
+            Assert.IsNull(world.GetPoint(new(Lost, 1, 1)));
+
+            world.AddFlag("Rats", 5, true);
+            world.AddFlagItem("Lost", 4);
+            var list = QuestPoints.Parse("""{ "points": { "kill": 1, "pickup": 1 }, "quests": [ { "name": "Pest", "steps": [ { "id": "Rats", "type": "kill" }, { "id": "Lost", "type": "pickup" } ] } ] }""");
+            var steps = WorldPlacesLoader.GetFirstPoints(WorldPlacesLoader.GetSteps(list, world));
+
+            Assert.AreEqual(new WorldPlaces.Point(42, 26), steps["Pest"].Single(s => s.Key == "Rats").Value);
+            Assert.AreEqual(1, steps["Pest"].Count, "nobody knows the way to the other one");
+        }
+
+        [TestMethod]
+        public void APortalInTheWildHasNoPlace()
+        {
+            var world = World();
+            world.PortalTargets[2] = new(Sewer, 0, 0);
+
+            for (var i = 1; i <= 100; i++)
+                world.AddSpot(2, new(Field, i, 0));
+
+            Assert.AreEqual("in Sewer, its portal appears at random places in the wild", world.Describe(new(Sewer, 1, 1)));
+            Assert.IsNull(world.GetPoint(new(Sewer, 1, 1)));
+            Assert.AreEqual(0, world.GetMap().Portals.Count);
+        }
+
+        [TestMethod]
+        public void TheMapShowsWhatIsOutdoors()
+        {
+            var world = World();
+            world.Lifestones.Add(8);
+            world.Levels[5] = 10;
+            world.AddSpot(5, new(Sewer, 1, 1));
+            world.AddSpot(8, new(Town, 84, 101));
+            world.AddSpot(8, new(Sewer, 1, 1));
+            world.PortalTargets[2] = new(Sewer, 0, 0);
+            world.PortalTargets[3] = new(Deep, 0, 0);       // it is in the sewer
+            world.PortalTargets[7] = new(Town, 84, 101);
+            world.AddSpot(7, new(Field, 0, 0));
+            world.PortalLevels[2] = 20;
+            world.PortalFlags[2] = "Key";
+            world.Quests["key"] = "Lost Key";
+
+            var map = world.GetMap();
+
+            Assert.AreEqual("Holtburg", map.Towns.Single().Name);
+            Assert.AreEqual(1, map.Lifestones.Count);
+            Assert.AreEqual(2, map.Portals.Count);
+            Assert.AreEqual(new WorldPlaces.PortalMarker("Sewer Portal", 42, 26, "Sewer", true, 20, null, "Lost Key"), map.Portals.Single(p => p.Dungeon));
+            Assert.AreEqual("42.4N, 33.5E (in Holtburg)", map.Portals.Single(p => !p.Dungeon).To);
+        }
+
+        [TestMethod]
+        public void WithoutAFightItIsNoDungeon()
+        {
+            var world = World();
+            world.PortalTargets[2] = new(Sewer, 0, 0);
+            world.Levels[5] = 10;
+            world.AddSpot(5, new(Field, 1, 1));
+
+            var hall = world.GetMap().Portals.Single();
+            Assert.IsFalse(hall.Dungeon);
+            Assert.AreEqual("Sewer", hall.To);
+
+            // the way out of a cave
+            world.Names[2] = "Surface Portal";
+            world.PortalTargets[2] = new(Town, 0, 0);
+            Assert.AreEqual(0, world.GetMap().Portals.Count);
+        }
+
+        [TestMethod]
+        public void NewCharactersStartInTheAcademy()
+        {
+            var world = World();
+            world.Starts.Add(Lost);
+            Assert.AreEqual("in the Training Academy, where new characters start", world.Describe(new(Lost, 1, 1)));
+            Assert.IsNull(world.GetPoint(new(Lost, 1, 1)));
+        }
+
+        [TestMethod]
+        public void TheFreeWayToAnIslandCounts()
+        {
+            const ushort island = 0xA0F0;
+            var world = World(block => block == island ? island : null);
+            world.AddSpot(7, new(Field, 0, 0));
+            world.AddWay(7, island, true);
+            world.PortalLevels[7] = 25;
+            Assert.IsTrue(world.Describe(new(island, 0, 0)).Contains("reached through Guide"));
+
+            var free = World(block => block == island ? island : null);
+            free.AddSpot(7, new(Field, 0, 0));
+            free.AddWay(7, island, true);
+            free.PortalLevels[7] = 25;
+            free.AddSpot(8, new(Sewer, 1, 1));
+            free.AddWay(8, island, true);
+            Assert.IsFalse(free.Describe(new(island, 0, 0)).Contains("reached through"));
+        }
+
+        [TestMethod]
         public void AnNpcMayBeTheOnlyWayIn()
         {
             var world = World();

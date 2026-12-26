@@ -1,6 +1,6 @@
 # Website
 
-The website shows the [quest journal](QUEST-BONUS.md), the [market](MARKET.md), the [vault](VAULT.md) and the [suit builder](SUIT-BUILDER.md). It has
+The website shows the [quest journal](QUEST-BONUS.md), a map, the [market](MARKET.md), the [vault](VAULT.md) and the [suit builder](SUIT-BUILDER.md). It has
 two parts:
 
 | Part | What it does | Where |
@@ -44,6 +44,18 @@ luminarch.example.com {
 Then set `@modifystring web_public_address https://luminarch.example.com` and `@modifybool web_behind_proxy true`, and restart the server. The
 first makes the browser send the sign-in only over HTTPS. The second makes the limit of requests count for each visitor instead of for all
 together. Set it only if nobody but the website can reach port 9080, as visitors could make up their address otherwise.
+
+## The map
+
+It shows towns, dungeons, portals and lifestones, and finds them by name. Signed in, players also see where their quests take them: those in
+progress, those for the level of their character, or a single one with **Show on the map** in the journal. A step in a dungeon shows at the entrance.
+
+- The places come from the world database, like the steps below. **Our own portals show up after a restart.** A portal that can stand in more than
+  100 places, as those of the camps in the wild, isn't on the map. Neither are destroyed portals and the ways out of a dungeon.
+- A **dungeon** has something to fight inside. The Town Network, meeting halls and residential halls don't, so they are with the portals. That
+  goes by the creatures placed there: a new dungeon without any shows as a portal.
+- The picture, with trees and buildings, is a file of 2.7 GB that isn't in Git: `data/map.db` in the website's folder. Its `README.md` says more.
+  Without the file, the page says that the picture can't be loaded. It shows the world as in the game's files, without our changes.
 
 ## Where the steps of a quest are
 

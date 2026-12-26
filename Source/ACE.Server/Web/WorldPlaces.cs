@@ -15,7 +15,24 @@ namespace ACE.Server.Web
         /// <param name="Block">The landblock, such as 0xA9B4</param>
         /// <param name="X">Meters from the west edge of the landblock</param>
         /// <param name="Y">Meters from the south edge</param>
-        public record struct Spot(ushort Block, float X, float Y);
+        /// <param name="Indoors">In a building, or in a cave below normal land</param>
+        public record struct Spot(ushort Block, float X, float Y, bool Indoors = false);
+
+        /// <summary>
+        /// Coordinates as the game shows them, north and east are positive
+        /// </summary>
+        public record struct Point(float Ns, float Ew);
+
+        public record Marker(string Name, float Ns, float Ew);
+
+        /// <param name="To">What it leads into, or where in the open</param>
+        /// <param name="Dungeon">If there is something to fight in there. Halls, shops and the Town Network are only portals</param>
+        /// <param name="Needs">The lowest level it lets in, 0 if it doesn't ask</param>
+        /// <param name="UpTo">The highest level, or null</param>
+        /// <param name="Asks">If it asks for a flag: the quest that gives it, or empty if no quest does</param>
+        public record PortalMarker(string Name, float Ns, float Ew, string To, bool Dungeon, int Needs, int? UpTo, string Asks);
+
+        public record WorldMap(IReadOnlyList<Marker> Towns, IReadOnlyList<Marker> Lifestones, IReadOnlyList<PortalMarker> Portals);
 
         /// <summary>
         /// One way to get at something
@@ -28,7 +45,8 @@ namespace ACE.Server.Web
         /// <param name="UpTo">The highest level that portals let in, where they let in the highest</param>
         /// <param name="Part">Only what something else is made from</param>
         /// <param name="Known">If the levels are known</param>
-        public record Source(string How, string Who, string Item, IReadOnlyList<string> At, int More, int Needs = 0, int Danger = 0, int UpTo = int.MaxValue, bool Part = false, bool Known = true);
+        /// <param name="Points">Where those places are on the map, for a dungeon its entrance. Null for a place that isn't on the map</param>
+        public record Source(string How, string Who, string Item, IReadOnlyList<string> At, int More, int Needs = 0, int Danger = 0, int UpTo = int.MaxValue, bool Part = false, bool Known = true, IReadOnlyList<Point?> Points = null);
 
         /// <summary>
         /// How strong a character should be. Not known if nobody knows how to get it
@@ -52,13 +70,15 @@ namespace ACE.Server.Web
         /// <param name="From">Where it is, or null for something that players carry</param>
         /// <param name="Flag">The flag that it asks for, if any</param>
         /// <param name="In">The dungeon or island that the way starts in, or null if it doesn't start in one</param>
-        private record Way(string By, bool IsPortal, Spot? From, ushort? In, int Needs, int UpTo, string Flag);
+        /// <param name="Random">It appears somewhere in the wild, and From is only one of many places</param>
+        private record Way(string By, bool IsPortal, Spot? From, ushort? In, int Needs, int UpTo, string Flag, bool Random = false);
 
         private const int MaxPlaces = 3;
         private const int MaxSources = 6;
         private const int MaxParts = 8;
         private const int EnoughPlaces = 100;
         private const int MaxDepth = 4;             // generators of generators
+        private const int ManyPlaces = 100;         // what is in more is there by chance. The Town Network has 52 portals
         private const float NearTown = 6;           // on the map, a landblock is 0.8
         private const float InTown = 0.7f;
         private const float Sight = 350;            // meters
@@ -75,6 +95,16 @@ namespace ACE.Server.Web
         public HashSet<uint> Fixed { get; } = new();
 
         public Func<ushort, bool> IsDungeon { get; init; } = _ => false;
+
+        /// <summary>
+        /// If there is a cave below normal land, and not only houses
+        /// </summary>
+        public Func<ushort, bool> HasCave { get; init; } = _ => false;
+
+        /// <summary>
+        /// The dungeons that new characters begin in
+        /// </summary>
+        public HashSet<ushort> Starts { get; } = new();
 
         /// <summary>
         /// The island that a landblock is on, or null for the mainland. It takes a portal to get there, as with a dungeon
@@ -97,6 +127,9 @@ namespace ACE.Server.Web
         public Dictionary<uint, int> Levels { get; } = new();
         public Dictionary<uint, int> PortalLevels { get; } = new();
         public Dictionary<uint, int> PortalMaxLevels { get; } = new();
+
+        public Dictionary<uint, Spot> PortalTargets { get; } = new();
+        public HashSet<uint> Lifestones { get; } = new();
 
         private readonly Dictionary<uint, List<Spot>> placed = new();
         private readonly Dictionary<uint, HashSet<uint>> generators = new();
@@ -205,6 +238,50 @@ namespace ACE.Server.Web
 
         private static (float X, float Y) ToMap(Spot spot) => (((spot.Block >> 8) * 192 + spot.X) / 240 - 102, ((spot.Block & 0xFF) * 192 + spot.Y) / 240 - 102);
 
+        private static Point ToPoint(Spot spot) => ToMap(spot) is var (x, y) ? new(MathF.Round(y, 3), MathF.Round(x, 3)) : default;
+
+        /// <summary>
+        /// Where to go on the map: the place, or the entrance of the dungeon it is in. Null if there is none
+        /// </summary>
+        public Point? GetPoint(Spot spot)
+        {
+            while (IsDungeon(spot.Block))
+            {
+                if (!GetEntrances().TryGetValue(spot.Block, out var way) || way.From is not { } from || way.Random)
+                    return null;
+
+                spot = from;
+            }
+
+            return ToPoint(spot);
+        }
+
+        /// <summary>
+        /// What the map of the world shows
+        /// </summary>
+        public WorldMap GetMap()
+        {
+            IEnumerable<(uint Id, Point At)> Outdoors(IEnumerable<uint> ids) => ids.SelectMany(id => Find(id).Where(s => !IsDungeon(s.Block)).Select(s => (id, ToPoint(s))));
+
+            // where there is something to fight inside
+            var fights = Levels.Keys.SelectMany(Find).Where(s => s.Indoors || IsDungeon(s.Block)).Select(s => s.Block).ToHashSet();
+
+            var portals = Outdoors(PortalTargets.Keys.Where(id => NameOf(id) != "" && !IsRandom(id) && !IsExit(id))).Select(p =>
+            {
+                var to = PortalTargets[p.Id];
+                var inside = to.Indoors || IsDungeon(to.Block);
+                // the creatures of an arena only come when somebody starts a fight
+                var dungeon = inside && !NameOf(p.Id).Contains("Black Market") && (IsDungeon(to.Block) || HasCave(to.Block)) && (fights.Contains(to.Block) || Regex.IsMatch(NameOf(p.Id), "Gauntlet|Arena"));
+                var asks = !PortalFlags.TryGetValue(p.Id, out var flag) ? null : Quests.GetValueOrDefault(flag) ?? "";
+
+                return new PortalMarker(NameOf(p.Id), p.At.Ns, p.At.Ew, inside ? DungeonName(NameOf(p.Id)) : DescribeSurface(to), dungeon, PortalLevels.GetValueOrDefault(p.Id), PortalMaxLevels.TryGetValue(p.Id, out var upTo) ? upTo : null, asks);
+            });
+
+            return new(towns.Select(t => new Marker(t.Name, MathF.Round(t.Y, 3), MathF.Round(t.X, 3))).Distinct().OrderBy(t => t.Name, StringComparer.Ordinal).ToList(),
+                Outdoors(Lifestones).Select(l => new Marker(NameOf(l.Id), l.At.Ns, l.At.Ew)).Distinct().ToList(),
+                portals.Distinct().OrderBy(p => p.Name, StringComparer.Ordinal).ToList());
+        }
+
         /// <summary>
         /// What can only be entered by a portal: the dungeon, or the island. Null for the mainland
         /// </summary>
@@ -234,6 +311,13 @@ namespace ACE.Server.Web
         }
 
         /// <summary>
+        /// The way out of a cave below normal land. It has the coordinates of the land above
+        /// </summary>
+        private bool IsExit(uint id) => PortalTargets.TryGetValue(id, out var to) && !IsDungeon(to.Block) && Regex.IsMatch(NameOf(id), @"\b(Surface|Exit)\b", RegexOptions.IgnoreCase);
+
+        private bool IsRandom(uint id) => Find(id).Count > ManyPlaces;
+
+        /// <summary>
         /// The shortest way into each dungeon, by the number of portals
         /// </summary>
         private Dictionary<ushort, Way> GetEntrances()
@@ -244,27 +328,34 @@ namespace ACE.Server.Web
             var result = new Dictionary<ushort, Way>();
             var into = ways.Where(w => NameOf(w.Id) != "").Select(w => (w.Id, To: Inside(w.To), w.IsPortal)).Where(w => w.To.HasValue).Select(w => (w.Id, To: w.To.Value, w.IsPortal)).ToList();
             var all = into.SelectMany(w => Find(w.Id).Select(s => (w.Id, w.To, w.IsPortal, From: s, In: Inside(s.Block)))).Where(w => w.In != w.To)
-                .OrderByDescending(w => w.IsPortal).ThenBy(w => PortalFlags.ContainsKey(w.Id)).ThenByDescending(w => PortalMaxLevels.GetValueOrDefault(w.Id, int.MaxValue)).ThenBy(w => PortalLevels.GetValueOrDefault(w.Id)).ThenBy(w => w.From.Block).ThenBy(w => w.Id).ToList();
+                .OrderByDescending(w => w.IsPortal).ThenBy(w => PortalFlags.ContainsKey(w.Id)).ThenByDescending(w => PortalMaxLevels.GetValueOrDefault(w.Id, int.MaxValue)).ThenBy(w => PortalLevels.GetValueOrDefault(w.Id)).ThenBy(w => IsRandom(w.Id)).ThenBy(w => w.From.Block).ThenBy(w => w.Id).ToList();
 
-            void Spread()
+            foreach (var start in Starts)
+                result[start] = new Way("the Training Academy, where new characters start", true, null, null, 0, int.MaxValue, null);
+
+            // many islands have a short way that asks for a level, and a free one through the Town Network
+            void Spread(bool onlyFreeCrossings)
             {
                 for (var changed = true; changed;)
                 {
                     changed = false;
                     var known = result.Keys.ToHashSet();
 
-                    foreach (var way in all.Where(w => !known.Contains(w.To) && (w.In is not { } outer || known.Contains(outer))))
-                        changed |= result.TryAdd(way.To, new Way(NameOf(way.Id), way.IsPortal, way.From, way.In, PortalLevels.GetValueOrDefault(way.Id), PortalMaxLevels.GetValueOrDefault(way.Id, int.MaxValue), PortalFlags.GetValueOrDefault(way.Id)));
+                    foreach (var way in all.Where(w => !known.Contains(w.To) && !(onlyFreeCrossings && !IsDungeon(w.To) && IsHard(w.Id)) && (w.In is not { } outer || known.Contains(outer))))
+                        changed |= result.TryAdd(way.To, new Way(NameOf(way.Id), way.IsPortal, way.From, way.In, PortalLevels.GetValueOrDefault(way.Id), PortalMaxLevels.GetValueOrDefault(way.Id, int.MaxValue), PortalFlags.GetValueOrDefault(way.Id), IsRandom(way.Id)));
                 }
             }
 
-            Spread();
+            bool IsHard(uint id) => PortalFlags.ContainsKey(id) || PortalLevels.GetValueOrDefault(id) > 1 || IsRandom(id);
+
+            Spread(true);
+            Spread(false);
 
             // gems and the like, for what can't be entered on foot
             foreach (var way in into.Where(w => !w.IsPortal && Find(w.Id).Count == 0 && (carriers.ContainsKey(w.Id) || givers.ContainsKey(w.Id) || sellers.ContainsKey(w.Id) || generators.ContainsKey(w.Id))).OrderBy(w => w.Id))
                 result.TryAdd(way.To, new Way(NameOf(way.Id), false, null, null, 0, int.MaxValue, null));
 
-            Spread();
+            Spread(false);
 
             return entrances = result;
         }
@@ -369,6 +460,9 @@ namespace ACE.Server.Web
             if (through.Count > 0)
                 text += $", through {string.Join(", then ", through)}";
 
+            if (way.Random)
+                return $"{text}, {(way.IsPortal ? "its portal" : "which")} appears at random places in the wild{asks}{crossing}";
+
             return way.From is { } from ? $"{text}, {(way.IsPortal ? "entrance" : "found")} at {DescribeSurface(from)}{asks}{crossing}" : text + asks;
         }
 
@@ -389,6 +483,9 @@ namespace ACE.Server.Web
 
             if (way.From is not { } from)
                 return text;
+
+            if (way.Random)
+                return $"{text}, which appears at random places in the wild{Asks(way)}";
 
             return way.In is { } inside && IsDungeon(inside) ? $"{text}{Asks(way)}, {Describe(from)}" : $"{text} at {DescribeSurface(from)}{Asks(way)}{(way.In is { } island && GetEntrances().TryGetValue(island, out var next) ? DescribeCrossing(next) : "")}";
         }
@@ -414,11 +511,15 @@ namespace ACE.Server.Web
             var spots = all.Distinct().ToList();
             var places = spots.Select(s => s.Spot).Distinct().GroupBy(s => s.Block).Select(g => (Spot: g.First(), Count: g.Count(), Dungeon: IsDungeon(g.Key), Known: !IsDungeon(g.Key) || GetEntrances().ContainsKey(g.Key))).ToList();
 
+            // such as the older copies of the Training Academy, that nobody gets to
+            if (places.Any(p => p.Known))
+                places.RemoveAll(p => !p.Known);
+
             // what nobody can reach only matters if there is nothing else
             if (places.Any(p => p.Known))
                 places.RemoveAll(p => !p.Known);
 
-            var texts = places.OrderBy(p => p.Dungeon).ThenByDescending(p => p.Count).ThenBy(p => p.Spot.Block).Select(p => Remember(this.texts, p.Spot, Describe)).Distinct().ToList();
+            var texts = places.OrderBy(p => p.Dungeon).ThenByDescending(p => p.Count).ThenBy(p => p.Spot.Block).Select(p => (Text: Remember(this.texts, p.Spot, Describe), p.Spot)).DistinctBy(p => p.Text).ToList();
 
             var kept = places.Select(p => p.Spot.Block).ToHashSet();
             var reachable = spots.Where(s => kept.Contains(s.Spot.Block)).ToList();
@@ -429,7 +530,7 @@ namespace ACE.Server.Web
                 .Select(s => (Needs: Math.Max(s.Needs, GetLimits(s.Spot.Block).Needs), Danger: Math.Max(how is "kill" or "drop" ? s.Level : 0, IsDungeon(s.Spot.Block) ? GetDanger(s.Spot.Block) : how is "kill" or "drop" && s.Level > 0 ? 0 : Remember(dangersAround, ToCell(s.Spot), GetDangerAround))))
                 .MinBy(l => (Math.Max(l.Needs, l.Danger), l.Needs + l.Danger));
 
-            return new Source(how, who, item, texts.Take(MaxPlaces).ToList(), Math.Max(0, texts.Count - MaxPlaces), needs, danger, kept.Select(b => GetLimits(b).UpTo).DefaultIfEmpty(int.MaxValue).Max());
+            return new Source(how, who, item, texts.Take(MaxPlaces).Select(t => t.Text).ToList(), Math.Max(0, texts.Count - MaxPlaces), needs, danger, kept.Select(b => GetLimits(b).UpTo).DefaultIfEmpty(int.MaxValue).Max(), Points: texts.Take(MaxPlaces).Select(t => GetPoint(t.Spot)).ToList());
         }
 
         private IEnumerable<(string How, uint Who, uint Item, List<Spot> Spots)> FindItem(uint item)

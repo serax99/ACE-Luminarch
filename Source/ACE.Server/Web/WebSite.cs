@@ -279,6 +279,22 @@ namespace ACE.Server.Web
                 }
             });
 
+            // the map of the world. The same for everybody
+            site.MapGet("/api/map", async () =>
+            {
+                try
+                {
+                    var (map, steps) = await WorldPlacesLoader.GetMap();
+
+                    return Results.Json(new { ok = true, towns = map.Towns, lifestones = map.Lifestones, portals = map.Portals, steps });
+                }
+                catch (Exception)
+                {
+                    // it is in the log already
+                    return Results.Json(new { ok = false, text = "The map isn't available at the moment." });
+                }
+            });
+
             site.MapGet("/api/suit", (HttpContext context, uint? character, bool? market) => ForUser(context, async user =>
             {
                 if (!Suits.IsEnabled)

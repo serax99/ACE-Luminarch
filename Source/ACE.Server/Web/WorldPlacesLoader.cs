@@ -29,11 +29,16 @@ namespace ACE.Server.Web
         /// <param name="Known">If all of that is known</param>
         public record StepPlace(List<WorldPlaces.Source> Sources, int Needs, int Danger, int UpTo, bool Known = true);
 
+        /// <param name="Steps">For each quest, its steps</param>
+        public record Places(Dictionary<string, Dictionary<string, StepPlace>> Steps, WorldPlaces.WorldMap Map);
+
         private static readonly ILogger log = LogManager.GetLogger(typeof(WorldPlacesLoader));
+
+        private const int MostRoomsOfHouses = 50;
 
         private static readonly object sync = new();
         private static QuestPoints loadedFor;
-        private static Task<Dictionary<string, Dictionary<string, StepPlace>>> loading;
+        private static Task<Places> loading;
 
         private static readonly uint[] stamps = [(uint)EmoteType.UpdateQuest, (uint)EmoteType.StampQuest, (uint)EmoteType.IncrementQuest, (uint)EmoteType.UpdateFellowQuest,
             (uint)EmoteType.StampFellowQuest, (uint)EmoteType.SetQuestCompletions, (uint)EmoteType.SetQuestBitsOn];
@@ -48,7 +53,21 @@ namespace ACE.Server.Web
         {
             var places = await Start();
 
-            return places.GetValueOrDefault(quest ?? "")?.ToDictionary(s => s.Key, s => s.Value.Sources);
+            return places.Steps.GetValueOrDefault(quest ?? "")?.ToDictionary(s => s.Key, s => s.Value.Sources);
+        }
+
+        /// <returns>For each quest and step, the first place to go on the map. Steps without one are left out</returns>
+        public static async Task<(WorldPlaces.WorldMap Map, Dictionary<string, Dictionary<string, WorldPlaces.Point>> Steps)> GetMap()
+        {
+            var places = await Start();
+
+            return (places.Map, GetFirstPoints(places.Steps));
+        }
+
+        public static Dictionary<string, Dictionary<string, WorldPlaces.Point>> GetFirstPoints(Dictionary<string, Dictionary<string, StepPlace>> quests)
+        {
+            return quests.Select(q => (Quest: q.Key, Steps: q.Value.Select(s => (Step: s.Key, Point: s.Value.Sources.SelectMany(p => p.Points ?? []).FirstOrDefault(p => p.HasValue)))
+                .Where(s => s.Point.HasValue).ToDictionary(s => s.Step, s => s.Point.Value))).Where(q => q.Steps.Count > 0).ToDictionary(q => q.Quest, q => q.Steps);
         }
 
         /// <returns>For the steps of all quests, how strong a character should be. Null while that isn't known yet</returns>
@@ -59,13 +78,13 @@ namespace ACE.Server.Web
             if (!task.IsCompletedSuccessfully)
                 return null;
 
-            return (quest, step) => task.Result.TryGetValue(quest, out var steps) && steps.TryGetValue(step, out var place) ? place : null;
+            return (quest, step) => task.Result.Steps.TryGetValue(quest, out var steps) && steps.TryGetValue(step, out var place) ? place : null;
         }
 
         /// <summary>
         /// Begins to load, if that hasn't been done for the current list of quests
         /// </summary>
-        public static Task<Dictionary<string, Dictionary<string, StepPlace>>> Start()
+        public static Task<Places> Start()
         {
             lock (sync)
             {
@@ -81,15 +100,16 @@ namespace ACE.Server.Web
             }
         }
 
-        private static Dictionary<string, Dictionary<string, StepPlace>> LoadAll(QuestPoints list)
+        private static Places LoadAll(QuestPoints list)
         {
             var time = Stopwatch.StartNew();
 
             try
             {
-                var places = GetSteps(list, Load());
+                var world = Load();
+                var places = new Places(GetSteps(list, world), world.GetMap());
 
-                log.LogInformation("[WEB] Found the places of {Steps:N0} quest steps in {Seconds:N1} seconds", places.Values.Sum(q => q.Count), time.Elapsed.TotalSeconds);
+                log.LogInformation("[WEB] Found the places of {Steps:N0} quest steps in {Seconds:N1} seconds", places.Steps.Values.Sum(q => q.Count), time.Elapsed.TotalSeconds);
 
                 return places;
             }
@@ -141,17 +161,11 @@ namespace ACE.Server.Web
 
         public static bool IsDungeon(ushort block)
         {
-            // as in Landblock.IsDungeon
-            if (block >> 8 < 0x08 && (block & 0xFF) > 0xF8)
-                return false;
-
-            var id = (uint)block << 16;
-
-            if (DatManager.CellDat.ReadFromDat<CellLandblock>(id | 0xFFFF).Height.Any(h => h != 0))
-                return false;
-
-            return DatManager.CellDat.ReadFromDat<LandblockInfo>(id | 0xFFFE) is { NumCells: > 0, Buildings.Count: 0 };
+            // Landblock.IsDungeon misses those with some land above, which nobody can walk to, and those in the northwest corner
+            return GetInfo(block) is { NumCells: > 0, Buildings.Count: 0 };
         }
+
+        private static LandblockInfo GetInfo(ushort block) => DatManager.CellDat.ReadFromDat<LandblockInfo>((uint)block << 16 | 0xFFFE);
 
         /// <summary>
         /// The level and the flags a character needs until an NPC gets to each set of emotes, and the items that it begins with, or null for no item. NPCs ask one question after another, and each answer is a set of its own
@@ -258,25 +272,34 @@ namespace ACE.Server.Web
             return (id => levels.GetValueOrDefault(id) is var level and not int.MaxValue ? level : 0, id => flags.GetValueOrDefault(id) ?? [], GetHandIns);
         }
 
+        private static WorldPlaces.Spot ToSpot(uint cell, float x, float y) => new((ushort)(cell >> 16), x, y, (cell & 0xFFFF) >= 0x100);
+
         public static WorldPlaces Load()
         {
             var dungeons = new Dictionary<ushort, bool>();
             var islands = WorldIslands.Load();
+
+            using var context = new WorldDbContext();
+            context.ChangeTracker.QueryTrackingBehavior = QueryTrackingBehavior.NoTracking;
+
+            // the copies of the Training Academy have something indoors, but no rooms in older files of the game
+            var furnished = context.LandblockInstance.Where(i => (i.ObjCellId & 0xFFFF) >= 0x100).Select(i => i.ObjCellId >> 16).Distinct().AsEnumerable().Select(b => (ushort)b).ToHashSet();
 
             var world = new WorldPlaces
             {
                 IsDungeon = block =>
                 {
                     if (!dungeons.TryGetValue(block, out var isDungeon))
-                        dungeons[block] = isDungeon = IsDungeon(block);
+                        dungeons[block] = isDungeon = IsDungeon(block) || furnished.Contains(block) && GetInfo(block).NumCells == 0;
 
                     return isDungeon;
                 },
+                HasCave = block => GetInfo(block).NumCells > MostRoomsOfHouses,
                 IslandOf = islands.GetValueOrDefault
             };
 
-            using var context = new WorldDbContext();
-            context.ChangeTracker.QueryTrackingBehavior = QueryTrackingBehavior.NoTracking;
+            foreach (var start in DatManager.PortalDat.CharGen.StarterAreas.SelectMany(a => a.Locations).Select(l => (ushort)(l.ObjCellID >> 16)).Where(world.IsDungeon))
+                world.Starts.Add(start);
 
             var chest = (int)WeenieType.Chest;
             var portal = (int)WeenieType.Portal;
@@ -284,6 +307,9 @@ namespace ACE.Server.Web
             world.Chests.UnionWith(context.Weenie.Where(w => w.Type == chest).Select(w => w.ClassId));
             world.Fixed.UnionWith(context.Weenie.Where(w => unmovable.Contains(w.Type)).Select(w => w.ClassId));
             var portals = context.Weenie.Where(w => w.Type == portal).Select(w => w.ClassId).ToHashSet();
+
+            var lifestone = (int)WeenieType.LifeStone;
+            world.Lifestones.UnionWith(context.Weenie.Where(w => w.Type == lifestone).Select(w => w.ClassId));
 
             var strings = new[] { (ushort)PropertyString.Name, (ushort)PropertyString.Quest, (ushort)PropertyString.KillQuest, (ushort)PropertyString.KillQuest2, (ushort)PropertyString.KillQuest3, (ushort)PropertyString.QuestRestriction };
 
@@ -328,7 +354,7 @@ namespace ACE.Server.Web
             }
 
             foreach (var i in context.LandblockInstance.Select(i => new { i.WeenieClassId, i.ObjCellId, i.OriginX, i.OriginY }))
-                world.AddSpot(i.WeenieClassId, new((ushort)(i.ObjCellId >> 16), i.OriginX, i.OriginY));
+                world.AddSpot(i.WeenieClassId, ToSpot(i.ObjCellId, i.OriginX, i.OriginY));
 
             foreach (var e in context.Encounter.Select(e => new { e.WeenieClassId, e.Landblock, e.CellX, e.CellY }))
                 world.AddSpot(e.WeenieClassId, new((ushort)e.Landblock, e.CellX * 24 + 12, e.CellY * 24 + 12));
@@ -403,8 +429,17 @@ namespace ACE.Server.Web
             var destination = (ushort)PositionType.Destination;
             var destinations = context.WeeniePropertiesPosition.Where(p => p.PositionType == destination).Select(p => new { p.ObjectId, p.ObjCellId, p.OriginX, p.OriginY }).ToList();
 
-            foreach (var p in destinations.Where(p => portals.Contains(p.ObjectId)))
+            // such as the destroyed portals: they can't be used, and players walk through them
+            var useable = (ushort)PropertyInt.ItemUseable;
+            var physics = (ushort)PropertyInt.PhysicsState;
+            var closed = context.WeeniePropertiesInt.Where(i => i.Type == useable && i.Value == (int)Usable.No).Select(i => i.ObjectId).ToHashSet();
+            closed.IntersectWith(context.WeeniePropertiesInt.Where(i => i.Type == physics && (i.Value & (int)PhysicsState.IgnoreCollisions) != 0).Select(i => i.ObjectId));
+
+            foreach (var p in destinations.Where(p => portals.Contains(p.ObjectId) && !closed.Contains(p.ObjectId)))
+            {
                 world.AddWay(p.ObjectId, (ushort)(p.ObjCellId >> 16), true);
+                world.PortalTargets[p.ObjectId] = ToSpot(p.ObjCellId, p.OriginX, p.OriginY);
+            }
 
             var targets = destinations.GroupBy(p => p.ObjectId).ToDictionary(g => g.Key, g => g.First());
 
