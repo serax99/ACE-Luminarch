@@ -1,6 +1,7 @@
 # Website
 
-A small web server inside the game server. It shows the [market](MARKET.md), and players who sign in can buy, sell and see their vault.
+A small web server inside the game server. It shows the [market](MARKET.md), and players who sign in can buy, sell, see their vault and use the
+[suit builder](SUIT-BUILDER.md).
 It is **off by default**.
 
 ## Turning it on

@@ -45,3 +45,16 @@ dialog footer { display: flex; justify-content: flex-end; gap: .5rem; }
 .error:empty { display: none; }
 #toast { position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%); max-width: calc(100vw - 2rem); background: var(--panel); border: 1px solid var(--gold); border-radius: 8px; padding: .7rem 1rem; }
 #toast:empty { display: none; }
+fieldset { border: 1px solid var(--line); border-radius: 8px; display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; align-items: center; margin: 0; min-width: 0; }
+legend { color: var(--dim); font-size: .85rem; }
+.check { display: flex; gap: .4rem; align-items: center; color: var(--text); font-size: 15px; }
+.check input { width: 1.1rem; min-height: 1.1rem; margin: 0; accent-color: var(--gold); }
+#wish details { flex-basis: 100%; }
+#wish summary { cursor: pointer; }
+#presets { display: flex; flex-wrap: wrap; gap: .4rem; flex-basis: 100%; }
+#cantrips { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: .2rem 1rem; flex-basis: 100%; }
+#pool { margin-top: .5rem; max-height: 24rem; overflow-y: auto; }
+#suitstate { color: var(--dim); }
+.suit { border-top: 1px solid var(--line); margin-top: 1rem; }
+.suit > ul:not(.items) { margin: .25rem 0 .75rem; padding-left: 1.2rem; }
+.missing { color: var(--bad); }

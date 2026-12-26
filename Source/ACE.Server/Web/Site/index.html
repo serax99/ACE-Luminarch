@@ -8,6 +8,7 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="app.css">
 <script src="app.js" defer></script>
+<script src="suit.js" defer></script>
 </head>
 <body>
 <header>
@@ -16,6 +17,7 @@
     <button data-view="market">Market</button>
     <button data-view="vault">My vault</button>
     <button data-view="mine">My sales</button>
+    <button data-view="suit">Suit builder</button>
   </nav>
   <div id="user"></div>
 </header>
@@ -41,6 +43,34 @@
     <ul id="active" class="items"></ul>
     <h2>History</h2>
     <div class="scroll"><table><thead><tr><th>When</th><th>What</th><th>Item</th><th>With</th><th class="number">Pyreals</th></tr></thead><tbody id="history"></tbody></table></div>
+  </section>
+  <section id="suit" hidden>
+    <p>Finds the best armor, clothing and jewelry among what your characters have, your vault and, if you like, the market.</p>
+    <form id="wish">
+      <label>For<select name="character"></select></label>
+      <label>First set<select name="set1"></select></label>
+      <label>Pieces<input name="pieces1" type="number" min="1" max="9" value="5"></label>
+      <label>Second set<select name="set2"></select></label>
+      <label>Pieces<input name="pieces2" type="number" min="1" max="9" value="4"></label>
+      <label>After the sets, prefer<select name="focus"><option value="spells">Spells</option><option value="armor">Armor level</option><option value="ratings">Ratings</option></select></label>
+      <fieldset><legend>Options</legend>
+        <label class="check"><input type="checkbox" name="wearable" checked>Only what this character can wear</label>
+        <label class="check"><input type="checkbox" name="cut">Armor may be reduced with tailoring tools</label>
+        <label class="check"><input type="checkbox" name="market">Include the market</label>
+        <label>Highest price for each item<input name="max" placeholder="Such as 500k" size="10"></label>
+      </fieldset>
+      <fieldset class="wide"><legend>Spells you want (<span id="wanted">0</span> of at most 24)</legend>
+        <div id="presets"></div>
+        <div id="cantrips"></div>
+      </fieldset>
+      <details class="wide"><summary id="chosen">Keep or avoid pieces</summary>
+        <label>Search your items<input name="q" type="search"></label>
+        <ul id="pool" class="items"></ul>
+      </details>
+      <div class="wide"><button class="main" id="find">Find suits</button> <progress id="progress" max="1" value="0" hidden></progress></div>
+    </form>
+    <p id="suitstate" role="status"></p>
+    <div id="suits"></div>
   </section>
 </main>
 <dialog id="dialog"><form method="dialog"><h2></h2><div></div><p class="error" role="alert"></p><footer><button value="cancel" type="button">Cancel</button><button value="ok" class="main"></button></footer></form></dialog>

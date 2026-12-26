@@ -52,6 +52,10 @@ namespace ACE.Server.Web
         private record SellRequest(uint Item, long Price);
         private record BuyRequest(uint Id, long Price);
         private record CancelRequest(uint Id);
+        private record SuitPiece(uint Id, int? Tool);
+        private record SuitRequest(uint Character, SuitPiece[] Items);
+
+        private static readonly string[] reductionTools = ["Armor Main Reduction Tool", "Armor Lower Reduction Tool", "Armor Middle Reduction Tool"];
 
         /// <summary>
         /// By default ASP.NET handles Ctrl+C and the end of the process itself. That is up to ACE here.
@@ -165,6 +169,8 @@ namespace ACE.Server.Web
 
             MapFile(site, "/", "index.html", "text/html; charset=utf-8");
             MapFile(site, "/app.js", "app.js", "text/javascript; charset=utf-8");
+            MapFile(site, "/suit.js", "suit.js", "text/javascript; charset=utf-8");
+            MapFile(site, "/suitsearch.js", "suitsearch.js", "text/javascript; charset=utf-8");
             MapFile(site, "/app.css", "app.css", "text/css; charset=utf-8");
 
             site.MapPost("/api/signin", (HttpContext context, SignInRequest request) =>
@@ -241,6 +247,57 @@ namespace ACE.Server.Web
             site.MapPost("/api/sell", (HttpContext context, SellRequest request) => ForUser(context, async user => Answer(await Market.Sell(user.AccountId, user.Character, request.Item, request.Price)), true));
             site.MapPost("/api/buy", (HttpContext context, BuyRequest request) => ForUser(context, async user => Answer(await Market.Buy(user.AccountId, user.Character, request.Id, request.Price)), true));
             site.MapPost("/api/cancel", (HttpContext context, CancelRequest request) => ForUser(context, async user => Answer(await Market.Cancel(user.AccountId, request.Id)), true));
+
+            site.MapGet("/api/suit", (HttpContext context, uint? character, bool? market) => ForUser(context, async user =>
+            {
+                if (!Suits.IsEnabled)
+                    return Results.Json(new { ok = false, text = "The suit builder is closed at the moment." });
+
+                // the name of an admin only starts with + while online
+                var wearer = character ?? Suits.GetCharacters(user.AccountId).OrderByDescending(c => c.Name.TrimStart('+') == user.Character.TrimStart('+')).FirstOrDefault()?.Guid.Full ?? 0;
+                var pool = await Suits.GetPool(user.AccountId, wearer, market == true);
+
+                if (pool == null)
+                    return Results.Json(new { ok = false, text = "That character isn't yours." });
+
+                return Results.Json(new
+                {
+                    ok = true,
+                    character = pool.Character.Guid.Full,
+                    skillsKnown = pool.SkillsKnown,
+                    characters = pool.Characters.Select(c => new { id = c.Guid.Full, name = c.Name, level = c.Level }),
+                    missing = pool.Missing,
+                    cantrips = Gear.CantripNames.OrderBy(c => c.Value).Select(c => new { id = c.Key, name = c.Value }),
+                    ratings = Gear.RatingNames,
+                    tools = reductionTools,
+                    sets = pool.Items.Select(i => i.Info.Gear.Set).Where(s => s != 0).Distinct().Select(s => new { id = s, name = ItemInfo.Spaced((ACE.Entity.Enum.EquipmentSet)s), bonus = Suits.GetSetBonus(s).Select(b => new { pieces = b.Pieces, spells = b.Spells }) }).OrderBy(s => s.name),
+                    items = pool.Items.Select(i => new
+                    {
+                        id = i.Guid,
+                        item = Show(i.Info),
+                        place = i.Place,
+                        where = i.Where,
+                        worn = i.Worn && i.Owner == pool.Character.Name,
+                        price = i.Place == "market" ? i.Listing.Price : (long?)null,
+                        listing = i.Place == "market" ? i.Listing.Id : (uint?)null,
+                        problem = i.Problem,
+                        parts = i.Info.Gear.Parts,
+                        cuts = i.Info.Gear.Cuts,
+                        armor = i.Info.Gear.Armor,
+                        set = i.Info.Gear.Set,
+                        cantrips = i.Info.Gear.Cantrips,
+                        ratings = i.Info.Gear.Ratings,
+                    }),
+                });
+            }));
+
+            site.MapPost("/api/suit", (HttpContext context, SuitRequest request) => ForUser(context, async user =>
+            {
+                if (!Suits.IsEnabled || request.Items is not { Length: > 0 and <= 30 } || request.Items.Contains(null))
+                    return Answer((false, "That isn't a suit."));
+
+                return Answer(await Suits.SetPlan(user.AccountId, request.Character, request.Items.Select(i => (i.Id, i.Tool is >= 0 and <= 2 ? $"Use the {reductionTools[i.Tool.Value]} on it" : "")).ToList()));
+            }));
         }
 
         private static void MapFile(WebApplication site, string path, string name, string type)

@@ -16,6 +16,11 @@ namespace ACE.Server.Entity
     /// <param name="Search">Everything a search looks at</param>
     public record ItemInfo(string Name, int Amount, string Category, List<string> Details, List<string> Spells, string Text, string Search)
     {
+        /// <summary>
+        /// null if it isn't armor, clothing or jewelry
+        /// </summary>
+        public Gear Gear { get; init; }
+
         public static readonly string[] Categories = ["Weapons", "Armor", "Clothing", "Jewelry", "Aetheria and gems", "Salvage", "Magic supplies", "Other"];
 
         public static ItemInfo From(WorldObject item)
@@ -93,7 +98,7 @@ namespace ACE.Server.Entity
 
             var category = GetCategory(item.ItemType);
 
-            return new ItemInfo(item.NameWithMaterial.Trim(), item.StackSize ?? 1, category, details, names, item.LongDesc ?? "", $"{Vault.GetSearchText(item)}\n{category}\n{string.Join('\n', details)}");
+            return new ItemInfo(item.NameWithMaterial.Trim(), item.StackSize ?? 1, category, details, names, item.LongDesc ?? "", $"{Vault.GetSearchText(item)}\n{category}\n{string.Join('\n', details)}") { Gear = Gear.From(item) };
         }
 
         /// <summary>

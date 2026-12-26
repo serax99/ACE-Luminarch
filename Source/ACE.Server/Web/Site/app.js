@@ -128,6 +128,7 @@ const views = {
 };
 
 function showUser() {
+  if (!me && typeof forgetSuits === 'function') forgetSuits();
   $('#user').replaceChildren(...(me ? [`${me.character}: ${number(me.pyreals)} pyreals`, button('Sign out', async () => { try { toast((await call('signout', {})).text); } catch (x) { toast(x.message); } me = null; show('market'); })] : [button('Sign in', signIn, 'main')]));
 }
 
