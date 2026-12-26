@@ -43,13 +43,14 @@ The same spell only counts once, at its highest level. Between two that are near
 
 ## How it works
 
-- **The search runs in the browser** of the player (`suitsearch.js`), so it costs the server nothing. The server only sends the list of items.
+- **The search runs in the browser** of the player (`lib/suit/search.ts` in `luminarch-site`), so it costs the server nothing. The server only sends the list of items.
 - It usually finds the best suit that is possible, and says so. With tailoring or very many items, it says that a slightly better one may exist.
   With thousands of items it takes about 20 seconds.
 - Two pieces clash if they cover the same part of the body, as when the game itself puts them on.
-- `node Luminarch/suit-search-test.js` compares the search with trying every combination. Run it after changing `suitsearch.js`.
+- `SUIT_CASES=700 npx vitest run lib/suit` in `luminarch-site` compares the search with trying every combination. Run it after changing the search.
+- The old page here has the same search in `suitsearch.js`, with `node Luminarch/suit-search-test.js` as its test.
 
 Not included: weapons, shields and aetheria, the bonus of cloak sets, limits on the total price, and items put up for sale before the suit builder
 was installed.
 
-Code: `Suits.cs`, `Gear.cs`, `SuitCommands.cs`, `suit.js`, `suitsearch.js`.
+Code: `Suits.cs`, `Gear.cs`, `SuitCommands.cs`, and in `luminarch-site` the folders `lib/suit` and `components/suit`.

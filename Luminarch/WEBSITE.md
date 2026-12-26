@@ -41,9 +41,9 @@ it only if nobody can reach the website without the proxy, as visitors could mak
 
 ## The new website
 
-The quest journal and the market are on the new website, a project of its own in the folder `luminarch-site`. It passes the requests of its
-visitors on to this server and has no access to the database. The suit builder will move there too. Until then the pages here stay, and both can
-be used at the same time. `@modifystring web_public_address http://localhost:3000` makes `/weblogin` send players to the new one, after a restart.
+The quest journal, the market and the suit builder are on the new website, a project of its own in the folder `luminarch-site`. It passes the
+requests of its visitors on to this server and has no access to the database. The old pages here still work, and both can be used at the same
+time. `@modifystring web_public_address http://localhost:3000` makes `/weblogin` send players to the new one, after a restart.
 
 ### The quest journal
 
