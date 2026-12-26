@@ -39,6 +39,12 @@ Then set `@modifystring web_public_address https://market.example.com` and `@mod
 makes the browser send the sign-in only over HTTPS. The second makes the limit of requests count for each visitor instead of for all together. Set
 it only if nobody can reach the website without the proxy, as visitors could make up their address otherwise.
 
+## The quest journal
+
+`/api/journal` gives the player who is signed in all quests of the [quest bonus](QUEST-BONUS.md), with what the account has done. It only reads.
+The page that shows it isn't part of this server. It is in the new website, a project of its own in the folder `luminarch-site`, which passes
+sign-in and journal requests on to this server. The market, the vault and the suit builder will move there later.
+
 ## Security
 
 - **Signing in** needs a code from `/weblogin`. It works once, for 5 minutes. The website never asks for a password.

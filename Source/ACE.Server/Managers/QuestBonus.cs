@@ -239,6 +239,18 @@ namespace ACE.Server.Managers
                 return quests.Where(q => !IsExcluded(q.Key, excluded)).OrderBy(q => q.Key, StringComparer.OrdinalIgnoreCase).Select(q => (q.Key, q.Value)).ToList();
         }
 
+        /// <returns>A copy of the names of all quests and steps that the account has, whether they count or not. null if they can't be read</returns>
+        public static HashSet<string> GetRecorded(uint accountId)
+        {
+            var quests = GetQuests(accountId);
+
+            if (quests == null)
+                return null;
+
+            lock (quests)
+                return new HashSet<string>(quests.Keys, StringComparer.OrdinalIgnoreCase);
+        }
+
         /// <summary>
         /// The quests that give no bonus. A name that ends with * stands for all quests that start with it.
         /// </summary>

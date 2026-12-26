@@ -248,6 +248,20 @@ namespace ACE.Server.Web
             site.MapPost("/api/buy", (HttpContext context, BuyRequest request) => ForUser(context, async user => Answer(await Market.Buy(user.AccountId, user.Character, request.Id, request.Price)), true));
             site.MapPost("/api/cancel", (HttpContext context, CancelRequest request) => ForUser(context, async user => Answer(await Market.Cancel(user.AccountId, request.Id)), true));
 
+            site.MapGet("/api/journal", (Delegate)((HttpContext context) => ForUser(context, user =>
+            {
+                if (QuestBonus.List is not { } list || QuestBonus.GetRecorded(user.AccountId) is not { } done)
+                    return Task.FromResult(Results.Json(new { ok = false, text = "The quest journal isn't available at the moment." }));
+
+                var excluded = QuestBonus.GetExcluded();
+                var journal = QuestJournal.From(list, done.Contains, id => QuestBonus.IsExcluded(id, excluded));
+                var modifier = PropertyManager.GetBool("quest_bonus_enabled").Item
+                    ? QuestBonus.GetModifier(journal.Points, PropertyManager.GetDouble("quest_bonus_per_point").Item, PropertyManager.GetDouble("quest_bonus_max").Item)
+                    : 1;
+
+                return Task.FromResult(Results.Json(new { ok = true, character = user.Character, points = journal.Points, total = journal.Total, bonus = QuestBonus.Percent(modifier), quests = journal.Quests }));
+            })));
+
             site.MapGet("/api/suit", (HttpContext context, uint? character, bool? market) => ForUser(context, async user =>
             {
                 if (!Suits.IsEnabled)
