@@ -21,36 +21,10 @@ namespace ACE.Server.Command.Handlers
         [CommandHandler("enlighten", AccessLevel.Player, CommandHandlerFlag.RequiresWorld, 0, "Shows what your next enlightenment needs, and starts it if you have that.")]
         public static void HandleEnlighten(Session session, params string[] parameters)
         {
-            var player = session.Player;
-            var next = player.Enlightenment + 1;
-            var stage = EnlightenmentStages.Find(EnlightenmentStages.GetAll(), next);
-
-            if (stage == null)
-            {
-                Tell(session, "Enlightenment isn't possible at the moment.");
-                return;
-            }
-
-            var needs = player.GetEnlightenmentNeeds(stage, next);
-            var text = player.Enlightenment > 0 ? $"You have been enlightened {player.Enlightenment:N0} times, for {player.GetEnlightenmentModifier() - 1:P0} more experience and luminance.\n" : "";
-
-            Tell(session, $"{text}Your {EnlightenmentStages.Ordinal(next)} enlightenment needs:" + string.Concat(needs.Select(n => $"\n{(n.Met ? "[done]" : "[missing]")} {n.Text}")));
-
-            if (needs.Any(n => !n.Met))
-                return;
-
-            var problem = player.GetEnlightenmentProblem();
-
-            if (problem != null)
-            {
-                Tell(session, problem);
-                return;
-            }
-
-            var question = $"Do you want your {EnlightenmentStages.Ordinal(next)} enlightenment? You return to level 1, and your skills are reset. The experience spent on skills is lost. You keep unspent experience, attributes, augmentations and auras. You will be taken to your lifestone.";
-
-            if (!player.ConfirmationManager.EnqueueSend(new Confirmation_Custom(player.Guid, () => player.StartEnlightenment(stage, next)), question))
-                player.SendWeenieError(WeenieError.ConfirmationInProgress);
+            if (PropertyManager.GetBool("enlighten_command").Item)
+                session.Player.AskForEnlightenment(false);
+            else
+                Tell(session, "Enlightenment with this command is turned off on this server.");
         }
 
         [CommandHandler("enladmin", AccessLevel.Admin, CommandHandlerFlag.None, 1, "Chooses what enlightenments need.",

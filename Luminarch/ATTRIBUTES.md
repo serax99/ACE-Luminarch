@@ -17,7 +17,7 @@ It buys at once, without asking first.
 
 - **Each point makes the total price 7.7% higher**, or 7.5% for health, stamina and mana. That is Leaftide's formula.
 - **There is no practical end.** Leaftide stops at about 490 points, because it can't count higher prices.
-- **Enlightenment with `/enl` keeps these points.** ACE's own Font of Enlightenment takes them, like all others.
+- **Enlightenment keeps these points,** with `/enl` and at the Font of Enlightenment.
 - **It doesn't work in god mode**, because leaving god mode would undo it.
 
 | Points in an attribute | Experience for the next one |

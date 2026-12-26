@@ -6,6 +6,8 @@ using Microsoft.Extensions.Logging;
 
 using ACE.Common.Logging;
 using ACE.Database;
+using ACE.Entity.Enum;
+using ACE.Server.WorldObjects;
 
 namespace ACE.Server.Managers
 {
@@ -46,6 +48,9 @@ namespace ACE.Server.Managers
 
         /// <returns>The stage an enlightenment belongs to, or null if there is none</returns>
         public static EnlightenmentStage Find(IReadOnlyList<EnlightenmentStage> stages, int enlightenment) => stages.LastOrDefault(s => s.First <= enlightenment);
+
+        /// <returns>Whether ACE's own enlightenment is behind using it, as with the Font of Enlightenment and Rebirth</returns>
+        public static bool IsFont(WorldObject item) => item.Biota.PropertiesEmote?.Any(e => e.PropertiesEmoteAction.Any(a => a.Type == (uint)EmoteType.Enlightenment)) == true;
 
         /// <summary>
         /// Returns the damage rating from enlightenments: 1 for each of the first 10, for every 2 up to 20, for every 5 up to 50, and for every 10 after that

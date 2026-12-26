@@ -560,7 +560,7 @@ namespace ACE.Server.Managers
                 ("fellow_busy_no_recruit", new Property<bool>(true, "if FALSE, fellows can be recruited while they are busy, different from retail")),
                 ("fellow_kt_killer", new Property<bool>(true, "if FALSE, fellowship kill tasks will share with the fellowship, even if the killer doesn't have the quest")),
                 ("fellow_kt_landblock", new Property<bool>(false, "if TRUE, fellowship kill tasks will share with landblock range (192 distance radius, or entire dungeon)")),
-                ("enlighten_command", new Property<bool>(true, "if TRUE, players can use /enl to be enlightened")), // Luminarch: enlightenment
+                ("enlighten_command", new Property<bool>(true, "if TRUE, players can use /enl to be enlightened. The Font of Enlightenment works either way")), // Luminarch: enlightenment
                 ("enlighten_damage_rating", new Property<bool>(true, "if TRUE, enlightenments add to the damage rating of players")), // Luminarch: enlightenment
                 ("fellow_quest_bonus", new Property<bool>(false, "if TRUE, applies EvenShare formula to fellowship quest reward XP (300% max bonus, defaults to false in retail)")),
                 ("fellowship_count_in_range", new Property<bool>(true, "if TRUE, fellowship XP and luminance are divided among the members in range only. FALSE is as in retail: members out of range make the shares smaller")), // Luminarch: fellowships

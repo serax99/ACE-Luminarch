@@ -55,11 +55,46 @@ namespace ACE.Server.WorldObjects
 
         public long GetBanked(string currency) => Bank.IsLocked(BankAccountId) ? 0 : Bank.GetBalance(BankAccountId, currency) ?? 0;
 
-        /// <returns>What keeps the character from enlightening at this moment and place, or null</returns>
-        public string GetEnlightenmentProblem()
+        /// <summary>
+        /// Shows what the next enlightenment needs, and asks for confirmation if the character has all of it
+        /// </summary>
+        /// <param name="atFont">At the Font of Enlightenment instead of with /enl. It stands in a dungeon</param>
+        public void AskForEnlightenment(bool atFont)
         {
-            if (!PropertyManager.GetBool("enlighten_command").Item)
-                return "Enlightenment with this command is turned off on this server.";
+            var next = Enlightenment + 1;
+            var stage = EnlightenmentStages.Find(EnlightenmentStages.GetAll(), next);
+
+            if (stage == null)
+            {
+                TellAboutEnlightenment("Enlightenment isn't possible at the moment.");
+                return;
+            }
+
+            var needs = GetEnlightenmentNeeds(stage, next);
+            var text = Enlightenment > 0 ? $"You have been enlightened {Enlightenment:N0} times, for {GetEnlightenmentModifier() - 1:P0} more experience and luminance.\n" : "";
+
+            TellAboutEnlightenment($"{text}Your {EnlightenmentStages.Ordinal(next)} enlightenment needs:" + string.Concat(needs.Select(n => $"\n{(n.Met ? "[done]" : "[missing]")} {n.Text}")));
+
+            if (needs.Any(n => !n.Met))
+                return;
+
+            var problem = GetEnlightenmentProblem(atFont);
+
+            if (problem != null)
+            {
+                TellAboutEnlightenment(problem);
+                return;
+            }
+
+            var question = $"Do you want your {EnlightenmentStages.Ordinal(next)} enlightenment? You return to level 1, and your skills are reset. The experience spent on skills is lost. You keep unspent experience, attributes, augmentations and auras. You will be taken to your lifestone.";
+
+            if (!ConfirmationManager.EnqueueSend(new Confirmation_Custom(Guid, () => StartEnlightenment(stage, next, atFont)), question))
+                SendWeenieError(WeenieError.ConfirmationInProgress);
+        }
+
+        /// <returns>What keeps the character from enlightening at this moment and place, or null</returns>
+        public string GetEnlightenmentProblem(bool atFont)
+        {
             if (IsOlthoiPlayer)
                 return "Olthoi can't be enlightened.";
             if (TooBusyToRecall || Teleporting || IsLoggingOut || IsDead || IsInDeathProcess || IsJumping)
@@ -70,7 +105,7 @@ namespace ACE.Server.WorldObjects
                 return "You have to be at peace to be enlightened.";
             if (HasVitae)
                 return "You can't be enlightened with a vitae penalty.";
-            if (CurrentLandblock == null || CurrentLandblock.IsDungeon || Location.Variation is int variation && VariationRuns.IsOpen(variation))
+            if (CurrentLandblock == null || CurrentLandblock.IsDungeon && !atFont || Location.Variation is int variation && VariationRuns.IsOpen(variation))
                 return "You can't be enlightened in a dungeon.";
 
             var slots = EquippedObjects.Count - GetFreeInventorySlots(false);
@@ -84,9 +119,9 @@ namespace ACE.Server.WorldObjects
         /// <summary>
         /// Called when the player has agreed to the costs
         /// </summary>
-        public void StartEnlightenment(EnlightenmentStage stage, int enlightenment)
+        public void StartEnlightenment(EnlightenmentStage stage, int enlightenment, bool atFont)
         {
-            if (!CanEnlighten(stage, enlightenment))
+            if (!CanEnlighten(stage, enlightenment, atFont))
                 return;
 
             EnqueueBroadcast(new GameMessageSystemChat($"{Name} is reaching for enlightenment.", ChatMessageType.Recall), LocalBroadcastRange, ChatMessageType.Recall);
@@ -108,22 +143,22 @@ namespace ACE.Server.WorldObjects
                     return;
                 }
 
-                if (CanEnlighten(stage, enlightenment) && PayForEnlightenment(stage, enlightenment))
+                if (CanEnlighten(stage, enlightenment, atFont) && PayForEnlightenment(stage, enlightenment))
                     Enlighten();
             });
             chain.EnqueueChain();
         }
 
         /// <param name="agreed">The stage the player was asked about. An admin can change it in the meantime</param>
-        private bool CanEnlighten(EnlightenmentStage agreed, int enlightenment)
+        private bool CanEnlighten(EnlightenmentStage agreed, int enlightenment, bool atFont)
         {
-            var problem = GetEnlightenmentProblem();
+            var problem = GetEnlightenmentProblem(atFont);
 
             if (problem == null && (Enlightenment + 1 != enlightenment || EnlightenmentStages.Find(EnlightenmentStages.GetAll(), enlightenment) != agreed))
-                problem = "What this enlightenment needs has changed. Type /enl again.";
+                problem = "What this enlightenment needs has changed. Try again.";
 
             if (problem == null && GetEnlightenmentNeeds(agreed, enlightenment).Any(n => !n.Met))
-                problem = "You don't have all that this enlightenment needs. Type /enl to see it.";
+                problem = "You don't have all that this enlightenment needs.";
 
             if (problem != null)
                 TellAboutEnlightenment(problem);

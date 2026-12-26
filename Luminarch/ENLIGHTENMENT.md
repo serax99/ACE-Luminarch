@@ -17,7 +17,7 @@ character then has to stay in place for 14 seconds.
 - **Level:** the first one needs level 275, and each one after that a level more.
 - **Damage rating:** 1 for each of the first 10 enlightenments, then 1 for every 2 up to 20, for every 5 up to 50, and for every 10 after that.
 - **Costs** are taken from the character first, and the rest from the bank.
-- It isn't possible in dungeons, in combat, with vitae, or while trading. The main pack needs room for everything worn and wielded.
+- It isn't possible in dungeons (except at the [font](#the-font-of-enlightenment)), in combat, with vitae, or while trading. The main pack needs room for everything worn and wielded.
 - The character is taken to its lifestone afterwards.
 
 ## Stages
@@ -57,7 +57,7 @@ These work at once. For example: `@modifydouble enlighten_xp_bonus 0.05`.
 
 | Setting | Default | Change it with | What it does |
 |---|---|---|---|
-| `enlighten_command` | true | `@modifybool` | Turns `/enl` on or off. Bonuses stay |
+| `enlighten_command` | true | `@modifybool` | Turns `/enl` on or off. Bonuses stay, and the font still works |
 | `enlighten_min_level` | 275 | `@modifylong` | The level for the first enlightenment |
 | `enlighten_level_step` | 1 | `@modifylong` | How many levels more each one needs |
 | `enlighten_xp_bonus` | 0.1 | `@modifydouble` | More experience and luminance for each enlightenment. 0.1 is 10%, 0 is none |
@@ -65,10 +65,15 @@ These work at once. For example: `@modifydouble enlighten_xp_bonus 0.05`.
 
 The experience bonus multiplies with the quest bonus. 50 enlightenments make 6 times the experience.
 
-## ACE's own enlightenment
+## The Font of Enlightenment
 
-The Font of Enlightenment and Rebirth still works as in ACE: at most 5 times, and it also takes attributes, luminance, auras, aetheria and the society. It
-counts the same enlightenments as `/enl`.
+ACE's Font of Enlightenment and Rebirth follows the rules on this page. Using it is the same as typing `/enl`, except that it also works in the dungeon
+where it stands. ACE's own rules don't apply any more: exactly level 275, at most 5 times, 25 free slots, and the loss of attributes, unspent experience,
+luminance, auras, aetheria and the society. ACE's Attribute Reset Certificate isn't given either.
+
+The same goes for anything else in the world that uses ACE's enlightenment. This is in the code, so updates of the world database don't change it.
+
+To allow enlightenment only at the font, turn off `enlighten_command`.
 
 ## Differences from Leaftide
 

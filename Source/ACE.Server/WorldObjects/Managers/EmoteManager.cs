@@ -337,7 +337,7 @@ namespace ACE.Server.WorldObjects.Managers
 
                     if (player != null)
                     {
-                        Enlightenment.HandleEnlightenment(WorldObject, player);
+                        player.AskForEnlightenment(true); // Luminarch: enlightenment
                     }
 
                     break;
@@ -1917,6 +1917,13 @@ namespace ACE.Server.WorldObjects.Managers
 
         public void OnUse(Creature activator)
         {
+            // Luminarch: enlightenment. Instead of the requirements in the emotes, which are those of ACE's own enlightenment
+            if (activator is Player player && EnlightenmentStages.IsFont(WorldObject))
+            {
+                player.AskForEnlightenment(true);
+                return;
+            }
+
             ExecuteEmoteSet(EmoteCategory.Use, null, activator);
         }
 
