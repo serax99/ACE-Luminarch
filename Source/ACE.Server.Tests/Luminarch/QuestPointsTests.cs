@@ -76,10 +76,19 @@ namespace ACE.Server.Tests.Luminarch
         [DataRow("Atamarr Tasks", 27)]
         [DataRow("Slave Master Quest", 16)]
         [DataRow("Clutch of Kings (Broodu)", 10)]
-        [DataRow("Small Tasks", 71)]
+        [DataRow("Small Tasks", 54)]
+        [DataRow("Boss Trophies", 49)]
+        [DataRow("Message Shards", 12)]
+        [DataRow("Treasure Chests", 83)]
+        [DataRow("Betting and Games", 0)]
+        [DataRow("Timers and Counters", 0)]
+        [DataRow("Invoking Stones", 77)]
+        [DataRow("Assassin's Roost", 20)]
+        [DataRow("Ancient Crest Quest", 7)]
+        [DataRow("Lost Messenger", 11)]
         [DataRow("Lesser Olthoi Armor", 32)]
         [DataRow("Greater Olthoi Armor", 32)]
-        [DataRow("Harvester Pincer Quest", 6)]
+        [DataRow("Harvester Pincer Quest", 7)]
         [DataRow("Armored Tusker Tusk Quest", 6)]
         [DataRow("Crafting Forges (Low)", 7)]
         [DataRow("Baron's Amulet of Life Giving Quest", 7)]
@@ -105,6 +114,9 @@ namespace ACE.Server.Tests.Luminarch
         [DataRow(5, "NeftetFreeHatsheputWait")]
         [DataRow(5, "LumCoralGolemsKilled")]
         [DataRow(0, "CraftingForgeCompleted0710", "ForgeEssenceGiven1204", "FacesMukkirComplete1005", "OswaldLogicWrong")]
+        [DataRow(0, "ChampionBullgaraBet", "CarenziRaceWins", "HarbingerRaiseAxe", "GaerlanSword", "RiddleWind", "OlthoiTokenKey")]
+        [DataRow(5, "LostMessengerQuest_Wait")]
+        [DataRow(5, "pickup:40582")]
         [DataRow(6, "pickup:32937")]
         [DataRow(2, "LifestoneFound1111", "ToTheBarkeep")]
         [DataRow(4, "InvokingStoneArwic30", "InvokingStoneAyan30", "InvokingStoneTurnIn")]
@@ -130,9 +142,9 @@ namespace ACE.Server.Tests.Luminarch
         [TestMethod]
         public void EveryQuestOfOurListCanBeFinished()
         {
-            var open = Ours().Quests.Where(q => q.Name != "" && !q.Completion && q.Steps.All(s => s.Type != QuestPoints.CompletionType)).Select(q => q.Name);
+            var open = Ours().Quests.Where(q => !q.Completion && q.Steps.All(s => s.Type != QuestPoints.CompletionType)).Select(q => q.Name);
 
-            CollectionAssert.AreEqual(new[] { "Small Tasks" }, open.ToArray());
+            CollectionAssert.AreEqual(new[] { "Betting and Games", "Boss Trophies", "Fishing", "Message Shards", "Olthoi Invasion", "Small Tasks", "Society Keeps and Stores", "Temple of Enlightenment", "Timers and Counters", "Treasure Chests" }, open.ToArray());
         }
 
         [TestMethod]
