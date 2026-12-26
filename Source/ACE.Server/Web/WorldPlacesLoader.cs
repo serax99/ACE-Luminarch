@@ -23,11 +23,17 @@ namespace ACE.Server.Web
     /// </summary>
     public static class WorldPlacesLoader
     {
+        /// <param name="Needs">The level that somebody asks for on the way</param>
+        /// <param name="Danger">About the level of the creatures</param>
+        /// <param name="UpTo">The highest level that can still get there</param>
+        /// <param name="Known">If all of that is known</param>
+        public record StepPlace(List<WorldPlaces.Source> Sources, int Needs, int Danger, int UpTo, bool Known = true);
+
         private static readonly ILogger log = LogManager.GetLogger(typeof(WorldPlacesLoader));
 
         private static readonly object sync = new();
         private static QuestPoints loadedFor;
-        private static Task<Dictionary<string, Dictionary<string, List<WorldPlaces.Source>>>> loading;
+        private static Task<Dictionary<string, Dictionary<string, StepPlace>>> loading;
 
         private static readonly uint[] stamps = [(uint)EmoteType.UpdateQuest, (uint)EmoteType.StampQuest, (uint)EmoteType.IncrementQuest, (uint)EmoteType.UpdateFellowQuest,
             (uint)EmoteType.StampFellowQuest, (uint)EmoteType.SetQuestCompletions, (uint)EmoteType.SetQuestBitsOn];
@@ -42,13 +48,24 @@ namespace ACE.Server.Web
         {
             var places = await Start();
 
-            return places.GetValueOrDefault(quest ?? "");
+            return places.GetValueOrDefault(quest ?? "")?.ToDictionary(s => s.Key, s => s.Value.Sources);
+        }
+
+        /// <returns>For the steps of all quests, how strong a character should be. Null while that isn't known yet</returns>
+        public static Func<string, string, StepPlace> GetLevels()
+        {
+            var task = Start();
+
+            if (!task.IsCompletedSuccessfully)
+                return null;
+
+            return (quest, step) => task.Result.TryGetValue(quest, out var steps) && steps.TryGetValue(step, out var place) ? place : null;
         }
 
         /// <summary>
         /// Begins to load, if that hasn't been done for the current list of quests
         /// </summary>
-        public static Task<Dictionary<string, Dictionary<string, List<WorldPlaces.Source>>>> Start()
+        public static Task<Dictionary<string, Dictionary<string, StepPlace>>> Start()
         {
             lock (sync)
             {
@@ -64,7 +81,7 @@ namespace ACE.Server.Web
             }
         }
 
-        private static Dictionary<string, Dictionary<string, List<WorldPlaces.Source>>> LoadAll(QuestPoints list)
+        private static Dictionary<string, Dictionary<string, StepPlace>> LoadAll(QuestPoints list)
         {
             var time = Stopwatch.StartNew();
 
@@ -83,25 +100,37 @@ namespace ACE.Server.Web
             }
         }
 
-        public static Dictionary<string, Dictionary<string, List<WorldPlaces.Source>>> GetSteps(QuestPoints list, WorldPlaces world)
+        public static Dictionary<string, Dictionary<string, StepPlace>> GetSteps(QuestPoints list, WorldPlaces world)
         {
-            var result = new Dictionary<string, Dictionary<string, List<WorldPlaces.Source>>>();
+            var result = new Dictionary<string, Dictionary<string, StepPlace>>();
+
+            foreach (var quest in list?.Quests ?? [])
+                foreach (var step in quest.Steps)
+                    world.Quests.TryAdd(step.Id, quest.Name);
 
             foreach (var quest in list?.Quests ?? [])
             {
                 // where to get these is said at their own steps
                 var pickups = quest.Steps.SelectMany(s => world.GetFlagItems(s.Id).Concat(s.Pickup.HasValue ? [s.Pickup.Value] : [])).ToHashSet();
-                var steps = new Dictionary<string, List<WorldPlaces.Source>>();
+                var steps = new Dictionary<string, StepPlace>();
 
                 foreach (var step in quest.Steps)
                 {
                     var sources = step.Npcs != null ? world.GetNpcs(step.Npcs) : step.Pickup.HasValue ? world.GetItem([step.Pickup.Value]) : world.GetFlag(step.Id);
 
                     // what somebody gives and takes back needs no explanation
-                    sources.AddRange(world.GetItem(step.GetItems().Where(i => !pickups.Contains(i))).Where(s => s.How != "given" || !sources.Any(t => t.Who == s.Who)).ToList());
+                    var wanted = (step.Npcs != null ? step.GetItems() : world.GetHandIns(step.Id)).ToList();
+                    var all = world.GetItem(wanted.Where(i => !pickups.Contains(i)));
+                    var items = all.Where(s => s.How != "given" || !sources.Any(t => t.Who == s.Who)).ToList();
 
-                    if (sources.Count > 0)
-                        steps[step.Id] = sources;
+                    // a hand-in takes both
+                    var level = WorldPlaces.Easiest(sources);
+
+                    if (wanted.Count > 0 && !wanted.Any(pickups.Contains))
+                        level = level.And(WorldPlaces.Easiest(all));
+
+                    if (sources.Count + items.Count > 0)
+                        steps[step.Id] = new([.. sources, .. items], level.Needs, level.Danger, level.UpTo, level.Known);
                 }
 
                 result[quest.Name] = steps;
@@ -124,9 +153,115 @@ namespace ACE.Server.Web
             return DatManager.CellDat.ReadFromDat<LandblockInfo>(id | 0xFFFE) is { NumCells: > 0, Buildings.Count: 0 };
         }
 
+        /// <summary>
+        /// The level and the flags a character needs until an NPC gets to each set of emotes, and the items that it begins with, or null for no item. NPCs ask one question after another, and each answer is a set of its own
+        /// </summary>
+        private static (Func<uint, int> Needs, Func<uint, IReadOnlyCollection<string>> After, Func<uint, HashSet<uint?>> HandIns) GetEmoteWays(WorldDbContext context)
+        {
+            var answers = new[] { EmoteCategory.QuestSuccess, EmoteCategory.QuestFailure, EmoteCategory.TestSuccess, EmoteCategory.TestFailure, EmoteCategory.EventSuccess, EmoteCategory.EventFailure, EmoteCategory.TestNoQuality,
+                EmoteCategory.QuestNoFellow, EmoteCategory.TestNoFellow, EmoteCategory.GotoSet, EmoteCategory.NumFellowsSuccess, EmoteCategory.NumFellowsFailure, EmoteCategory.NumCharacterTitlesSuccess, EmoteCategory.NumCharacterTitlesFailure }
+                .Select(c => (uint)c).ToArray();
+
+            var sets = context.WeeniePropertiesEmote.Where(e => answers.Contains(e.Category) && e.Quest != null).Select(e => new { e.Id, e.ObjectId, e.Category, e.Quest }).ToDictionary(e => e.Id);
+            var owners = sets.Values.Select(e => e.ObjectId).ToHashSet();
+
+            // these have a flag or an event as the message, but they don't ask for it
+            var setters = new[] { EmoteType.StampQuest, EmoteType.EraseQuest, EmoteType.DecrementQuest, EmoteType.IncrementQuest, EmoteType.SetQuestCompletions, EmoteType.StartEvent, EmoteType.StopEvent }.Select(t => (uint)t).ToArray();
+
+            // what may lead to an answer has its name as the message
+            var questions = context.WeeniePropertiesEmoteAction.Where(a => a.Message != null && a.Message != "" && !setters.Contains(a.Type)).Select(a => new { a.EmoteId, a.Type, a.Message, a.Stat, a.Min, a.Emote.ObjectId }).AsEnumerable()
+                .Where(a => owners.Contains(a.ObjectId)).ToLookup(a => (a.ObjectId, a.Message.ToLowerInvariant()));
+
+            var ways = sets.Values.ToDictionary(set => set.Id, set => questions[(set.ObjectId, set.Quest.ToLowerInvariant())].Where(q => q.EmoteId != set.Id)
+                .Select(q => (From: q.EmoteId, Needs: q.Type == (uint)EmoteType.InqIntStat && q.Stat == (int)PropertyInt.Level && set.Category == (uint)EmoteCategory.TestSuccess ? q.Min ?? 0
+                    : q.Type is (uint)EmoteType.InqSkillStat or (uint)EmoteType.InqRawSkillStat && set.Category == (uint)EmoteCategory.TestSuccess ? WorldPlaces.GetLevelForSkill(q.Min ?? 0) : 0,
+                    Flag: q.Type == (uint)EmoteType.InqQuest && set.Category == (uint)EmoteCategory.QuestSuccess ? QuestManager.GetQuestName(q.Message) : null)).ToList());
+
+            // the easiest way to each answer. It only gets easier, until nothing changes any more
+            var levels = ways.ToDictionary(w => w.Key, w => w.Value.Count == 0 ? 0 : int.MaxValue);
+
+            for (var changed = true; changed;)
+            {
+                changed = false;
+
+                foreach (var (id, from) in ways)
+                {
+                    if (from.Count == 0)
+                        continue;
+
+                    var level = from.Min(w => Math.Max(w.Needs, levels.GetValueOrDefault(w.From)));
+
+                    if (level < levels[id])
+                    {
+                        levels[id] = level;
+                        changed = true;
+                    }
+                }
+            }
+
+            // the flags that every way to an answer asks for. Null while nothing leads there yet. They only get fewer
+            var flags = ways.ToDictionary(w => w.Key, w => w.Value.Count == 0 ? new HashSet<string>(StringComparer.OrdinalIgnoreCase) : null);
+
+            for (var changed = true; changed;)
+            {
+                changed = false;
+
+                foreach (var (id, from) in ways)
+                {
+                    HashSet<string> common = null;
+
+                    foreach (var way in from)
+                    {
+                        var before = flags.TryGetValue(way.From, out var known) ? known : [];
+
+                        if (before == null)
+                            continue;
+
+                        var here = new HashSet<string>(before, StringComparer.OrdinalIgnoreCase);
+
+                        if (way.Flag != null)
+                            here.Add(way.Flag);
+
+                        if (common == null)
+                            common = here;
+                        else
+                            common.IntersectWith(here);
+                    }
+
+                    if (common != null && (flags[id] == null || common.Count < flags[id].Count))
+                    {
+                        flags[id] = common;
+                        changed = true;
+                    }
+                }
+            }
+
+            var give = new[] { (uint)EmoteCategory.Give, (uint)EmoteCategory.Refuse };
+            var gives = context.WeeniePropertiesEmote.Where(e => give.Contains(e.Category) && e.WeenieClassId != null).Select(e => new { e.Id, e.WeenieClassId }).ToDictionary(e => e.Id, e => e.WeenieClassId);
+
+            HashSet<uint?> GetHandIns(uint id)
+            {
+                var (items, seen, next) = (new HashSet<uint?>(), new HashSet<uint> { id }, new Stack<uint>([id]));
+
+                while (next.TryPop(out var at))
+                {
+                    if (!ways.TryGetValue(at, out var from))
+                        items.Add(gives.GetValueOrDefault(at));
+                    else
+                        foreach (var way in from.Where(w => seen.Add(w.From)))
+                            next.Push(way.From);
+                }
+
+                return items;
+            }
+
+            return (id => levels.GetValueOrDefault(id) is var level and not int.MaxValue ? level : 0, id => flags.GetValueOrDefault(id) ?? [], GetHandIns);
+        }
+
         public static WorldPlaces Load()
         {
             var dungeons = new Dictionary<ushort, bool>();
+            var islands = WorldIslands.Load();
 
             var world = new WorldPlaces
             {
@@ -136,7 +271,8 @@ namespace ACE.Server.Web
                         dungeons[block] = isDungeon = IsDungeon(block);
 
                     return isDungeon;
-                }
+                },
+                IslandOf = islands.GetValueOrDefault
             };
 
             using var context = new WorldDbContext();
@@ -149,7 +285,7 @@ namespace ACE.Server.Web
             world.Fixed.UnionWith(context.Weenie.Where(w => unmovable.Contains(w.Type)).Select(w => w.ClassId));
             var portals = context.Weenie.Where(w => w.Type == portal).Select(w => w.ClassId).ToHashSet();
 
-            var strings = new[] { (ushort)PropertyString.Name, (ushort)PropertyString.Quest, (ushort)PropertyString.KillQuest, (ushort)PropertyString.KillQuest2, (ushort)PropertyString.KillQuest3 };
+            var strings = new[] { (ushort)PropertyString.Name, (ushort)PropertyString.Quest, (ushort)PropertyString.KillQuest, (ushort)PropertyString.KillQuest2, (ushort)PropertyString.KillQuest3, (ushort)PropertyString.QuestRestriction };
 
             foreach (var s in context.WeeniePropertiesString.Where(s => strings.Contains(s.Type)).Select(s => new { s.ObjectId, s.Type, s.Value }))
             {
@@ -160,8 +296,35 @@ namespace ACE.Server.Web
                 {
                     case PropertyString.Name: world.Names[s.ObjectId] = s.Value; break;
                     case PropertyString.Quest: world.AddFlagItem(QuestManager.GetQuestName(s.Value), s.ObjectId); break;
+                    case PropertyString.QuestRestriction:
+                        if (portals.Contains(s.ObjectId))
+                            world.PortalFlags[s.ObjectId] = QuestManager.GetQuestName(s.Value);
+                        break;
                     default: world.AddFlag(QuestManager.GetQuestName(s.Value), s.ObjectId, true); break;
                 }
+            }
+
+            var ints = new[] { (ushort)PropertyInt.Level, (ushort)PropertyInt.MinLevel, (ushort)PropertyInt.MaxLevel };
+            var hasMaxLevel = PropertyManager.GetBool("use_portal_max_level_requirement").Item;
+            var attackable = (ushort)PropertyBool.Attackable;
+            var peaceful = context.WeeniePropertiesBool.Where(b => b.Type == attackable && !b.Value).Select(b => b.ObjectId).ToHashSet();
+            var creature = (int)WeenieType.Creature;
+            var creatures = context.Weenie.Where(w => w.Type == creature).Select(w => w.ClassId).ToHashSet();
+
+            foreach (var i in context.WeeniePropertiesInt.Where(i => ints.Contains(i.Type)).Select(i => new { i.ObjectId, i.Type, i.Value }))
+            {
+                if (i.Type == (ushort)PropertyInt.MinLevel)
+                {
+                    if (portals.Contains(i.ObjectId))
+                        world.PortalLevels[i.ObjectId] = i.Value;
+                }
+                else if (i.Type == (ushort)PropertyInt.MaxLevel)
+                {
+                    if (hasMaxLevel && i.Value > 0 && portals.Contains(i.ObjectId))
+                        world.PortalMaxLevels[i.ObjectId] = LevelCap.GetHighestAllowed(i.Value);
+                }
+                else if (creatures.Contains(i.ObjectId) && !peaceful.Contains(i.ObjectId))
+                    world.Levels[i.ObjectId] = i.Value;
             }
 
             foreach (var i in context.LandblockInstance.Select(i => new { i.WeenieClassId, i.ObjCellId, i.OriginX, i.OriginY }))
@@ -170,8 +333,17 @@ namespace ACE.Server.Web
             foreach (var e in context.Encounter.Select(e => new { e.WeenieClassId, e.Landblock, e.CellX, e.CellY }))
                 world.AddSpot(e.WeenieClassId, new((ushort)e.Landblock, e.CellX * 24 + 12, e.CellY * 24 + 12));
 
-            foreach (var g in context.WeeniePropertiesGenerator.Select(g => new { g.ObjectId, g.WeenieClassId }))
-                world.AddGenerator(g.ObjectId, g.WeenieClassId);
+            var generated = context.WeeniePropertiesGenerator.Select(g => new { g.ObjectId, g.WeenieClassId }).ToList();
+            var generators = generated.Select(g => g.ObjectId).ToHashSet();
+
+            foreach (var g in generated)
+            {
+                // creatures drop what they generate when they die, unless it generates something itself
+                if (creatures.Contains(g.ObjectId) && !creatures.Contains(g.WeenieClassId) && !generators.Contains(g.WeenieClassId))
+                    world.AddCarrier(g.ObjectId, g.WeenieClassId);
+                else
+                    world.AddGenerator(g.ObjectId, g.WeenieClassId);
+            }
 
             foreach (var c in context.WeeniePropertiesCreateList.Select(c => new { c.ObjectId, c.WeenieClassId, c.DestinationType }))
             {
@@ -188,10 +360,16 @@ namespace ACE.Server.Web
 
             var sendings = context.Spell.Where(s => s.PositionObjCellId > 0xFFFF).Select(s => new { s.Id, s.PositionObjCellId }).ToDictionary(s => s.Id, s => (ushort)(s.PositionObjCellId.Value >> 16));
 
-            foreach (var a in context.WeeniePropertiesEmoteAction.Where(a => types.Contains(a.Type)).Select(a => new { a.Type, a.Message, a.WeenieClassId, a.ObjCellId, a.SpellId, a.Emote.ObjectId, a.Emote.Category }))
+            var (needs, after, handIns) = GetEmoteWays(context);
+
+            foreach (var a in context.WeeniePropertiesEmoteAction.Where(a => types.Contains(a.Type)).Select(a => new { a.Type, a.Message, a.WeenieClassId, a.ObjCellId, a.SpellId, a.EmoteId, a.Emote.ObjectId, a.Emote.Category }))
             {
                 if (a.Type == give)
                 {
+                    // many only give back what they don't want
+                    if (a.WeenieClassId > 0 && handIns(a.EmoteId).Contains(a.WeenieClassId))
+                        continue;
+
                     if (a.WeenieClassId > 0 && a.Category == (uint)EmoteCategory.Death)
                         world.AddCarrier(a.ObjectId, a.WeenieClassId.Value);
                     else if (a.WeenieClassId > 0)
@@ -208,12 +386,19 @@ namespace ACE.Server.Web
                         world.AddWay(a.ObjectId, (ushort)(a.ObjCellId.Value >> 16), false);
                 }
                 else if (!string.IsNullOrEmpty(a.Message))
-                    world.AddFlag(QuestManager.GetQuestName(a.Message), a.ObjectId, a.Category == (uint)EmoteCategory.Death);
+                {
+                    var flag = QuestManager.GetQuestName(a.Message);
+
+                    world.AddFlag(flag, a.ObjectId, a.Category == (uint)EmoteCategory.Death, needs(a.EmoteId), after(a.EmoteId));
+
+                    foreach (var item in handIns(a.EmoteId))
+                        world.AddHandIn(flag, item.HasValue && world.Names.GetValueOrDefault(item.Value)?.StartsWith("Trade Note") == true ? null : item); // everybody can buy those
+                }
             }
 
-            foreach (var r in context.CookBook.Select(c => new { c.SourceWCID, c.TargetWCID, c.Recipe.SuccessWCID }))
+            foreach (var r in context.CookBook.Select(c => new { c.SourceWCID, c.TargetWCID, c.Recipe.SuccessWCID, c.Recipe.Difficulty, c.Recipe.Skill }))
                 if (r.SuccessWCID != 0)
-                    world.AddRecipe(r.SourceWCID, r.TargetWCID, r.SuccessWCID);
+                    world.AddRecipe(r.SourceWCID, r.TargetWCID, r.SuccessWCID, r.Skill == 0 ? 0 : WorldPlaces.GetLevelForSkill((int)r.Difficulty));
 
             var destination = (ushort)PositionType.Destination;
             var destinations = context.WeeniePropertiesPosition.Where(p => p.PositionType == destination).Select(p => new { p.ObjectId, p.ObjCellId, p.OriginX, p.OriginY }).ToList();
@@ -235,7 +420,10 @@ namespace ACE.Server.Web
                         world.AddWay(d.ObjectId, to, false);
                 }
                 else if (portals.Contains(d.Value) && targets.TryGetValue(d.Value, out var p))
+                {
                     world.AddWay(d.ObjectId, (ushort)(p.ObjCellId >> 16), false);
+                    world.AddGenerator(d.ObjectId, d.Value);
+                }
                 else if (d.Type == (ushort)PropertyDataId.UseCreateItem)
                     world.AddGiver(d.ObjectId, d.Value);
             }

@@ -12,9 +12,9 @@ namespace ACE.Server.Tests.Luminarch
     {
         private const ushort Town = 0xA9B4, Field = 0xA0B4, Sewer = 0x0101, Deep = 0x0102, Lost = 0x0103;
 
-        private static WorldPlaces World()
+        private static WorldPlaces World(System.Func<ushort, ushort?> islandOf = null)
         {
-            var world = new WorldPlaces { IsDungeon = block => block < 0x0200 };
+            var world = new WorldPlaces { IsDungeon = block => block < 0x0200, IslandOf = islandOf ?? (_ => null) };
 
             foreach (var (id, name) in new (uint, string)[] { (1, "Bob"), (2, "Sewer Portal"), (3, "Portal to the Depths"), (4, "Key"), (5, "Rat"), (6, "Chest"), (7, "Guide"), (8, "Handle"), (9, "Blade"), (10, "Rat Camp"), (11, "Bob") })
                 world.Names[id] = name;
@@ -110,12 +110,251 @@ namespace ACE.Server.Tests.Luminarch
         }
 
         [TestMethod]
+        public void LevelsComeFromPortalsAndCreatures()
+        {
+            var world = World();
+            world.PortalLevels[2] = 20;
+            world.Levels[5] = 30;
+            world.Levels[9] = 90;
+            world.AddSpot(5, new(Deep, 1, 1));
+            world.AddSpot(5, new(Deep, 1, 2));
+            world.AddSpot(5, new(Deep, 1, 3));
+            world.AddSpot(9, new(Deep, 1, 4));
+            world.AddSpot(9, new(Town, 1, 1));
+
+            // the portal into the sewer counts for what is behind it
+            world.AddSpot(4, new(Deep, 1, 1));
+            var key = world.GetItem([4]).Single();
+            Assert.AreEqual((20, 90), (key.Needs, key.Danger));
+
+            // the easiest place counts, and nobody has to fight in a town
+            world.AddFlag("Rat", 5, true);
+            world.AddFlag("Blade", 9, true);
+            world.AddFlag("Bob", 1, false, 50);
+            Assert.AreEqual(90, world.GetFlag("Blade").Single().Danger);
+            Assert.AreEqual(0, world.GetFlag("Blade").Single().Needs);
+            Assert.AreEqual((50, 0), (world.GetFlag("Bob").Single().Needs, world.GetFlag("Bob").Single().Danger));
+        }
+
+        [TestMethod]
+        public void AKillTaskIsAsHardAsWhatHasToBeKilled()
+        {
+            var list = QuestPoints.Parse("""{ "points": { "kill-task": 1 }, "quests": [ { "name": "Task", "steps": [ { "id": "Rats", "type": "kill-task" } ] } ] }""");
+            var world = World();
+            world.Levels[5] = 30;
+            world.AddSpot(5, new(Field, 1, 1));
+            world.AddFlag("Rats", 1, false);
+            world.AddFlag("Rats", 5, true);
+
+            Assert.AreEqual(30, WorldPlacesLoader.GetSteps(list, world)["Task"]["Rats"].Danger);
+        }
+
+        [TestMethod]
+        public void PortalsMayRefuseHighLevels()
+        {
+            var world = World();
+            world.PortalMaxLevels[2] = 40;
+            world.AddSpot(5, new(Deep, 1, 1));
+            world.AddFlag("Rat", 5, true);
+            Assert.AreEqual(40, world.GetFlag("Rat").Single().UpTo);
+
+            // unless it is somewhere else as well
+            world = World();
+            world.PortalMaxLevels[2] = 40;
+            world.AddSpot(5, new(Deep, 1, 1));
+            world.AddSpot(5, new(Field, 1, 1));
+            world.AddFlag("Rat", 5, true);
+            Assert.AreEqual(int.MaxValue, world.GetFlag("Rat").Single().UpTo);
+        }
+
+        [TestMethod]
+        public void WhatAnNpcWantsForAFlagCountsToo()
+        {
+            var list = QuestPoints.Parse("""{ "points": { "completion": 5 }, "quests": [ { "name": "Pincer", "steps": [ { "id": "Done", "type": "completion" } ] } ] }""");
+            var world = World();
+            world.Levels[5] = 30;
+            world.AddSpot(5, new(Field, 1, 1));
+            world.AddCarrier(5, 4);
+            world.AddFlag("Done", 1, false);
+            world.AddHandIn("Done", 4);
+
+            var step = WorldPlacesLoader.GetSteps(list, world)["Pincer"]["Done"];
+            Assert.AreEqual(30, step.Danger);
+            CollectionAssert.AreEqual(new[] { "at", "drop" }, step.Sources.Select(s => s.How).ToArray());
+
+            // it can be had for nothing as well
+            world.AddHandIn("Done", null);
+            Assert.AreEqual(0, WorldPlacesLoader.GetSteps(list, world)["Pincer"]["Done"].Danger);
+        }
+
+        [TestMethod]
         public void SomeThingsAreMade()
         {
             var world = World();
             world.AddRecipe(8, 9, 4);
 
             Assert.AreEqual("Handle and Blade", world.GetItem([4]).Single().Who);
+            Assert.IsFalse(world.GetItem([4]).Single().Known, "nobody has the parts");
+        }
+
+        [TestMethod]
+        public void WhatIsMadeIsAsHardAsItsParts()
+        {
+            var world = World();
+            world.Levels[5] = 60;
+            world.AddSpot(5, new(Field, 1, 1));
+            world.AddSeller(1, 8);
+            world.AddCarrier(5, 9);
+            world.AddRecipe(8, 9, 4, 48);
+
+            var sources = world.GetItem([4]);
+            CollectionAssert.AreEqual(new[] { "made", "drop" }, sources.Select(s => s.How).ToArray(), "everybody can buy the handle");
+            Assert.AreEqual((48, 60, true), (sources[0].Needs, sources[0].Danger, sources[0].Known));
+            Assert.IsTrue(sources[1].Part);
+            Assert.AreEqual(48, WorldPlaces.Easiest(sources).Needs, "the part alone isn't enough");
+        }
+
+        [TestMethod]
+        public void ABagThatIsFilledBitByBitShowsAllThatGoesIn()
+        {
+            var world = World();
+
+            foreach (var (id, level) in new (uint, int)[] { (20, 10), (21, 30), (22, 100) })
+            {
+                world.Names[id] = $"Hide {id}";
+                world.Names[id + 10] = $"Creature {id}";
+                world.Names[id + 20] = "Bag";
+                world.Levels[id + 10] = level;
+                world.AddSpot(id + 10, new(Field, 1, 1));
+                world.AddCarrier(id + 10, id);
+                world.AddRecipe(id + 20, id, id == 22 ? 50u : id + 21);
+            }
+
+            world.Names[50] = "Bag";
+            world.AddGiver(1, 40);
+
+            var sources = world.GetItem([50]);
+            Assert.AreEqual(100, WorldPlaces.Easiest(sources).Danger, "the hardest of them counts");
+            CollectionAssert.AreEqual(new[] { "Bag", "Hide 20", "Hide 21", "Hide 22" }, sources.Where(s => s.Part).Select(s => s.Item).ToArray());
+        }
+
+        [TestMethod]
+        public void ThingsMadeFromEachOtherAreUnknown()
+        {
+            var world = World();
+            world.AddSeller(1, 8);
+            world.AddRecipe(8, 9, 4);
+            world.AddRecipe(8, 4, 9);
+
+            Assert.IsFalse(WorldPlaces.Easiest(world.GetItem([4])).Known);
+        }
+
+        [TestMethod]
+        public void CreaturesAroundCountExceptInTowns()
+        {
+            var world = World();
+            world.Levels[5] = 150;
+            world.AddFlag("Wild", 7, false);
+            world.AddFlag("Bob", 1, false);
+            world.AddSpot(7, new(Field, 190, 50));
+
+            for (var i = 0; i < 3; i++)
+            {
+                world.AddSpot(5, new(Field + 0x100, 10 + i, 50));       // across the border of the landblock
+                world.AddSpot(5, new(Town, 84, 101 + i));
+            }
+
+            Assert.AreEqual(150, world.GetFlag("Wild").Single().Danger);
+
+            // nor is something without a level easier than its guards
+            world.AddFlag("Stockpile", 7, true);
+            Assert.AreEqual(150, world.GetFlag("Stockpile").Single().Danger);
+            Assert.AreEqual(0, world.GetFlag("Bob").Single().Danger);
+        }
+
+        [TestMethod]
+        public void AnIslandNeedsTheFlagOfItsPortal()
+        {
+            const ushort island = 0xC8E9;
+
+            var world = World(b => b == island ? island : null);
+            world.Names[12] = "Portal to Dark Isle";
+            world.Levels[5] = 135;
+            world.AddSpot(5, new(Sewer, 1, 1));
+            world.AddFlag("Flagged", 5, true);
+            world.Quests["Flagged"] = "Isle Flagging";
+            world.AddSpot(12, new(Field, 0, 0));
+            world.AddWay(12, island, true);
+            world.PortalFlags[12] = "Flagged";
+            world.AddSpot(7, new(island, 0, 0));
+            world.AddFlag("There", 7, false);
+
+            var source = world.GetFlag("There").Single();
+            Assert.AreEqual(119, source.Needs);
+            StringAssert.EndsWith(source.At.Single(), ", reached through Dark Isle at 42.0N, 26.0E, opens with Isle Flagging");
+        }
+
+        [TestMethod]
+        public void AFlagMayAskForAnother()
+        {
+            var world = World();
+            world.Levels[5] = 60;
+            world.AddSpot(5, new(Field, 1, 1));
+            world.AddFlag("First", 5, true);
+            world.AddFlag("Second", 1, false, 10, ["First", "Second"]);
+            Assert.AreEqual(50, world.GetFlag("Second").Single().Needs);
+
+            // not if there is another way
+            world.AddFlag("Second", 1, false, 10);
+            Assert.AreEqual(10, world.GetFlag("Second").Single().Needs);
+        }
+
+        [TestMethod]
+        public void WhatACreatureLeavesBehindIsAsHardAsTheCreature()
+        {
+            var world = World();
+            world.Levels[5] = 60;
+            world.AddSpot(5, new(Field, 1, 1));
+            world.AddGenerator(5, 8);
+            world.AddFlag("Liver", 8, false);
+
+            var source = world.GetFlag("Liver").Single();
+            Assert.AreEqual(("kill", "Rat", 60), (source.How, source.Who, source.Danger));
+        }
+
+        [TestMethod]
+        public void ABossMayCarryWhatPutsTheItemOnTheGround()
+        {
+            var world = World();
+            world.Levels[5] = 160;
+            world.AddSpot(5, new(Sewer, 1, 1));
+            world.AddCarrier(5, 10);
+            world.AddGenerator(10, 4);
+            world.AddFlagItem("Fragment", 4);
+
+            var source = world.GetFlag("Fragment").Single();
+            Assert.AreEqual(("drop", "Rat", 160), (source.How, source.Who, source.Danger));
+        }
+
+        [TestMethod]
+        public void AStepThatNobodyGivesIsUnknown()
+        {
+            var list = QuestPoints.Parse("""{ "points": { "turn-in": 2 }, "quests": [ { "name": "Raid", "steps": [ { "id": "y", "type": "turn-in", "npcs": [1], "item": 4 } ] } ] }""");
+
+            Assert.IsFalse(WorldPlacesLoader.GetSteps(list, World())["Raid"]["y"].Known, "Bob is there, but nobody has the key");
+        }
+
+        [TestMethod]
+        public void IslandsAreWhatWaterCutsOff()
+        {
+            // two landblocks of 2 x 2 cells on each side. The one in the northeast touches nothing
+            var land = new bool[4, 4];
+            foreach (var (x, y) in new[] { (0, 0), (0, 1), (1, 0), (1, 1), (0, 2), (3, 3) })
+                land[x, y] = true;
+
+            var islands = WorldIslands.Find(land, 2);
+
+            Assert.AreEqual((ushort)0x0101, islands.Single().Key);
         }
 
         [TestMethod]
@@ -146,8 +385,8 @@ namespace ACE.Server.Tests.Luminarch
 
             var steps = WorldPlacesLoader.GetSteps(list, world);
 
-            Assert.HasCount(1, steps["With"]["x"]);
-            CollectionAssert.AreEqual(new[] { "at", "found" }, steps["Without"]["y"].Select(s => s.How).ToArray());
+            Assert.HasCount(1, steps["With"]["x"].Sources);
+            CollectionAssert.AreEqual(new[] { "at", "found" }, steps["Without"]["y"].Sources.Select(s => s.How).ToArray());
         }
     }
 }

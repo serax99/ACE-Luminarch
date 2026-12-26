@@ -23,17 +23,46 @@ namespace ACE.Server.Web
         /// <param name="How">at: talk to Who, or use it. kill: defeat Who. For an item: found, chest (in Who), drop (Who carries it), sold, given (by Who), made (from Who)</param>
         /// <param name="At">The best places, in words</param>
         /// <param name="More">How many more places there are</param>
-        public record Source(string How, string Who, string Item, IReadOnlyList<string> At, int More);
+        /// <param name="Needs">The level that a portal or an NPC asks for, at the easiest of the places. 0 if none does</param>
+        /// <param name="Danger">About the level of the creatures there, at the easiest of the places. 0 if there are none</param>
+        /// <param name="UpTo">The highest level that portals let in, where they let in the highest</param>
+        /// <param name="Part">Only what something else is made from</param>
+        /// <param name="Known">If the levels are known</param>
+        public record Source(string How, string Who, string Item, IReadOnlyList<string> At, int More, int Needs = 0, int Danger = 0, int UpTo = int.MaxValue, bool Part = false, bool Known = true);
+
+        /// <summary>
+        /// How strong a character should be. Not known if nobody knows how to get it
+        /// </summary>
+        public record struct Level(int Needs, int Danger, int UpTo, bool Known)
+        {
+            public static readonly Level None = new(0, 0, int.MaxValue, true), Unknown = new(0, 0, int.MaxValue, false);
+
+            /// <summary>
+            /// The level of a character for it. Creatures may be a bit stronger
+            /// </summary>
+            public int Character => Math.Max(Needs, (int)Math.Ceiling((Danger - 5) / 1.1));
+
+            /// <summary>
+            /// For both
+            /// </summary>
+            public Level And(Level other) => new(Math.Max(Needs, other.Needs), Math.Max(Danger, other.Danger), Math.Min(UpTo, other.UpTo), Known && other.Known);
+        }
 
         /// <param name="By">The portal, or whatever else brings players there</param>
         /// <param name="From">Where it is, or null for something that players carry</param>
-        /// <param name="In">The dungeon that the way starts in, or null if it doesn't start in one</param>
-        private record Way(string By, bool IsPortal, Spot? From, ushort? In);
+        /// <param name="Flag">The flag that it asks for, if any</param>
+        /// <param name="In">The dungeon or island that the way starts in, or null if it doesn't start in one</param>
+        private record Way(string By, bool IsPortal, Spot? From, ushort? In, int Needs, int UpTo, string Flag);
 
         private const int MaxPlaces = 3;
         private const int MaxSources = 6;
+        private const int MaxParts = 8;
+        private const int EnoughPlaces = 100;
         private const int MaxDepth = 4;             // generators of generators
         private const float NearTown = 6;           // on the map, a landblock is 0.8
+        private const float InTown = 0.7f;
+        private const float Sight = 350;            // meters
+        private const int FewCreatures = 3, Nearest = 9;
 
         private static readonly string[] Order = ["at", "kill", "found", "chest", "given", "drop", "sold", "made"];
 
@@ -47,16 +76,51 @@ namespace ACE.Server.Web
 
         public Func<ushort, bool> IsDungeon { get; init; } = _ => false;
 
+        /// <summary>
+        /// The island that a landblock is on, or null for the mainland. It takes a portal to get there, as with a dungeon
+        /// </summary>
+        public Func<ushort, ushort?> IslandOf { get; init; } = _ => null;
+
+        /// <summary>
+        /// The quests that flags belong to
+        /// </summary>
+        public Dictionary<string, string> Quests { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>
+        /// The flags that portals ask for
+        /// </summary>
+        public Dictionary<uint, string> PortalFlags { get; } = new();
+
+        /// <summary>
+        /// The levels of what can be fought, and the lowest and highest levels that portals let in
+        /// </summary>
+        public Dictionary<uint, int> Levels { get; } = new();
+        public Dictionary<uint, int> PortalLevels { get; } = new();
+        public Dictionary<uint, int> PortalMaxLevels { get; } = new();
+
         private readonly Dictionary<uint, List<Spot>> placed = new();
         private readonly Dictionary<uint, HashSet<uint>> generators = new();
         private readonly Dictionary<uint, HashSet<uint>> carriers = new(), sellers = new(), givers = new();
-        private readonly Dictionary<uint, HashSet<(uint, uint)>> recipes = new();
-        private readonly Dictionary<string, HashSet<(uint Id, string How)>> flags = new(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<uint, HashSet<(uint Source, uint Target, int Needs)>> recipes = new();
+        private readonly Dictionary<string, Dictionary<(uint Id, string How), List<(int Needs, IReadOnlyCollection<string> After)>>> flags = new(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, HashSet<uint>> handIns = new(StringComparer.OrdinalIgnoreCase);
+        private readonly HashSet<string> talks = new(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, HashSet<uint>> flagItems = new(StringComparer.OrdinalIgnoreCase);
         private readonly List<(uint Id, ushort To, bool IsPortal)> ways = new();
         private readonly List<(string Name, float X, float Y)> towns = new();
         private readonly Dictionary<uint, List<Spot>> found = new();
         private Dictionary<ushort, Way> entrances;
+        private Dictionary<ushort, int> dangers;
+        private Dictionary<ushort, List<(float X, float Y, int Level)>> creatures;
+        private readonly Dictionary<string, Level?> flagLevels = new(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<uint, Level?> itemLevels = new();
+        private readonly Dictionary<Spot, int> dangersAround = new();
+        private readonly Dictionary<Spot, string> texts = new();
+
+        private static TValue Remember<TKey, TValue>(Dictionary<TKey, TValue> known, TKey key, Func<TKey, TValue> find)
+        {
+            return known.TryGetValue(key, out var value) ? value : known[key] = find(key);
+        }
 
         private static void Add<TKey, TValue>(Dictionary<TKey, HashSet<TValue>> to, TKey key, TValue value)
         {
@@ -81,12 +145,47 @@ namespace ACE.Server.Web
         public void AddCarrier(uint creature, uint item) => Add(carriers, item, creature);
         public void AddSeller(uint vendor, uint item) => Add(sellers, item, vendor);
         public void AddGiver(uint npc, uint item) => Add(givers, item, npc);
-        public void AddRecipe(uint source, uint target, uint result) => Add(recipes, result, (source, target));
+        /// <param name="needs">About the level for the skill it takes</param>
+        public void AddRecipe(uint source, uint target, uint result, int needs = 0) => Add(recipes, result, (source, target, needs));
+
+        /// <summary>
+        /// About the level at which somebody who uses a skill gets it this high, with some spells
+        /// </summary>
+        public static int GetLevelForSkill(int skill) => Math.Max(0, (int)((skill - 100) / 2.5));
 
         /// <summary>
         /// Talking to it, or defeating it, gives the flag
         /// </summary>
-        public void AddFlag(string flag, uint id, bool byDeath) => Add(flags, flag, (id, byDeath ? "kill" : "at"));
+        /// <param name="needs">The level it asks for</param>
+        /// <param name="after">The flags it asks for</param>
+        public void AddFlag(string flag, uint id, bool byDeath, int needs = 0, IReadOnlyCollection<string> after = null)
+        {
+            if (!flags.TryGetValue(flag, out var givers))
+                flags[flag] = givers = new();
+
+            var key = (id, byDeath ? "kill" : "at");
+
+            if (!givers.TryGetValue(key, out var ways))
+                givers[key] = ways = new();
+
+            ways.Add((needs, after ?? []));
+        }
+
+        /// <summary>
+        /// An NPC gives the flag for this item. Without an item, there is a way to get it for nothing
+        /// </summary>
+        public void AddHandIn(string flag, uint? item)
+        {
+            if (item.HasValue)
+                Add(handIns, flag, item.Value);
+            else
+                talks.Add(flag);
+        }
+
+        /// <summary>
+        /// The items that an NPC gives the flag for. Any of them is enough
+        /// </summary>
+        public IEnumerable<uint> GetHandIns(string flag) => talks.Contains(flag) ? [] : handIns.GetValueOrDefault(flag) ?? [];
 
         /// <summary>
         /// Picking up the item, or opening the chest, gives the flag
@@ -106,30 +205,32 @@ namespace ACE.Server.Web
 
         private static (float X, float Y) ToMap(Spot spot) => (((spot.Block >> 8) * 192 + spot.X) / 240 - 102, ((spot.Block & 0xFF) * 192 + spot.Y) / 240 - 102);
 
+        /// <summary>
+        /// What can only be entered by a portal: the dungeon, or the island. Null for the mainland
+        /// </summary>
+        private ushort? Inside(ushort block) => IsDungeon(block) ? block : IslandOf(block);
+
         private string NameOf(uint id) => Names.GetValueOrDefault(id) ?? "";
 
         /// <summary>
         /// Everywhere it stands or appears, but not inside of a chest
         /// </summary>
-        private List<Spot> Find(uint id, int depth = 0)
+        private List<Spot> Find(uint id)
         {
             if (found.TryGetValue(id, out var spots))
                 return spots;
 
-            var all = new HashSet<Spot>(placed.GetValueOrDefault(id) ?? []);
+            var (all, seen, next) = (new HashSet<Spot>(), new HashSet<uint> { id }, new List<uint> { id });
 
-            if (depth < MaxDepth)
-                foreach (var generator in generators.GetValueOrDefault(id) ?? [])
-                    if (generator != id && !Chests.Contains(generator))
-                        all.UnionWith(Find(generator, depth + 1));
+            for (var depth = 0; depth <= MaxDepth && next.Count > 0; depth++)
+            {
+                foreach (var at in next)
+                    all.UnionWith(placed.GetValueOrDefault(at) ?? []);
 
-            spots = all.ToList();
+                next = next.SelectMany(at => generators.GetValueOrDefault(at) ?? []).Where(g => !Chests.Contains(g) && seen.Add(g)).ToList();
+            }
 
-            // deeper down it may have stopped too early
-            if (depth == 0)
-                found[id] = spots;
-
-            return spots;
+            return found[id] = all.ToList();
         }
 
         /// <summary>
@@ -141,9 +242,9 @@ namespace ACE.Server.Web
                 return entrances;
 
             var result = new Dictionary<ushort, Way>();
-            var into = ways.Where(w => IsDungeon(w.To) && NameOf(w.Id) != "").ToList();
-            var all = into.SelectMany(w => Find(w.Id).Select(s => (w.Id, w.To, w.IsPortal, From: s))).Where(w => w.From.Block != w.To)
-                .OrderByDescending(w => w.IsPortal).ThenBy(w => w.From.Block).ThenBy(w => w.Id).ToList();
+            var into = ways.Where(w => NameOf(w.Id) != "").Select(w => (w.Id, To: Inside(w.To), w.IsPortal)).Where(w => w.To.HasValue).Select(w => (w.Id, To: w.To.Value, w.IsPortal)).ToList();
+            var all = into.SelectMany(w => Find(w.Id).Select(s => (w.Id, w.To, w.IsPortal, From: s, In: Inside(s.Block)))).Where(w => w.In != w.To)
+                .OrderByDescending(w => w.IsPortal).ThenBy(w => PortalFlags.ContainsKey(w.Id)).ThenByDescending(w => PortalMaxLevels.GetValueOrDefault(w.Id, int.MaxValue)).ThenBy(w => PortalLevels.GetValueOrDefault(w.Id)).ThenBy(w => w.From.Block).ThenBy(w => w.Id).ToList();
 
             void Spread()
             {
@@ -152,8 +253,8 @@ namespace ACE.Server.Web
                     changed = false;
                     var known = result.Keys.ToHashSet();
 
-                    foreach (var way in all.Where(w => !known.Contains(w.To) && (known.Contains(w.From.Block) || !IsDungeon(w.From.Block))))
-                        changed |= result.TryAdd(way.To, new Way(NameOf(way.Id), way.IsPortal, way.From, IsDungeon(way.From.Block) ? way.From.Block : null));
+                    foreach (var way in all.Where(w => !known.Contains(w.To) && (w.In is not { } outer || known.Contains(outer))))
+                        changed |= result.TryAdd(way.To, new Way(NameOf(way.Id), way.IsPortal, way.From, way.In, PortalLevels.GetValueOrDefault(way.Id), PortalMaxLevels.GetValueOrDefault(way.Id, int.MaxValue), PortalFlags.GetValueOrDefault(way.Id)));
                 }
             }
 
@@ -161,11 +262,70 @@ namespace ACE.Server.Web
 
             // gems and the like, for what can't be entered on foot
             foreach (var way in into.Where(w => !w.IsPortal && Find(w.Id).Count == 0 && (carriers.ContainsKey(w.Id) || givers.ContainsKey(w.Id) || sellers.ContainsKey(w.Id) || generators.ContainsKey(w.Id))).OrderBy(w => w.Id))
-                result.TryAdd(way.To, new Way(NameOf(way.Id), false, null, null));
+                result.TryAdd(way.To, new Way(NameOf(way.Id), false, null, null, 0, int.MaxValue, null));
 
             Spread();
 
             return entrances = result;
+        }
+
+        /// <summary>
+        /// About how strong the creatures of a landblock are: a quarter of them is stronger
+        /// </summary>
+        private int GetDanger(ushort block)
+        {
+            dangers ??= Levels.SelectMany(l => Find(l.Key).Select(s => (s.Block, Level: l.Value))).GroupBy(l => l.Block)
+                .ToDictionary(g => g.Key, g => g.Select(l => l.Level).Order().ElementAt(g.Count() * 3 / 4));
+
+            return dangers.GetValueOrDefault(block);
+        }
+
+        /// <summary>
+        /// About how strong the nearest creatures around a place in the open are. In a town, nobody has to fight
+        /// </summary>
+        private int GetDangerAround(Spot spot)
+        {
+            var (x, y) = ToMap(spot);
+
+            if (towns.Any(t => Distance(t.X - x, t.Y - y) < InTown))
+                return 0;
+
+            creatures ??= Levels.SelectMany(l => Find(l.Key).Select(s => (s.Block, Creature: (s.X, s.Y, l.Value)))).GroupBy(l => l.Block).ToDictionary(g => g.Key, g => g.Select(l => l.Creature).ToList());
+
+            var near = new List<(float Distance, int Level)>();
+
+            for (var east = -2; east <= 2; east++)
+                for (var north = -2; north <= 2; north++)
+                {
+                    var (blockX, blockY) = ((spot.Block >> 8) + east, (spot.Block & 0xFF) + north);
+
+                    if (blockX is >= 0 and <= 0xFF && blockY is >= 0 and <= 0xFF && creatures.TryGetValue((ushort)(blockX << 8 | blockY), out var here))
+                        near.AddRange(here.Select(c => (Distance(c.X + east * 192 - spot.X, c.Y + north * 192 - spot.Y), c.Level)).Where(c => c.Item1 < Sight));
+                }
+
+            var levels = near.OrderBy(c => c.Distance).Take(Nearest).Select(c => c.Level).Order().ToList();
+
+            return levels.Count < FewCreatures ? 0 : levels[levels.Count / 2];
+        }
+
+        /// <summary>
+        /// The middle of the cell, so that not every step is another place
+        /// </summary>
+        private static Spot ToCell(Spot spot) => new(spot.Block, MathF.Floor(spot.X / 24) * 24 + 12, MathF.Floor(spot.Y / 24) * 24 + 12);
+
+        private static float Distance(float x, float y) => MathF.Sqrt(x * x + y * y);
+
+        /// <summary>
+        /// The levels that all portals on the way let in, or that it takes to get the flags they ask for
+        /// </summary>
+        private (int Needs, int UpTo) GetLimits(ushort block)
+        {
+            var (needs, upTo) = (0, int.MaxValue);
+
+            for (var at = Inside(block); at is { } inside && GetEntrances().TryGetValue(inside, out var way); at = way.In)
+                (needs, upTo) = (Math.Max(needs, Math.Max(way.Needs, way.Flag == null ? 0 : GetFlagLevel(way.Flag).Character)), Math.Min(upTo, way.UpTo));
+
+            return (needs, upTo);
         }
 
         private static string DungeonName(string portal)
@@ -178,19 +338,29 @@ namespace ACE.Server.Web
         public string Describe(Spot spot)
         {
             if (!IsDungeon(spot.Block))
-                return DescribeSurface(spot);
+                return DescribeSurface(spot) + (IslandOf(spot.Block) is { } island && GetEntrances().TryGetValue(island, out var over) ? DescribeCrossing(over) : "");
 
             if (!GetEntrances().TryGetValue(spot.Block, out var way))
                 return $"in a dungeon without a known entrance ({spot.Block:X4})";
 
-            static string Name(Way way) => way.IsPortal ? DungeonName(way.By) : way.By;
-
             var text = way.IsPortal ? $"in {Name(way)}" : $"where {Name(way)} takes you";
             var through = new List<string>();
+            var asks = Asks(way);
+            var crossing = "";
 
             while (way.In is { } outer)
             {
-                way = entrances[outer];
+                var next = entrances[outer];
+
+                // an island isn't a dungeon to go through
+                if (!IsDungeon(outer))
+                {
+                    crossing = DescribeCrossing(next);
+                    break;
+                }
+
+                way = next;
+                asks = Asks(way) is var also && asks.Contains(also) ? asks : asks + also;
                 through.Add(Name(way));
             }
 
@@ -199,7 +369,28 @@ namespace ACE.Server.Web
             if (through.Count > 0)
                 text += $", through {string.Join(", then ", through)}";
 
-            return way.From is { } from ? $"{text}, {(way.IsPortal ? "entrance" : "found")} at {DescribeSurface(from)}" : text;
+            return way.From is { } from ? $"{text}, {(way.IsPortal ? "entrance" : "found")} at {DescribeSurface(from)}{asks}{crossing}" : text + asks;
+        }
+
+        private static string Name(Way way) => way.IsPortal ? DungeonName(way.By) : way.By;
+
+        /// <summary>
+        /// The quest that has to be done before a portal lets anybody in
+        /// </summary>
+        private string Asks(Way way) => way.Flag == null ? "" : Quests.TryGetValue(way.Flag, out var quest) ? $", opens with {quest}" : ", opens with a flag";
+
+        private string DescribeCrossing(Way way)
+        {
+            // most islands have towns that anybody can get to
+            if (way.Flag == null && way.Needs <= 1)
+                return "";
+
+            var text = $", reached through {Name(way)}";
+
+            if (way.From is not { } from)
+                return text;
+
+            return way.In is { } inside && IsDungeon(inside) ? $"{text}{Asks(way)}, {Describe(from)}" : $"{text} at {DescribeSurface(from)}{Asks(way)}{(way.In is { } island && GetEntrances().TryGetValue(island, out var next) ? DescribeCrossing(next) : "")}";
         }
 
         private string DescribeSurface(Spot spot)
@@ -214,21 +405,31 @@ namespace ACE.Server.Web
 
             var (name, distance) = towns.Select(t => (t.Name, MathF.Sqrt((t.X - x) * (t.X - x) + (t.Y - y) * (t.Y - y)))).MinBy(t => t.Item2);
 
-            return distance <= NearTown ? $"{text} ({(distance < 0.7f ? "in" : "near")} {name})" : text;
+            return distance <= NearTown ? $"{text} ({(distance < InTown ? "in" : "near")} {name})" : text;
         }
 
-        private Source ToSource(string how, string who, string item, IEnumerable<Spot> spots)
+        private Source ToSource(string how, string who, string item, IEnumerable<(Spot Spot, int Level, int Needs)> all)
         {
             // one for each landblock, those with the most of it first, and the surface before dungeons
-            var places = spots.Distinct().GroupBy(s => s.Block).Select(g => (Spot: g.First(), Count: g.Count(), Dungeon: IsDungeon(g.Key), Known: !IsDungeon(g.Key) || GetEntrances().ContainsKey(g.Key))).ToList();
+            var spots = all.Distinct().ToList();
+            var places = spots.Select(s => s.Spot).Distinct().GroupBy(s => s.Block).Select(g => (Spot: g.First(), Count: g.Count(), Dungeon: IsDungeon(g.Key), Known: !IsDungeon(g.Key) || GetEntrances().ContainsKey(g.Key))).ToList();
 
             // what nobody can reach only matters if there is nothing else
             if (places.Any(p => p.Known))
                 places.RemoveAll(p => !p.Known);
 
-            var texts = places.OrderBy(p => p.Dungeon).ThenByDescending(p => p.Count).ThenBy(p => p.Spot.Block).Select(p => Describe(p.Spot)).Distinct().ToList();
+            var texts = places.OrderBy(p => p.Dungeon).ThenByDescending(p => p.Count).ThenBy(p => p.Spot.Block).Select(p => Remember(this.texts, p.Spot, Describe)).Distinct().ToList();
 
-            return new Source(how, who, item, texts.Take(MaxPlaces).ToList(), Math.Max(0, texts.Count - MaxPlaces));
+            var kept = places.Select(p => p.Spot.Block).ToHashSet();
+            var reachable = spots.Where(s => kept.Contains(s.Spot.Block)).ToList();
+
+            // some plants are in ten thousands of places. A part of them is enough to find an easy one
+            var every = how is "kill" or "drop" ? 1 : reachable.Count / EnoughPlaces + 1;
+            var (needs, danger) = reachable.Where((_, i) => i % every == 0)
+                .Select(s => (Needs: Math.Max(s.Needs, GetLimits(s.Spot.Block).Needs), Danger: Math.Max(how is "kill" or "drop" ? s.Level : 0, IsDungeon(s.Spot.Block) ? GetDanger(s.Spot.Block) : how is "kill" or "drop" && s.Level > 0 ? 0 : Remember(dangersAround, ToCell(s.Spot), GetDangerAround))))
+                .MinBy(l => (Math.Max(l.Needs, l.Danger), l.Needs + l.Danger));
+
+            return new Source(how, who, item, texts.Take(MaxPlaces).ToList(), Math.Max(0, texts.Count - MaxPlaces), needs, danger, kept.Select(b => GetLimits(b).UpTo).DefaultIfEmpty(int.MaxValue).Max());
         }
 
         private IEnumerable<(string How, uint Who, uint Item, List<Spot> Spots)> FindItem(uint item)
@@ -238,7 +439,8 @@ namespace ACE.Server.Web
             foreach (var chest in (generators.GetValueOrDefault(item) ?? []).Where(Chests.Contains))
                 yield return ("chest", chest, item, Find(chest));
 
-            foreach (var id in carriers.GetValueOrDefault(item) ?? [])
+            // some bosses carry a generator, which puts the items on the ground when they die
+            foreach (var id in (generators.GetValueOrDefault(item) ?? []).Append(item).SelectMany(i => carriers.GetValueOrDefault(i) ?? []).Distinct())
                 yield return (Chests.Contains(id) ? "chest" : "drop", id, item, Find(id));
 
             foreach (var id in givers.GetValueOrDefault(item) ?? [])
@@ -257,19 +459,99 @@ namespace ACE.Server.Web
             var sources = Combine(ids.SelectMany(FindItem));
 
             // only if there is no other way, as most things can be made into others
-            if (sources.Count == 0)
-                sources = ids.SelectMany(i => (recipes.GetValueOrDefault(i) ?? []).Where(r => r.Item1 != i && r.Item2 != i && NameOf(r.Item1) != "" && NameOf(r.Item2) != "").Select(r => new Source("made", $"{NameOf(r.Item1)} and {NameOf(r.Item2)}", NameOf(i), [], 0)))
-                    .DistinctBy(s => (s.Who, s.Item)).Take(MaxSources).ToList();
+            if (sources.Count > 0)
+                return sources;
 
-            return sources;
+            var made = ids.SelectMany(i => (recipes.GetValueOrDefault(i) ?? []).Where(r => r.Source != i && r.Target != i && NameOf(r.Source) != "" && NameOf(r.Target) != "").Select(r => (Item: i, Recipe: r, Level: GetItemLevel(r.Source).And(GetItemLevel(r.Target)))))
+                .OrderByDescending(m => m.Level.Known).ThenBy(m => Math.Max(m.Level.Character, m.Recipe.Needs)).ThenBy(m => m.Item).ThenBy(m => m.Recipe.Source).ThenBy(m => m.Recipe.Target)
+                .DistinctBy(m => (NameOf(m.Item), NameOf(m.Recipe.Source), NameOf(m.Recipe.Target))).Take(MaxSources / 2).ToList();
+
+            sources = made.Select(m => new Source("made", $"{NameOf(m.Recipe.Source)} and {NameOf(m.Recipe.Target)}", NameOf(m.Item), [], 0, Math.Max(m.Level.Needs, m.Recipe.Needs), m.Level.Danger, m.Level.UpTo, false, m.Level.Known)).ToList();
+
+            // tools are sold everywhere, but the rest has to come from somewhere
+            var parts = made.Take(1).SelectMany(m => GetParts(m.Item)).Distinct().Select(p => FindItem(p).ToList()).Where(from => !from.Any(f => f.How == "sold" && f.Spots.Count > 0)).Select(from => Combine(from)).Where(p => p.Count > 0).ToList();
+
+            // with many parts, only the best way to get each of them
+            return sources.Concat(parts.SelectMany(p => parts.Count > 2 ? p.OrderBy(s => Math.Max(s.Needs, s.Danger)).Take(1) : p).Take(MaxParts).Select(s => s with { Part = true })).ToList();
         }
 
-        private List<Source> Combine(IEnumerable<(string How, uint Who, uint Item, List<Spot> Spots)> all)
+        /// <summary>
+        /// What has to be found to make something. A bag that is filled bit by bit is made from itself, and what goes in
+        /// </summary>
+        private List<uint> GetParts(uint item)
+        {
+            var (parts, seen, next) = (new List<uint>(), new HashSet<uint> { item }, new Stack<uint>([item]));
+
+            while (next.TryPop(out var at))
+            {
+                if (at != item && FindItem(at).Any(f => f.Spots.Count > 0))
+                {
+                    parts.Add(at);
+                    continue;
+                }
+
+                var best = (recipes.GetValueOrDefault(at) ?? []).Where(r => r.Source != at && r.Target != at).OrderByDescending(r => GetItemLevel(r.Source).And(GetItemLevel(r.Target)).Known).ThenBy(r => r.Source).ThenBy(r => r.Target).Take(1);
+
+                foreach (var part in best.SelectMany(r => new[] { r.Target, r.Source }).Where(seen.Add))
+                    next.Push(part);
+            }
+
+            return parts;
+        }
+
+        /// <summary>
+        /// The easiest of some ways to get something
+        /// </summary>
+        public static Level Easiest(IReadOnlyCollection<Source> sources)
+        {
+            // who hands out a kill task isn't what has to be killed
+            var ways = sources.Where(s => s.How == "kill").ToList();
+
+            if (ways.Count == 0)
+                ways = sources.Where(s => !s.Part && s.Known).ToList();
+
+            if (ways.Count == 0)
+                return Level.Unknown;
+
+            var easiest = ways.MinBy(s => (Math.Max(s.Needs, s.Danger), s.Needs + s.Danger));
+
+            return new Level(easiest.Needs, easiest.Danger, ways.Max(s => s.UpTo), true);
+        }
+
+        private Level GetItemLevel(uint item)
+        {
+            if (itemLevels.TryGetValue(item, out var known))
+                return known ?? Level.Unknown;      // it is made from itself
+
+            itemLevels[item] = null;
+
+            return (itemLevels[item] = Easiest(GetItem([item]))).Value;
+        }
+
+        /// <summary>
+        /// How strong a character should be to get a flag
+        /// </summary>
+        private Level GetFlagLevel(string flag)
+        {
+            if (flagLevels.TryGetValue(flag, out var known))
+                return known ?? Level.None;         // it asks for itself, such as the way back
+
+            flagLevels[flag] = null;
+
+            var level = Easiest(GetFlag(flag));
+
+            if (GetHandIns(flag).ToList() is { Count: > 0 } items)
+                level = level.And(Easiest(GetItem(items)));
+
+            return (flagLevels[flag] = level).Value;
+        }
+
+        private List<Source> Combine(IEnumerable<(string How, uint Who, uint Item, List<Spot> Spots)> all, Func<(uint Id, string How), int> needs = null)
         {
             // an NPC that gives an item often carries it as well
             return all.Where(s => s.Spots.Count > 0).OrderBy(s => Array.IndexOf(Order, s.How)).GroupBy(s => (s.Who, s.Item)).SelectMany(g => g.Where(s => s.How == g.First().How)).GroupBy(s => (s.How, Who: NameOf(s.Who), Item: NameOf(s.Item)))
                 .OrderBy(g => Array.IndexOf(Order, g.Key.How)).ThenByDescending(g => g.Sum(s => s.Spots.Count)).ThenBy(g => g.Key.Who, StringComparer.Ordinal)
-                .Take(MaxSources).Select(g => ToSource(g.Key.How, g.Key.Who, g.Key.Item, g.SelectMany(s => s.Spots))).ToList();
+                .Take(MaxSources).Select(g => ToSource(g.Key.How, g.Key.Who, g.Key.Item, g.SelectMany(s => s.Spots.Select(p => (p, Levels.GetValueOrDefault(s.Who), needs?.Invoke((s.Who, s.How)) ?? 0))))).ToList();
         }
 
         /// <summary>
@@ -277,8 +559,12 @@ namespace ACE.Server.Web
         /// </summary>
         public List<Source> GetFlag(string flag)
         {
-            var sources = Combine((flags.GetValueOrDefault(flag) ?? []).Select(s => (s.How, s.Id, 0u, Find(s.Id))));
-            var items = flagItems.GetValueOrDefault(flag) ?? [];
+            var by = flags.GetValueOrDefault(flag) ?? [];
+            // it appears when a creature dies, or it is something that creatures carry, and gives the flag when it is used
+            var spawned = by.Keys.Where(k => k.How == "at" && !placed.ContainsKey(k.Id) && generators.TryGetValue(k.Id, out var from) && from.All(Levels.ContainsKey)).ToHashSet();
+            var used = by.Keys.Where(k => k.How == "at" && carriers.ContainsKey(k.Id) && !Fixed.Contains(k.Id) && !Chests.Contains(k.Id)).Select(k => k.Id).ToHashSet();
+            var sources = Combine(by.Keys.Where(k => !used.Contains(k.Id)).SelectMany(k => spawned.Contains(k) ? generators[k.Id].Select(g => ("kill", g, 0u, Find(g))) : [(k.How, k.Id, 0u, Find(k.Id))]), key => !by.TryGetValue(key, out var asked) ? 0 : asked.Min(w => w.After.Where(f => !f.Equals(flag, StringComparison.OrdinalIgnoreCase)).Select(f => GetFlagLevel(f).Character).Append(w.Needs).Max()));
+            var items = (flagItems.GetValueOrDefault(flag) ?? []).Concat(used).ToHashSet();
 
             sources.AddRange(Combine(items.Where(i => Chests.Contains(i) || Fixed.Contains(i)).Select(i => ("at", i, 0u, Find(i)))));
             sources.AddRange(GetItem(items.Where(i => !Chests.Contains(i) && !Fixed.Contains(i))));

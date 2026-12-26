@@ -257,12 +257,12 @@ namespace ACE.Server.Web
                     return Task.FromResult(Results.Json(new { ok = false, text = "The quest journal isn't available at the moment." }));
 
                 var excluded = QuestBonus.GetExcluded();
-                var journal = QuestJournal.From(list, done.Contains, id => QuestBonus.IsExcluded(id, excluded));
+                var journal = QuestJournal.From(list, done.Contains, id => QuestBonus.IsExcluded(id, excluded), WorldPlacesLoader.GetLevels());
                 var modifier = PropertyManager.GetBool("quest_bonus_enabled").Item
                     ? QuestBonus.GetModifier(journal.Points, PropertyManager.GetDouble("quest_bonus_per_point").Item, PropertyManager.GetDouble("quest_bonus_max").Item)
                     : 1;
 
-                return Task.FromResult(Results.Json(new { ok = true, character = user.Character, points = journal.Points, total = journal.Total, bonus = QuestBonus.Percent(modifier), quests = journal.Quests }));
+                return Task.FromResult(Results.Json(new { ok = true, character = user.Character, points = journal.Points, total = journal.Total, bonus = QuestBonus.Percent(modifier), characters = Suits.GetCharacters(user.AccountId).Select(c => new { name = c.Name, level = c.Level ?? 1 }), quests = journal.Quests }));
             })));
 
             // where the steps of a quest are. The same for everybody

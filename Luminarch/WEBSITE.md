@@ -48,7 +48,7 @@ together. Set it only if nobody but the website can reach port 9080, as visitors
 ## Where the steps of a quest are
 
 The journal shows for each step who or what it needs, with coordinates, the nearest town, and the way into a dungeon. The server finds this out
-from the world database when it starts, in the background, in about 6 seconds. So nobody has to write it down, and **our own content shows up
+from the world database when it starts, in the background, in about 10 seconds. So nobody has to write it down, and **our own content shows up
 after a restart**. It follows:
 
 - who gives a flag, and what has to be defeated, opened or picked up for it
@@ -57,6 +57,24 @@ after a restart**. It follows:
 
 It shows up to 6 ways to get something with up to 3 places each. It doesn't know what is only in a [variation](VARIATIONS-PLAN.md), what comes from
 random loot, or whether an event is on.
+
+### Quests for a level
+
+The journal suggests quests for each character of the account, from what is known about every step that is left:
+
+| What | Where it comes from |
+|---|---|
+| The level a step needs | The portals on the way in, the level or skill an NPC or a recipe asks for, and the other flags that a portal or an NPC asks for: whatever it takes to get those |
+| The danger | What has to be defeated for it, also for the parts of something that is made. In a dungeon also the creatures there: a quarter of them is stronger than this. In the open, outside of towns, the creatures closest to it |
+| The highest level | Portals that refuse high levels. 275 and more count as no limit, and `use_portal_max_level_requirement` turns it off |
+
+The easiest way to do a step counts, and the hardest step that is left decides for the quest. Creatures may be about 10% + 5 levels above the
+character. It is an estimate for one player alone: it knows nothing about equipment, traps, groups or how nasty a boss is. "No known danger" means
+that nothing was found, not that it is safe. "Level unknown" and "At least level" mean that nothing in the world gives one of the steps, as far as the
+server can tell. Such quests aren't suggested.
+
+Islands count as places that only a portal leads to. The server finds them from the terrain in the game's files. The level for a skill is a rough
+guess: 220 is about level 48, and 270 about level 68.
 
 ## Security
 
