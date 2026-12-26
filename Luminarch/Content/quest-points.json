@@ -63,14 +63,14 @@
       {"id": "aerbaxmaskshardpickuptimer", "name": "Pick up Aerbax Mask Shard", "type": "pickup"},
       {"id": "AerbaxPlatformAccess", "type": "area"},
       {"id": "aerbaxshadowdefeated", "type": "area"},
+      {"id": "aerbaxcitadelrewards1", "name": "Talk to Emissary of Asheron (1)", "type": "turn-in"},
+      {"id": "aerbaxcitadelrewards2", "name": "Talk to Emissary of Asheron (2)", "type": "turn-in"},
+      {"id": "aerbaxcitadelrewards3", "name": "Talk to Emissary of Asheron (3)", "type": "turn-in"},
       {"id": "gaveeastgateharmoniccrystal", "name": "Give East Gate Harmonic Crystal to Emissary of Asheron", "type": "turn-in"},
       {"id": "gavenorthgateharmoniccrystal", "name": "Give North Gate Harmonic Crystal to Emissary of Asheron", "type": "turn-in"},
       {"id": "gavewestgateharmoniccrystal", "name": "Give West Gate Harmonic Crystal to Emissary of Asheron", "type": "turn-in"},
       {"id": "turnin:37058:Leopold", "name": "Give Aerbax Mask Shard to Leopold", "type": "turn-in", "npcs": [8155], "item": 37058},
-      {"id": "aerbaxcitadelrewards1", "type": "completion"},
-      {"id": "aerbaxcitadelrewards2", "type": "completion"},
-      {"id": "aerbaxcitadelrewards3", "type": "completion"},
-      {"id": "AerbaxCompletedWait", "type": "timer"},
+      {"id": "AerbaxCompletedWait", "name": "Finish the quest", "type": "completion"},
       {"id": "aerbaxshadowdefeatedrepeat", "type": "timer"}
     ] },
     { "name": "Aerbax's Prodigal Banderling", "steps": [
@@ -85,12 +85,12 @@
     ] },
     { "name": "Aerbax's Prodigal Drudge", "steps": [
       {"id": "DefeatedBonecrunch", "name": "Talk to Escape Portal", "type": "start"},
+      {"id": "BurnjasBoardTurnInRepeat", "name": "Give Burnja's Board with Nails to Jarvis Hammerstone", "type": "turn-in"},
       {"id": "GaveHooganBlueprints", "name": "Give Drudge Fort Blueprints to Hoogan (1)", "type": "turn-in"},
       {"id": "GaveHooganShovel", "name": "Give Drudge Fort Blueprints to Hoogan (2)", "type": "turn-in"},
       {"id": "PickupDrudgeFortBluePrints", "type": "turn-in"},
-      {"id": "BurnjasBoardTurnInRepeat", "type": "completion"},
       {"id": "DefeatedBonecrunchRepeat", "type": "completion", "with": "DefeatedProdigalDrudgeWait"},
-      {"id": "DefeatedProdigalDrudgeWait", "type": "completion"}
+      {"id": "DefeatedProdigalDrudgeWait", "name": "Finish the quest", "type": "completion"}
     ] },
     { "name": "Aerbax's Prodigal Harbinger", "completion": true, "steps": [
       {"id": "CorruptedHarbingerBlood_Pickup", "name": "Pick up Corrupted Harbinger Blood", "type": "pickup", "required": true},
@@ -118,7 +118,8 @@
       {"id": "UsedPaintingTrialofHeart", "name": "Talk to Painting of the Building of Linvak Tukal", "type": "start"},
       {"id": "TrialoftheMind_Flag", "name": "Defeat Shadow Kresovus", "type": "boss"},
       {"id": "AerbaxsProdigalLugian_Flag", "name": "Give Royal Summons to Lord Kresovus", "type": "turn-in"},
-      {"id": "AurutisItemUpgrade_Flag", "name": "Give Sigil of Linvak Tukal to Lord Kresovus", "type": "turn-in"},
+      {"id": "AllowBalorRobe", "type": "turn-in"},
+      {"id": "BucketsBalancedComplete", "type": "turn-in"},
       {"id": "GaveColoredStoneExcess", "type": "turn-in"},
       {"id": "GaveNBucketRedStone", "name": "Give Red Stone to Bucket (1)", "type": "turn-in"},
       {"id": "GaveNBucketWhiteStone", "name": "Give White Stone to Bucket", "type": "turn-in"},
@@ -128,6 +129,7 @@
       {"id": "GaveSBucketYellowStone", "name": "Give Yellow Stone to Bucket (2)", "type": "turn-in"},
       {"id": "GaveWhiteStone", "name": "Give White Stone to Bag of Stones", "type": "turn-in"},
       {"id": "GaveYellowStone", "name": "Give Yellow Stone to Bag of Stones", "type": "turn-in"},
+      {"id": "StoneBagComplete", "type": "turn-in"},
       {"id": "TrialoftheMind_Attempts", "type": "turn-in"},
       {"id": "turnin:28199:Yi Yo-Jin", "name": "Give Rugged Gromnie Hide to Yi Yo-Jin", "type": "turn-in", "npcs": [5898], "item": 28199},
       {"id": "turnin:28200:Yi Yo-Jin", "name": "Give Resilient Gromnie Hide to Yi Yo-Jin", "type": "turn-in", "npcs": [5898], "item": 28200},
@@ -139,9 +141,7 @@
       {"id": "turnin:4236:Yi Yo-Jin", "name": "Give Ivory Gromnie Hide to Yi Yo-Jin", "type": "turn-in", "npcs": [5898], "item": 4236},
       {"id": "turnin:4237:Yi Yo-Jin", "name": "Give Thick Gromnie Hide to Yi Yo-Jin", "type": "turn-in", "npcs": [5898], "item": 4237},
       {"id": "turnin:5892:Yi Yo-Jin", "name": "Give Hoary Mattekar Hide to Yi Yo-Jin", "type": "turn-in", "npcs": [5898], "item": 5892},
-      {"id": "AllowBalorRobe", "type": "completion"},
-      {"id": "BucketsBalancedComplete", "type": "completion"},
-      {"id": "StoneBagComplete", "type": "completion"},
+      {"id": "AurutisItemUpgrade_Flag", "name": "Finish the quest", "type": "completion"},
       {"id": "AerbaxsProdigalLugian_Repeat", "type": "timer"},
       {"id": "AerbaxsProdigalLugian_Wait", "type": "timer"}
     ] },
@@ -160,10 +160,10 @@
       {"id": "ParadoxQueenHeadPickup", "name": "Pick up Head of the Paradox-touched Olthoi Queen", "type": "pickup"},
       {"id": "ParadoxQueenStarted", "name": "Talk to Ethan Wintermaine", "type": "start"},
       {"id": "ParadoxEggCount", "type": "turn-in", "with": "ParadoxEggWait"},
+      {"id": "ParadoxEggWait", "name": "Give Paradox-touched Olthoi Egg to Adrien Swiftblade", "type": "turn-in"},
       {"id": "turnin:35890:Ethan Wintermaine", "name": "Give Paradox-touched Olthoi Weapon Token to Ethan Wintermaine", "type": "turn-in", "npcs": [35909], "item": 35890},
       {"id": "turnin:72091:Ethan Wintermaine", "name": "Give Head of the Paradox-touched Olthoi Queen to Ethan Wintermaine", "type": "turn-in", "npcs": [35909], "item": 72091},
-      {"id": "ParadoxEggWait", "type": "completion"},
-      {"id": "ParadoxQueenWait", "type": "completion"}
+      {"id": "ParadoxQueenWait", "name": "Finish the quest", "type": "completion"}
     ] },
     { "name": "Aerbax's Prodigal Shadow", "steps": [
       {"id": "ScrapofShadowEssence_Pickup", "name": "Pick up Scrap of Shadow Essence", "type": "pickup"},
@@ -248,7 +248,6 @@
     { "name": "Apostate Finale", "steps": [
       {"id": "ApostateFinaleMaskShardPickup", "name": "Pick up Shard of the Apostate Grand Director's Broken Mask", "type": "pickup"},
       {"id": "EmptySkinPickedUp", "name": "Pick up Empty Skin", "type": "pickup"},
-      {"id": "LargeTome1PickupTimer", "name": "Pick up Large Tome", "type": "pickup"},
       {"id": "ApostateFinaleStarted_0910", "name": "Start the quest", "type": "start"},
       {"id": "ApostateFinaleCompleted_0910", "name": "Finish the quest", "type": "completion"}
     ] },
@@ -324,25 +323,25 @@
     ] },
     { "name": "Asheron's Tower Guardian", "steps": [
       {"id": "TowerGuardianKill", "name": "Defeat Tower Guardian", "type": "boss"},
+      {"id": "TowerGuardian100Reward", "type": "turn-in"},
+      {"id": "TowerGuardian50Reward", "type": "turn-in"},
       {"id": "TowerGuardianRepairs_Counter", "type": "turn-in"},
-      {"id": "TowerGuardian100Reward", "type": "completion"},
-      {"id": "TowerGuardian50Reward", "type": "completion"},
-      {"id": "TowerGuardianRepairs_Completed", "type": "completion"}
+      {"id": "TowerGuardianRepairs_Completed", "name": "Finish the quest", "type": "completion"}
     ] },
     { "name": "Asheron's Trail", "steps": [
       {"id": "AncientGobletPickup", "name": "Pick up Ancient Goblet", "type": "pickup"},
       {"id": "AncientNecklacePickup", "name": "Pick up Ancient Necklace", "type": "pickup"},
       {"id": "AncientRingPickup", "name": "Pick up Ancient Ring", "type": "pickup"},
       {"id": "PortalServitorItemsStarted", "type": "start", "with": "RealaidainEasternVault"},
+      {"id": "AncientGobletCompleted", "name": "Give Ancient Goblet to Portal Servitor (1)", "type": "turn-in"},
+      {"id": "AncientNecklaceCompleted", "name": "Give Ancient Necklace to Portal Servitor", "type": "turn-in"},
+      {"id": "AncientRingCompleted", "name": "Give Ancient Ring to Portal Servitor", "type": "turn-in"},
       {"id": "AsheronsDepartureJournal", "type": "turn-in", "with": "BurFlagged(Permanent)"},
       {"id": "BurPortalServitor", "name": "Give Asheron's Departure Journal to Shan Zhen", "type": "turn-in"},
-      {"id": "RealaidainEasternVault", "name": "Give Ancient Goblet to Portal Servitor", "type": "turn-in"},
+      {"id": "RealaidainEasternVault", "name": "Give Ancient Goblet to Portal Servitor (2)", "type": "turn-in"},
       {"id": "RealaidainNorthernVault", "type": "turn-in", "with": "AncientNecklaceCompleted"},
       {"id": "RealaidainWesternVault", "type": "turn-in", "with": "AncientRingCompleted"},
-      {"id": "AncientGobletCompleted", "type": "completion"},
-      {"id": "AncientNecklaceCompleted", "type": "completion"},
-      {"id": "AncientRingCompleted", "type": "completion"},
-      {"id": "BurFlagged(Permanent)", "type": "completion"}
+      {"id": "BurFlagged(Permanent)", "name": "Finish the quest", "type": "completion"}
     ] },
     { "name": "Assailer Tusk Quest", "steps": [
       {"id": "TuskAssailerPickUp", "name": "Pick up Assailer Tusk", "type": "pickup"}
@@ -368,23 +367,27 @@
       {"id": "ShardTurshTotemAssaultMidAcquired0105", "name": "Pick up Tursh Totem Shard", "type": "pickup"},
       {"id": "TurshTotemMidComplete_0511", "name": "Finish the quest", "type": "completion"}
     ] },
-    { "name": "Atamarr Tasks", "steps": [
+    { "name": "Atamarr Tasks", "completion": true, "steps": [
       {"id": "ApostateMessageShardPickedUp", "name": "Pick up Apostate Message Shard", "type": "pickup"},
       {"id": "ApostateOverseerMaskPickedUp", "name": "Pick up Apostate Overseer's Mask", "type": "pickup"},
-      {"id": "AtamarrIronDone", "name": "Defeat Iron Blade Warmaster", "type": "boss"},
-      {"id": "AtamarrBronze", "name": "Talk to Atamarr (1)", "type": "turn-in"},
-      {"id": "AtamarrCopper", "name": "Talk to Atamarr (2)", "type": "turn-in"},
-      {"id": "AtamarrIron", "name": "Talk to Atamarr (3)", "type": "turn-in"},
-      {"id": "AtamarrQuest", "type": "turn-in", "with": "AtamarrIron"},
-      {"id": "AtamarrSilver", "name": "Talk to Atamarr (4)", "type": "turn-in"},
-      {"id": "HasAtamarrBronze", "type": "turn-in", "with": "AtamarrBronze"},
-      {"id": "HasAtamarrCopper", "type": "turn-in", "with": "AtamarrCopper"},
-      {"id": "HasAtamarrIron", "type": "turn-in", "with": "AtamarrIron"},
-      {"id": "HasAtamarrSilver", "type": "turn-in", "with": "AtamarrSilver"},
-      {"id": "AtamarrBronzeDone", "type": "completion"},
-      {"id": "AtamarrCopperDone", "type": "completion"},
-      {"id": "AtamarrDone", "type": "completion"},
-      {"id": "AtamarrSilverDone", "type": "completion"}
+      {"id": "AtamarrBronze", "name": "Take the task with the Bronze Gauntlet Knight-Commander", "type": "start"},
+      {"id": "AtamarrCopper", "name": "Take the task with the Copper Cog Craftsmaster", "type": "start"},
+      {"id": "AtamarrIron", "name": "Take the task with the Iron Blade Warmaster", "type": "start"},
+      {"id": "AtamarrSilver", "name": "Take the task with the Silver Scope Spymaster", "type": "start"},
+      {"id": "AtamarrIronDone", "name": "Defeat the Iron Blade Warmaster", "type": "boss"},
+      {"id": "AtamarrBronzeDone", "name": "Win over the Bronze Gauntlet Knight-Commander", "type": "turn-in"},
+      {"id": "AtamarrCopperDone", "name": "Win over the Copper Cog Craftsmaster", "type": "turn-in"},
+      {"id": "AtamarrSilverDone", "name": "Win over the Silver Scope Spymaster", "type": "turn-in"},
+      {"id": "LumAtamarrBronze", "name": "Tell Atamarr that the task with the Bronze Gauntlet Knight-Commander is done", "type": "turn-in", "required": true},
+      {"id": "LumAtamarrCopper", "name": "Tell Atamarr that the task with the Copper Cog Craftsmaster is done", "type": "turn-in", "required": true},
+      {"id": "LumAtamarrIron", "name": "Tell Atamarr that the task with the Iron Blade Warmaster is done", "type": "turn-in", "required": true},
+      {"id": "LumAtamarrSilver", "name": "Tell Atamarr that the task with the Silver Scope Spymaster is done", "type": "turn-in", "required": true},
+      {"id": "AtamarrDone", "type": "timer"},
+      {"id": "AtamarrQuest", "type": "timer"},
+      {"id": "HasAtamarrBronze", "type": "timer"},
+      {"id": "HasAtamarrCopper", "type": "timer"},
+      {"id": "HasAtamarrIron", "type": "timer"},
+      {"id": "HasAtamarrSilver", "type": "timer"}
     ] },
     { "name": "Aug Gem: Sir Bellas", "steps": [
       {"id": "AugmentationBlankGemAcquired", "name": "Pick up Blank Augmentation Gem", "type": "pickup"},
@@ -730,7 +733,7 @@
     ] },
     { "name": "Castle of Lord Mhoire Quest", "steps": [
       {"id": "RytheranJeweledRingPickup", "name": "Pick up Rytheran's Jeweled Ring", "type": "pickup"},
-      {"id": "CleansingTheThroneStart_1209", "name": "Talk to Shade of Antemy", "type": "start"},
+      {"id": "CleansingTheThroneStart_1209", "name": "Talk to Shade of Antemy (1)", "type": "start"},
       {"id": "MhoireGreatHall", "type": "start", "with": "MhoireTrialsComplete"},
       {"id": "mhoireNWcounter", "type": "start"},
       {"id": "mhoireNWe1", "name": "Talk to Guardian of Mhoire (1)", "type": "start"},
@@ -768,8 +771,8 @@
       {"id": "mhoireSWflame7", "type": "turn-in"},
       {"id": "mhoireSWflame8", "type": "turn-in"},
       {"id": "mhoireSWpass", "name": "Talk to Guardian of Mhoire (7)", "type": "turn-in"},
-      {"id": "MhoireTrialsComplete", "name": "Finish the quest", "type": "completion"},
-      {"id": "CleansingTheThroneWaiting_1209", "type": "timer"},
+      {"id": "MhoireTrialsComplete", "name": "Talk to Shade of Antemy (2)", "type": "turn-in"},
+      {"id": "CleansingTheThroneWaiting_1209", "name": "Finish the quest", "type": "completion"},
       {"id": "mhoireNWfail", "type": "timer"}
     ] },
     { "name": "Caul Flagging", "completion": true, "steps": [
@@ -798,9 +801,9 @@
     { "name": "Chorizite Veined Shield Quest", "steps": [
       {"id": "RenegadeChorizite", "name": "Pick up Strong Iron Key", "type": "pickup"}
     ] },
-    { "name": "Chunky Ore Collection", "completion": true, "steps": [
-      {"id": "ChunkyOre_TurnIns", "type": "turn-in", "required": true},
-      {"id": "ChunkyOre_Wait", "type": "timer"}
+    { "name": "Chunky Ore Collection", "steps": [
+      {"id": "ChunkyOre_TurnIns", "type": "turn-in"},
+      {"id": "ChunkyOre_Wait", "name": "Finish the quest", "type": "completion"}
     ] },
     { "name": "Climbing the Viridian Deru Tree", "steps": [
       {"id": "ClimbedViridianDeru", "name": "Finish the quest", "type": "completion"}
@@ -811,29 +814,29 @@
     { "name": "Clutch of Kings (Broodu)", "steps": [
       {"id": "BrooduBeaten", "name": "Pick up Broodu's Hide", "type": "pickup"},
       {"id": "BrooduKilled", "type": "turn-in", "with": "BrooduComplete"},
+      {"id": "NumberPuzzleCompleted", "type": "turn-in"},
       {"id": "turnin:29561:Guard Hamdyn", "name": "Give Broodu's Hide to Guard Hamdyn", "type": "turn-in", "npcs": [29766], "item": 29561},
-      {"id": "BrooduComplete", "type": "completion"},
-      {"id": "NumberPuzzleCompleted", "type": "completion"}
+      {"id": "BrooduComplete", "name": "Finish the quest", "type": "completion"}
     ] },
     { "name": "Clutch of Kings (Browerk)", "steps": [
       {"id": "BrowerkBeaten", "name": "Pick up Browerk's Hide", "type": "pickup"},
       {"id": "QinXikitBeaten", "name": "Talk to Guardian", "type": "start"},
+      {"id": "BloodPuzzleCompleted", "type": "turn-in"},
       {"id": "BrowerkKilled", "type": "turn-in", "with": "BrowerkComplete"},
+      {"id": "QinXikitComplete", "name": "Talk to Sarcophagus of High Matriarch, Qin Xikit", "type": "turn-in"},
       {"id": "turnin:29562:Guard Haigh", "name": "Give Browerk's Hide to Guard Haigh", "type": "turn-in", "npcs": [29767], "item": 29562},
-      {"id": "BloodPuzzleCompleted", "type": "completion"},
-      {"id": "BrowerkComplete", "type": "completion"},
-      {"id": "QinXikitComplete", "type": "completion"}
+      {"id": "BrowerkComplete", "name": "Finish the quest", "type": "completion"}
     ] },
     { "name": "Clutch of Kings (Keerik)", "steps": [
       {"id": "KeerikBeaten", "name": "Pick up Keerik's Hide", "type": "pickup"},
       {"id": "KeerikKilled", "type": "turn-in", "with": "KeerikComplete"},
+      {"id": "ShellGameCompleted", "type": "turn-in"},
       {"id": "ShellGamePlaying", "type": "turn-in"},
       {"id": "ShellGameShellAnswer1", "type": "turn-in"},
       {"id": "ShellGameShellAnswer2", "type": "turn-in"},
       {"id": "ShellGameShellAnswer3", "type": "turn-in"},
       {"id": "turnin:29563:Guard Sorchia", "name": "Give Keerik's Hide to Guard Sorchia", "type": "turn-in", "npcs": [29768], "item": 29563},
-      {"id": "KeerikComplete", "type": "completion"},
-      {"id": "ShellGameCompleted", "type": "completion"}
+      {"id": "KeerikComplete", "name": "Finish the quest", "type": "completion"}
     ] },
     { "name": "Clutch of Kings (Kiree)", "steps": [
       {"id": "ClueCardPickedUp", "name": "Pick up Clue Card", "type": "pickup"},
@@ -846,10 +849,10 @@
       {"id": "ColorPuzzleVioletRiddle", "type": "pickup"},
       {"id": "ColorPuzzleYellowRiddle", "type": "pickup"},
       {"id": "KireeBeaten", "name": "Pick up Kiree's Hide", "type": "pickup"},
+      {"id": "ColorPuzzleCompleted", "type": "turn-in"},
       {"id": "turnin:29564:Guard Fassel", "name": "Give Kiree's Hide to Guard Fassel", "type": "turn-in", "npcs": [29770], "item": 29564},
-      {"id": "ColorPuzzleCompleted", "type": "completion"},
       {"id": "KireeComplete", "type": "completion", "with": "KireeKilled"},
-      {"id": "KireeKilled", "type": "completion"}
+      {"id": "KireeKilled", "name": "Finish the quest", "type": "completion"}
     ] },
     { "name": "Clutch of Kings (Reeshan)", "steps": [
       {"id": "ReeshanBeaten", "name": "Pick up Reeshan's Hide", "type": "pickup"},
@@ -858,11 +861,11 @@
       {"id": "BagPuzzlePickBagVariant2", "name": "Talk to Instructions (3)", "type": "start"},
       {"id": "BagPuzzleBlackBagCorrect", "type": "turn-in"},
       {"id": "BagPuzzleMixedBagCorrect", "type": "turn-in"},
+      {"id": "BagPuzzleSolved", "type": "turn-in"},
       {"id": "BagPuzzleWhiteBagCorrect", "type": "turn-in"},
       {"id": "turnin:29569:Guard Ellyon", "name": "Give Reeshan's Hide to Guard Ellyon", "type": "turn-in", "npcs": [29771], "item": 29569},
-      {"id": "BagPuzzleSolved", "type": "completion"},
       {"id": "ReeshanComplete", "type": "completion", "with": "ReeshanKilled"},
-      {"id": "ReeshanKilled", "type": "completion"},
+      {"id": "ReeshanKilled", "name": "Finish the quest", "type": "completion"},
       {"id": "BagPuzzleFailed", "type": "timer"}
     ] },
     { "name": "Clutch of Kings (Rehir)", "steps": [
@@ -894,9 +897,9 @@
       {"id": "voidcrystalflag", "name": "Talk to Balior (2)", "type": "start"},
       {"id": "brokenoccultussealgiven", "name": "Give Broken Occultus Seal to Roderick", "type": "turn-in"},
       {"id": "KnorrGem1", "name": "Give Trade Note (100,000) to Olcris, Nuhmudira's Student", "type": "turn-in"},
-      {"id": "voidcrystalfinished", "name": "Finish the quest", "type": "completion"},
-      {"id": "KnorrWait", "type": "timer"},
-      {"id": "occultusringtimer", "type": "timer"}
+      {"id": "voidcrystalfinished", "name": "Give Void Crystal to Balior", "type": "turn-in"},
+      {"id": "occultusringtimer", "name": "Finish the quest", "type": "completion"},
+      {"id": "KnorrWait", "type": "timer"}
     ] },
     { "name": "Colosseum Arena", "steps": [
       {"id": "AccessBoss3", "type": "area"},
@@ -1010,8 +1013,8 @@
     { "name": "Crafting Forges (High)", "steps": [
       {"id": "ForgeEssenceWestAcquired1204", "name": "Pick up Western Forge Essence", "type": "pickup"},
       {"id": "RingShieldingWestAcquired1204", "name": "Pick up Band of Shielding", "type": "pickup"},
-      {"id": "CraftingForgeCompleted0710", "type": "completion"},
-      {"id": "ForgeEssenceGiven1204", "type": "completion"}
+      {"id": "ForgeEssenceGiven1204", "type": "turn-in", "with": "CraftingForgeCompleted0710"},
+      {"id": "CraftingForgeCompleted0710", "name": "Finish the quest", "type": "completion"}
     ] },
     { "name": "Crafting Forges (Low)", "steps": [
       {"id": "ForgeEssenceNOrthAcquired1204", "name": "Pick up Northern Forge Essence", "type": "pickup"},
@@ -1093,12 +1096,12 @@
     ] },
     { "name": "Dark Isle Delivery", "steps": [
       {"id": "CorruptedEssenceCount", "type": "turn-in", "with": "CorruptedEssenceTurnInTimer"},
+      {"id": "CorruptedEssenceTurnInTimer", "type": "turn-in"},
       {"id": "DeepCorruptedEssenceArmorCount", "type": "turn-in"},
       {"id": "FrancoisCorruptedEssenceArmorCount", "type": "turn-in"},
       {"id": "TaskDIDelivery", "name": "Give Altered Dark Remoran Fin to The Deep", "type": "turn-in"},
       {"id": "TyrinaCorruptedEssenceArmorCount", "type": "turn-in"},
-      {"id": "CorruptedEssenceTurnInTimer", "type": "completion"},
-      {"id": "TaskDIDeliveryWait", "type": "completion"}
+      {"id": "TaskDIDeliveryWait", "name": "Finish the quest", "type": "completion"}
     ] },
     { "name": "Dark Isle Flagging", "steps": [
       {"id": "DarkIsleFlagged", "type": "start"},
@@ -1169,8 +1172,8 @@
       {"id": "HoshinoMnemosyne2", "name": "Talk to Enchanted Mnemosyne (2)", "type": "start"},
       {"id": "HoshinoMnemosyne3", "name": "Talk to Enchanted Mnemosyne (3)", "type": "start"},
       {"id": "PrivateChambersShortcut", "type": "area"},
-      {"id": "DefeatHoshinoKeiCompleted_0113", "type": "completion"},
-      {"id": "HoshinoMnemosynesDone", "type": "completion"}
+      {"id": "HoshinoMnemosynesDone", "name": "Talk to Enchanted Mnemosyne (4)", "type": "turn-in"},
+      {"id": "DefeatHoshinoKeiCompleted_0113", "name": "Finish the quest", "type": "completion"}
     ] },
     { "name": "Defeating Bandit Mana Hunter Boss", "steps": [
       {"id": "TaskFreebooterBanditBossKill", "name": "Accept the kill task", "type": "kill-task"},
@@ -1404,22 +1407,22 @@
       {"id": "SpheruleRegicidePickUp", "name": "Pick up Glass Spherule", "type": "pickup"},
       {"id": "UniformRegicidePickup", "name": "Pick up Folded Guard's Uniform", "type": "pickup"},
       {"id": "YaraqRegicideBanditGreeting", "name": "Talk to Stranger in Town", "type": "start"},
+      {"id": "HoltburgComplete", "type": "turn-in", "with": "RegicideSpherule"},
       {"id": "HoltburgGreetingGiven", "type": "turn-in"},
       {"id": "LetterRylanan2Given", "type": "turn-in", "with": "YaraqComplete"},
-      {"id": "LetterTenshin2Given", "type": "turn-in", "with": "HoltburgComplete"},
-      {"id": "LetterTsaya2Given", "type": "turn-in", "with": "ShoushiComplete"},
+      {"id": "LetterTenshin2Given", "type": "turn-in", "with": "RegicideSpherule"},
+      {"id": "LetterTsaya2Given", "type": "turn-in", "with": "RegicideUniform"},
       {"id": "PortalAsugerTemplePermissionGiven", "name": "Give A Cryptic Note to Sir Rylanan", "type": "turn-in"},
       {"id": "PortalDarklightPermissionGiven", "type": "turn-in"},
       {"id": "PortalRegicideWitshirePermissionGiven", "type": "turn-in"},
       {"id": "RegicideHusk", "type": "turn-in", "with": "YaraqComplete", "choice": "RegicideHusk"},
-      {"id": "RegicideSpherule", "type": "turn-in", "with": "HoltburgComplete", "choice": "RegicideHusk"},
-      {"id": "RegicideUniform", "type": "turn-in", "with": "ShoushiComplete", "choice": "RegicideHusk"},
+      {"id": "RegicideSpherule", "type": "turn-in", "choice": "RegicideHusk"},
+      {"id": "RegicideUniform", "type": "turn-in", "choice": "RegicideHusk"},
+      {"id": "ShoushiComplete", "type": "turn-in", "with": "RegicideUniform"},
       {"id": "ShoushiGreetingGiven", "type": "turn-in"},
+      {"id": "YaraqComplete", "type": "turn-in"},
       {"id": "YaraqGreetingGiven", "type": "turn-in"},
-      {"id": "HoltburgComplete", "type": "completion"},
-      {"id": "RegicideComplete", "type": "completion"},
-      {"id": "ShoushiComplete", "type": "completion"},
-      {"id": "YaraqComplete", "type": "completion"}
+      {"id": "RegicideComplete", "name": "Finish the quest", "type": "completion"}
     ] },
     { "name": "Empowered Harbinger Quest", "steps": [
       {"id": "HarbingerEmpoweredTokenPickup", "name": "Pick up Harbinger Arm Token (1)", "type": "pickup"},
@@ -1835,19 +1838,19 @@
       {"id": "DevastatedWatcherFlagged", "type": "turn-in", "with": "DevastatedWatcherTokenGiven"},
       {"id": "DevastatedWatcherTokenGiven", "name": "Give Watcher Token to Devastated Watcher", "type": "turn-in", "choice": "DevastatedWatcherTokenGiven"},
       {"id": "DmesnePyrealBarGiven", "type": "turn-in"},
+      {"id": "GateKeepersFlagComplete", "name": "Talk to Shemza", "type": "turn-in"},
       {"id": "LurzaSezzhereisLairGiven", "type": "turn-in"},
       {"id": "RadiantShardGiven", "name": "Give Radiant Shard to Lurza", "type": "turn-in"},
       {"id": "RhujunSwampStoneGiven", "type": "turn-in"},
       {"id": "RuinedWatcherFlagged", "type": "turn-in", "with": "RuinedWatcherTokenGiven"},
       {"id": "RuinedWatcherTokenGiven", "name": "Give Watcher Token to Ruined Watcher", "type": "turn-in", "choice": "DevastatedWatcherTokenGiven"},
       {"id": "ShemzaYellowJewelGiven", "name": "Give Yellow Jewel to Shemza", "type": "turn-in"},
-      {"id": "GateKeepersFlagComplete", "type": "completion"},
-      {"id": "VissFlagComplete", "type": "completion"}
+      {"id": "VissFlagComplete", "name": "Finish the quest", "type": "completion"}
     ] },
     { "name": "Gauntlet", "steps": [
+      {"id": "GauntletStage0Complete", "type": "area"},
       {"id": "GauntletWinsCounter", "name": "Give Gauntlet Ticket to Master of the Gauntlet", "type": "turn-in"},
-      {"id": "GauntletBossGromnusChampion_Flag", "type": "completion"},
-      {"id": "GauntletStage0Complete", "type": "completion"},
+      {"id": "GauntletBossGromnusChampion_Flag", "name": "Finish the quest", "type": "completion"},
       {"id": "GauntletRewardWait", "type": "timer"}
     ] },
     { "name": "Gear Crossbow Quest", "steps": [
@@ -1872,10 +1875,10 @@
       {"id": "NurinoPart1Start", "name": "Start the quest", "type": "start"},
       {"id": "NurinoPart2Start", "type": "start", "with": "NurinoPart1Done"},
       {"id": "NurinoPart3Start", "type": "start", "with": "NurinoPart2Done"},
+      {"id": "NurinoPart1Done", "name": "Give Pile of random parts to Nurino", "type": "turn-in"},
+      {"id": "NurinoPart2Done", "name": "Give Strange Mana Gem to Nurino", "type": "turn-in"},
       {"id": "turnin:41204:Nurino", "name": "Give Gear Shield to Nurino", "type": "turn-in", "npcs": [41208], "item": 41204},
-      {"id": "NurinoPart1Done", "type": "completion"},
-      {"id": "NurinoPart2Done", "type": "completion"},
-      {"id": "NurinoPart3Done", "type": "completion"}
+      {"id": "NurinoPart3Done", "name": "Finish the quest", "type": "completion"}
     ] },
     { "name": "Gear Knight Phalanx Kill Task", "steps": [
       {"id": "GearknightInvasionPhalanxKilltask_0513", "name": "Accept the kill task", "type": "kill-task"},
@@ -2158,8 +2161,8 @@
     { "name": "Gurog Creation", "steps": [
       {"id": "JournalofaSoldierPickup", "name": "Pick up Journal of a Soldier", "type": "pickup"},
       {"id": "GurogCreationStarted_1110", "name": "Start the quest", "type": "start"},
-      {"id": "GurogCreationCompleted_1110", "name": "Finish the quest", "type": "completion"},
-      {"id": "JournalNoteTurnInWait", "type": "timer"}
+      {"id": "JournalNoteTurnInWait", "type": "turn-in"},
+      {"id": "GurogCreationCompleted_1110", "name": "Finish the quest", "type": "completion"}
     ] },
     { "name": "Gurog Kill Task", "steps": [
       {"id": "KillTaskGurogHenchman1110", "type": "kill-task"},
@@ -2200,11 +2203,6 @@
       {"id": "MetalHandedIn", "type": "turn-in"},
       {"id": "IceCampQuestFinished0805", "name": "Finish the quest", "type": "completion"}
     ] },
-    { "name": "Halls of Introduction", "steps": [
-      {"id": "StipendsCollectedInAMonth", "type": "turn-in", "with": "StipendTimer_Monthly"},
-      {"id": "StipendTimer_0812", "type": "completion"},
-      {"id": "StipendTimer_Monthly", "type": "completion"}
-    ] },
     { "name": "Halls of Knorr", "steps": [
       {"id": "KeyKnorrDefenderPickedUp", "name": "Pick up Key to the Defender Cache", "type": "pickup"},
       {"id": "KeyKnorrElderPickedUp", "name": "Pick up Key to the Elder Cache", "type": "pickup"},
@@ -2213,7 +2211,6 @@
     ] },
     { "name": "Halt Dericost Ritual Quest", "steps": [
       {"id": "DericostLegKeyPickupTimer", "name": "Pick up Legendary Key", "type": "pickup"},
-      {"id": "LargeTome3PickupTimer", "name": "Pick up Large Tome", "type": "pickup"},
       {"id": "SealedTomePickupTimer", "name": "Pick up Sealed Tome", "type": "pickup"},
       {"id": "CavernEnchantedMnemosynesFound", "name": "Talk to Enchanted Mnemosyne", "type": "start"},
       {"id": "RitualTimeStarted_0411", "name": "Talk to Lady Daenerah", "type": "start"},
@@ -2250,9 +2247,9 @@
       {"id": "FirstSisterStarted_1012", "name": "Start the quest", "type": "start"},
       {"id": "SanctumGuardianKillTask", "name": "Accept the kill task", "type": "kill-task"},
       {"id": "BulbofMorningsSeedGiven", "type": "turn-in"},
+      {"id": "SanctumGuardianKillTask_Completed", "name": "Talk to Sanctum Guardian Spirit", "type": "turn-in"},
       {"id": "BulbofHarvests_Flag", "type": "completion", "with": "FirstSisterCompleted_1012"},
-      {"id": "FirstSisterCompleted_1012", "type": "completion"},
-      {"id": "SanctumGuardianKillTask_Completed", "type": "completion"}
+      {"id": "FirstSisterCompleted_1012", "name": "Finish the quest", "type": "completion"}
     ] },
     { "name": "Harvesting the Bulb of Twilight", "steps": [
       {"id": "chestchorizite87566", "type": "chest"},
@@ -2654,8 +2651,8 @@
       {"id": "GotJesterLocation", "name": "Talk to Wall", "type": "start"},
       {"id": "GYColoOrnateBoneKeyTurnedIn", "name": "Talk to Guardian Statue", "type": "start"},
       {"id": "JesterPart1Started", "name": "Talk to Laylana", "type": "start"},
-      {"id": "GavePleadingLetter", "type": "completion"},
-      {"id": "GYColoWinRewardReceived", "type": "completion"}
+      {"id": "GavePleadingLetter", "name": "Give Pleading Letter to Lord Cynreft Mhoire", "type": "turn-in"},
+      {"id": "GYColoWinRewardReceived", "name": "Finish the quest", "type": "completion"}
     ] },
     { "name": "Lord Rytheran's Journal", "steps": [
       {"id": "rythjournalstart", "name": "Start the quest", "type": "start"},
@@ -2812,11 +2809,11 @@
     ] },
     { "name": "Menhir Research", "steps": [
       {"id": "MenhirResearchNPCCounter", "type": "turn-in"},
+      {"id": "MenhirResearchRingsComplete", "type": "turn-in", "with": "MenhirResearchNPCCounter"},
       {"id": "turnin:42516:Cara the Apprentice", "name": "Give Coalesced Mana to Cara the Apprentice (1)", "type": "turn-in", "npcs": [42519], "item": 42516},
       {"id": "turnin:42517:Cara the Apprentice", "name": "Give Coalesced Mana to Cara the Apprentice (2)", "type": "turn-in", "npcs": [42519], "item": 42517},
       {"id": "turnin:42518:Cara the Apprentice", "name": "Give Coalesced Mana to Cara the Apprentice (3)", "type": "turn-in", "npcs": [42519], "item": 42518},
-      {"id": "MehirResearchComplete0310", "type": "completion"},
-      {"id": "MenhirResearchRingsComplete", "type": "completion"}
+      {"id": "MehirResearchComplete0310", "name": "Finish the quest", "type": "completion"}
     ] },
     { "name": "Messenger's Collar Quest", "steps": [
       {"id": "FalatacotTome_Pickup", "name": "Pick up Falatacot Tome", "type": "pickup"},
@@ -3358,13 +3355,13 @@
       {"id": "MaruunInformer3", "type": "turn-in"},
       {"id": "MaruunTestWeek1", "name": "Talk to Test Portal", "type": "turn-in"},
       {"id": "MaruunTimeout", "type": "turn-in", "with": "MaruunWeek1Done"},
+      {"id": "MaruunWeek1Done", "name": "Talk to Marcus Manfried or Wren the Curious", "type": "turn-in"},
+      {"id": "MaruunWeek2Done", "name": "Talk to Marcus Manfried (3)", "type": "turn-in"},
+      {"id": "MaruunWeek3Done", "name": "Talk to Marcus Manfried (4)", "type": "turn-in"},
       {"id": "turnin:40879:Kaywin", "name": "Give Scrap of Paper to Kaywin", "type": "turn-in", "npcs": [40941, 40976, 72748], "item": 40879},
       {"id": "turnin:41022:Jean", "name": "Give Aetherium Research Notes to Jean", "type": "turn-in", "npcs": [40985], "item": 41022},
       {"id": "turnin:41022:Luc", "name": "Give Aetherium Research Notes to Luc", "type": "turn-in", "npcs": [40986], "item": 41022},
-      {"id": "MaruunWeek1Done", "type": "completion"},
-      {"id": "MaruunWeek2Done", "type": "completion"},
-      {"id": "MaruunWeek3Done", "type": "completion"},
-      {"id": "MaruunWeek4Done", "type": "completion"}
+      {"id": "MaruunWeek4Done", "name": "Finish the quest", "type": "completion"}
     ] },
     { "name": "Preparation for the Ritus", "steps": [
       {"id": "BookFalatacotWay", "name": "Talk to Living Tome", "type": "start"},
@@ -3400,8 +3397,8 @@
       {"id": "BoyGrubFoundApple", "type": "turn-in"},
       {"id": "BoyGrubGaveAhna", "name": "Give Mysterious Tumerok Artifact to Tekapuapuh (1)", "type": "turn-in"},
       {"id": "BoyGrubGavePah", "name": "Give Mysterious Tumerok Artifact to Tekapuapuh (2)", "type": "turn-in"},
-      {"id": "BoyGrubCompletedQuest", "type": "completion"},
-      {"id": "BoyGrubGotBow", "type": "completion"}
+      {"id": "BoyGrubGotBow", "name": "Give Mysterious Tumerok Artifact to Tekapuapuh (3)", "type": "turn-in"},
+      {"id": "BoyGrubCompletedQuest", "name": "Finish the quest", "type": "completion"}
     ] },
     { "name": "Putrid Moar Kill Task", "steps": [
       {"id": "SpiketoothsHead_PickupTimer", "name": "Pick up Spiketooth's Head", "type": "pickup"},
@@ -3531,8 +3528,8 @@
     ] },
     { "name": "Rescuing Mouf P", "steps": [
       {"id": "chestchorizite73155", "type": "chest"},
-      {"id": "moufreward", "type": "completion"},
-      {"id": "rescuingmoufpoptional", "type": "completion"}
+      {"id": "rescuingmoufpoptional", "name": "Give Letter from Uber P to Larinne Kerendova", "type": "turn-in"},
+      {"id": "moufreward", "name": "Finish the quest", "type": "completion"}
     ] },
     { "name": "Researching the Lost Rituals", "steps": [
       {"id": "LadyDaneelOreCollectionStarted_0612", "type": "start"},
@@ -3565,8 +3562,8 @@
     ] },
     { "name": "Ries Woron's Story", "steps": [
       {"id": "ArmorOfDarknessPickup", "type": "pickup"},
-      {"id": "SaveTownspersonWait", "name": "Finish the quest", "type": "completion"},
-      {"id": "SaveFionaWait", "type": "timer"}
+      {"id": "SaveFionaWait", "type": "turn-in"},
+      {"id": "SaveTownspersonWait", "name": "Finish the quest", "type": "completion"}
     ] },
     { "name": "Ritual of the Blight", "completion": true, "steps": [
       {"id": "TatteredDesolationMoarsmanRitual_Pickup", "name": "Pick up Tattered Desolation Moarsman Ritual", "type": "pickup", "required": true},
@@ -3633,9 +3630,9 @@
       {"id": "RynthidArtifacts1_0813", "type": "turn-in"},
       {"id": "RynthidArtifacts2_0813", "type": "turn-in"},
       {"id": "RynthidArtifacts3_0813", "type": "turn-in"},
-      {"id": "RynthidArtifactsWait_0813", "name": "Finish the quest", "type": "completion"},
-      {"id": "KillTaskEnragedShadowsWait", "type": "timer"},
-      {"id": "KillTaskTormentedShadowsWait", "type": "timer"}
+      {"id": "KillTaskEnragedShadowsWait", "type": "completion"},
+      {"id": "KillTaskTormentedShadowsWait", "type": "completion"},
+      {"id": "RynthidArtifactsWait_0813", "type": "completion"}
     ] },
     { "name": "Rynthid Crystal Kill Task", "steps": [
       {"id": "KillTaskRynthidCrystals", "name": "Accept the kill task", "type": "kill-task"},
@@ -3643,8 +3640,8 @@
     ] },
     { "name": "Rynthid Foothold", "steps": [
       {"id": "GenesisStarted_0813", "name": "Talk to Vision of Horror", "type": "start"},
-      {"id": "AvariceRewarded_0813", "type": "completion"},
-      {"id": "GenesisCompleted_0813", "type": "completion"}
+      {"id": "AvariceRewarded_0813", "name": "Talk to Aspect of Avarice", "type": "turn-in"},
+      {"id": "GenesisCompleted_0813", "name": "Finish the quest", "type": "completion"}
     ] },
     { "name": "Rynthid Foundry Quest", "steps": [
       {"id": "chestchorizite51662", "type": "chest"},
@@ -3684,8 +3681,8 @@
       {"id": "ColoredPortal4Red", "type": "area"},
       {"id": "ColoredPortal4White", "type": "area"},
       {"id": "ColoredPortal4Yellow", "type": "area"},
-      {"id": "ColoredPortalLeverPullCompleted", "type": "completion"},
-      {"id": "RynthidTrainingCompleted_1013", "type": "completion"}
+      {"id": "ColoredPortalLeverPullCompleted", "type": "turn-in"},
+      {"id": "RynthidTrainingCompleted_1013", "name": "Finish the quest", "type": "completion"}
     ] },
     { "name": "Sanguinary Aegis Quest", "steps": [
       {"id": "DeterioratedAegisPickup", "name": "Pick up Deteriorated Aegis", "type": "pickup"}
@@ -3874,10 +3871,10 @@
     { "name": "Shield of Yanshi Quest", "steps": [
       {"id": "underminernotestimer", "name": "Pick up Underminer Notes", "type": "pickup"},
       {"id": "yanshimatronclawtimer", "name": "Pick up Yanshi Swarm Matron's Claw", "type": "pickup"},
+      {"id": "firstyanshimatronkill", "type": "turn-in", "with": "YanshiTunnelsComplete1205"},
       {"id": "yanshimine", "name": "Give Underminer Notes to Royal Guard Adrana", "type": "turn-in"},
       {"id": "YanshiTunnelsClaw1205", "name": "Give Yanshi Swarm Matron's Claw to Royal Guard Adrana", "type": "turn-in"},
-      {"id": "firstyanshimatronkill", "type": "completion"},
-      {"id": "YanshiTunnelsComplete1205", "type": "completion"}
+      {"id": "YanshiTunnelsComplete1205", "name": "Finish the quest", "type": "completion"}
     ] },
     { "name": "Shivering Stone Quest", "completion": true, "steps": [
       {"id": "shiveringstonemajor", "name": "Pick up Major Shivering Stone", "type": "pickup", "required": true},
@@ -3967,7 +3964,6 @@
       {"id": "turnin:7817:Le-Ai Rea", "name": "Give Skull of High Acolyte to Le-Ai Rea", "type": "turn-in", "required": true, "npcs": [4122], "item": 7817}
     ] },
     { "name": "Slave Master Quest", "steps": [
-      {"id": "LargeTome4PickupTimer", "name": "Pick up Large Tome", "type": "pickup"},
       {"id": "SandstoneArmorKeyPickedUp", "name": "Pick up Sandstone Armor Key", "type": "pickup"},
       {"id": "SandstoneMagicKeyPickedUp", "name": "Pick up Sandstone Magic Key", "type": "pickup"},
       {"id": "SandstoneMixedKeyPickedUp", "name": "Pick up Sandstone Mixed Key", "type": "pickup"},
@@ -3976,15 +3972,20 @@
       {"id": "chestchorizite48760", "type": "chest"},
       {"id": "FindMumiyahDeviceStart", "name": "Talk to Mu-miyah Device", "type": "start"},
       {"id": "NeftetFreeHatsheput", "type": "turn-in", "with": "NeftetTempleFlagComplete"},
-      {"id": "NeftetTempleFlagComplete", "type": "completion"},
-      {"id": "SandCaveFlagComplete", "type": "completion"},
+      {"id": "NeftetTempleFlagComplete", "name": "Give the crystals to the Mu-miyah Device", "type": "turn-in"},
+      {"id": "SandCaveFlagComplete", "name": "Tell Nephthys about the Mu-miyah Device", "type": "turn-in"},
+      {"id": "NeftetFreeHatsheputWait", "name": "Finish the quest: free Hatshepsut", "type": "completion"},
       {"id": "FindMumiyahDeviceWait", "type": "timer"},
-      {"id": "NeftetDeviceCrystalTurnInWait", "type": "timer"},
-      {"id": "NeftetFreeHatsheputWait", "type": "timer"}
+      {"id": "NeftetDeviceCrystalTurnInWait", "type": "timer"}
     ] },
     { "name": "Small Fledgling Mukkir Kill Task", "steps": [
       {"id": "KillTaskSmallFledglingMukkir0806", "name": "Accept the kill task", "type": "kill-task"},
       {"id": "KillTaskSmallFledglingMukkirCompleted0806", "name": "Finish the quest", "type": "completion"}
+    ] },
+    { "name": "Small Tasks", "steps": [
+      {"id": "StipendsCollectedInAMonth", "type": "turn-in", "with": "StipendTimer_0812"},
+      {"id": "StipendTimer_0812", "name": "Collect a stipend from Monroe", "type": "turn-in"},
+      {"id": "StipendTimer_Monthly", "type": "timer"}
     ] },
     { "name": "Smoldering Stone Quest", "completion": true, "steps": [
       {"id": "smolderingstonemajor", "name": "Pick up Major Smoldering Stone", "type": "pickup", "required": true},
@@ -4023,9 +4024,9 @@
       {"id": "AugRunCaptiveFreed", "name": "Talk to Captive", "type": "start"},
       {"id": "SocAugDocumentsRead", "name": "Talk to Documents", "type": "start"},
       {"id": "SocietyAugInProgress_0611", "type": "start", "with": "SocietyAugNeedReward_0210"},
+      {"id": "SocietyAugNeedReward_0210", "type": "start"},
       {"id": "SocAugCommanderDefeated", "name": "Defeat Commander", "type": "boss"},
-      {"id": "SocietyAugNeedReward_0210", "type": "completion"},
-      {"id": "SocietyAugReward_0210", "type": "completion"}
+      {"id": "SocietyAugReward_0210", "name": "Finish the quest", "type": "completion"}
     ] },
     { "name": "Soldier Pincer Quest", "steps": [
       {"id": "OlthoiHunting3", "name": "Pick up Soldier Pincer", "type": "pickup"}
@@ -4167,20 +4168,23 @@
       {"id": "KillTaskEngineer2", "type": "kill-task"},
       {"id": "KillTaskEngineer3", "type": "kill-task"},
       {"id": "KillTaskEngineer4", "type": "kill-task"},
-      {"id": "DuleEngineerAssassin", "name": "Talk to Isin Dule", "type": "turn-in"},
+      {"id": "DuleEngineerAssassin", "name": "Talk to Isin Dule (1)", "type": "turn-in"},
+      {"id": "ShadowInvasionTitle", "name": "Talk to Isin Dule (2)", "type": "turn-in"},
       {"id": "KillTaskEngineer1Completed", "type": "completion"},
       {"id": "KillTaskEngineer2Completed", "type": "completion"},
       {"id": "KillTaskEngineer3Completed", "type": "completion"},
-      {"id": "KillTaskEngineer4Completed", "type": "completion"},
-      {"id": "ShadowInvasionTitle", "type": "completion"}
+      {"id": "KillTaskEngineer4Completed", "type": "completion"}
     ] },
     { "name": "Strange Crystal Quest", "steps": [
       {"id": "StrangeCrystalStart", "name": "Talk to Isin Dule", "type": "start"}
     ] },
     { "name": "Strathelar Royal Cloak Quest", "steps": [
-      {"id": "LargeTome2PickupTimer", "name": "Pick up Large Tome", "type": "pickup"},
-      {"id": "RoyalCloakBooksComplete", "type": "completion"},
-      {"id": "RoyalCloakComplete", "type": "completion"}
+      {"id": "LargeTome1PickupTimer", "name": "Pick up Large Tome 1", "type": "pickup"},
+      {"id": "LargeTome2PickupTimer", "name": "Pick up Large Tome 2", "type": "pickup"},
+      {"id": "LargeTome3PickupTimer", "name": "Pick up Large Tome 3", "type": "pickup"},
+      {"id": "LargeTome4PickupTimer", "name": "Pick up Large Tome 4", "type": "pickup"},
+      {"id": "RoyalCloakBooksComplete", "type": "turn-in"},
+      {"id": "RoyalCloakComplete", "name": "Finish the quest", "type": "completion"}
     ] },
     { "name": "Summoning T'thuun", "steps": [
       {"id": "InvokingStoneTurnIn", "type": "turn-in", "with": "InvokingStoneTouTou30"},
@@ -4291,7 +4295,8 @@
       {"id": "TanadaTempleofBlackWaterCompleted", "name": "Finish the quest", "type": "completion"}
     ] },
     { "name": "Tenebrous Rift Kill Task", "steps": [
-      {"id": "KillTaskRiftTenebrous0907", "name": "Accept the kill task", "type": "kill-task"}
+      {"id": "KillTaskRiftTenebrous0907", "name": "Accept the kill task", "type": "kill-task"},
+      {"id": "KillTaskRiftTenebrousWait0907", "name": "Finish the quest", "type": "completion"}
     ] },
     { "name": "Tentacles of T'thuun", "steps": [
       {"id": "HandofBlightfinger_Pickup", "name": "Pick up Hand of Blightfinger", "type": "pickup"},
@@ -4403,11 +4408,11 @@
     ] },
     { "name": "The Legend of the Tusker Paw", "steps": [
       {"id": "KingOolutangaEnter", "name": "Talk to Kleeoh", "type": "start"},
-      {"id": "SpokenBobo", "name": "Talk to Oolutanga, the Tusker King", "type": "start"},
+      {"id": "SpokenBobo", "name": "Talk to Oolutanga, the Tusker King (2)", "type": "start"},
       {"id": "MowenFighter", "type": "area"},
       {"id": "MowenWinner", "name": "Defeat Mowen Udaun", "type": "boss"},
-      {"id": "RecallTuskerIsland", "name": "Finish the quest", "type": "completion"},
-      {"id": "MowenWait", "type": "timer"}
+      {"id": "MowenWait", "name": "Talk to Oolutanga, the Tusker King (1)", "type": "turn-in"},
+      {"id": "RecallTuskerIsland", "name": "Finish the quest", "type": "completion"}
     ] },
     { "name": "The Mage Academy", "completion": true, "steps": [
       {"id": "GotGemPortalMageAcademy", "name": "Pick up Black Gem", "type": "pickup", "required": true},
@@ -4590,9 +4595,9 @@
       {"id": "KillTaskTouTouBlockade", "type": "kill-task"},
       {"id": "KillTaskTouTouTownsfolk", "type": "kill-task"},
       {"id": "ShadowVortexDule", "name": "Talk to Isin Dule", "type": "turn-in", "choice": "ShadowVortexDule"},
+      {"id": "ShadowVortexFerah", "name": "Talk to Black Ferah", "type": "turn-in", "choice": "ShadowVortexDule"},
       {"id": "KillTaskTouTouBlockadeCompleted", "type": "completion"},
-      {"id": "KillTaskTouTouTownsfolkCompleted", "type": "completion"},
-      {"id": "ShadowVortexFerah", "type": "completion", "choice": "ShadowVortexDule"}
+      {"id": "KillTaskTouTouTownsfolkCompleted", "type": "completion"}
     ] },
     { "name": "Town Founder", "steps": [
       {"id": "TalkedToBuilder", "name": "Start the quest", "type": "start"},
@@ -4717,8 +4722,7 @@
     ] },
     { "name": "Umbral Rift Kill Task", "steps": [
       {"id": "KillTaskRiftUmbral0907", "name": "Accept the kill task", "type": "kill-task"},
-      {"id": "KillTaskRiftTenebrousWait0907", "type": "completion"},
-      {"id": "KillTaskRiftUmbralWait0907", "type": "completion"}
+      {"id": "KillTaskRiftUmbralWait0907", "name": "Finish the quest", "type": "completion"}
     ] },
     { "name": "Uncovering the Renegades", "steps": [
       {"id": "UncoverRenegadesStarted0309", "name": "Start the quest", "type": "start"},

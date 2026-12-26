@@ -22,8 +22,11 @@ time, the whole account gets its points.
 - **Pickups** that ACE has no flag for count only from the item's own place, a chest or a monster. An item from another player, or one that
   was dropped, gives nothing.
 - **Quests without a flag for finishing them** pay the 5 points when all their required steps are done.
+- **One quest pays the 5 points once.** Errands and puzzles inside it pay 2. Separate tasks that share a name, such as the Monthly Game Hunter's, still pay 5 each.
+- **"Small Tasks"** holds flags that belong to no quest, such as Monroe's stipend. They pay their own points and have nothing to finish.
+- **Atamarr** gives each character his four tasks once, in a random order, and then any of them. The 5 points come when all four are done (`Content/sql/quests/LumAtamarrTasks.sql`).
 - **Quests that characters did before** count too, as far as ACE has flags for them. Turn-ins and pickups without a flag count from now on.
-- Each point adds **0.613%** to the experience and luminance from kills and quests. All 7,971 points together make it about 50 times as much.
+- Each point adds **0.625%** to the experience and luminance from kills and quests. All 7,845 points together make it about 50 times as much.
 - The bonus is applied before a fellowship shares what was earned, so members profit from each other's bonus.
 
 Without the file, every quest flag gives 1 point when first received and 1 more when first completed.
@@ -65,7 +68,7 @@ An admin changes them in game, and they work at once. For example: `@modifydoubl
 | Setting | Default | Change it with | What it does |
 |---|---|---|---|
 | `quest_bonus_enabled` | true | `@modifybool` | Turns the bonus on or off. Quests are recorded either way |
-| `quest_bonus_per_point` | 0.00613 | `@modifydouble` | What each point adds. 0.00613 is 0.613% |
+| `quest_bonus_per_point` | 0.00625 | `@modifydouble` | What each point adds. 0.00625 is 0.625% |
 | `quest_bonus_max` | 0 | `@modifydouble` | The most that all points add. 1 is 100%, 0 is no limit |
 
 A server that already has its own value for a setting keeps it when the default changes.
