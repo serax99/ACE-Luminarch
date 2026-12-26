@@ -4,14 +4,59 @@ Doing many different quests makes all characters of an account earn more experie
 
 ## How it works
 
-- A quest gives **1 point** when a character of the account first receives it, and **1 more** when one first completes it. Most quests in
-  ACE are recorded once, as completed, and give both points at once.
-- Doing a quest again gives nothing, on the same character or another one. Points are never lost, not even when the quest is erased.
-- Each point adds **0.5%** to the experience and luminance from kills and quests. 200 points double them.
-- The bonus is applied before a fellowship shares what was earned, so members profit from each other's bonus.
-- Quests that existing characters did before this was added count too.
+[quest-points.json](Content/quest-points.json) lists the quests, their steps and what those are worth. When a character does a step for the first
+time, the whole account gets its points.
 
-ACE counts a quest as completed from its first count on. For a kill task, that is the first kill.
+| Type of step | Points |
+|---|---|
+| `pickup`, `chest`, `start`, `area` | 1 |
+| `kill-task`: accepting it | 1 |
+| `boss`, `turn-in` | 2 |
+| `completion` | 5 |
+| `timer`: repeat timers and failures | 0 |
+
+- **Once per account.** Doing a step again gives nothing, on the same character or another one. Points are never lost, not even when ACE
+  erases the quest.
+- **Highest only.** When one action always gives several flags, only the one worth most pays.
+- **Turn-ins** that ACE has no flag for count when that NPC takes that item and rewards it. Giving the item to anyone else gives nothing.
+- **Pickups** that ACE has no flag for count only from the item's own place, a chest or a monster. An item from another player, or one that
+  was dropped, gives nothing.
+- **Quests without a flag for finishing them** pay the 5 points when all their required steps are done.
+- **Quests that characters did before** count too, as far as ACE has flags for them. Turn-ins and pickups without a flag count from now on.
+- Each point adds **0.613%** to the experience and luminance from kills and quests. All 7,971 points together make it about 50 times as much.
+- The bonus is applied before a fellowship shares what was earned, so members profit from each other's bonus.
+
+Without the file, every quest flag gives 1 point when first received and 1 more when first completed.
+
+## Changing the list
+
+Edit the file, then use `/questbonus reload` in game. Everybody's points are counted again. If the file has a mistake, the message names it and
+the old list stays in use. If the server starts with a mistake in it, nobody has a bonus until it is corrected; no progress is lost.
+
+```json
+{ "name": "Eastham Sewer Quest", "steps": [
+  { "id": "EasthamSewerSwordPickup1110", "name": "Pick up Slimy Broad Sword", "type": "pickup" },
+  { "id": "pickup:1313", "name": "Pick up the Metal Round Shield", "type": "pickup", "pickup": 1313 },
+  { "id": "turnin:43417:Samuel, Former Guardian", "name": "Give Slimy Broad Sword to Samuel, Former Guardian", "type": "completion", "npcs": [25896], "item": 43417 }
+] }
+```
+
+| Field | Meaning |
+|---|---|
+| `id` | The name of ACE's quest flag. For a step without one, any name that isn't used yet. **Never change it later**: accounts would lose the step |
+| `name` | What players read. Without it, they see the `id` |
+| `type` | One of the types above |
+| `points` | A value of its own, instead of the type's |
+| `npcs`, `item` | A turn-in without a flag: the class IDs of the NPCs and the item |
+| `pickup` | A pickup without a flag: the class ID of the item |
+| `with` | The `id` of a step that the same action gives. That one pays, this one doesn't |
+| `required` | Needed to finish the quest. Only used when the quest has `"completion": true` |
+| `choice` | Of the required steps with the same `choice`, one is enough |
+
+A quest gets `"completion": true` if ACE has no flag for finishing it.
+
+ACE shares one flag, and so one 20-hour timer, between the four difficulties of each Olthoi armor part.
+[LumOlthoiParts.sql](Content/sql/quests/LumOlthoiParts.sql) gives each of the 36 parts its own.
 
 ## Settings
 
@@ -20,18 +65,21 @@ An admin changes them in game, and they work at once. For example: `@modifydoubl
 | Setting | Default | Change it with | What it does |
 |---|---|---|---|
 | `quest_bonus_enabled` | true | `@modifybool` | Turns the bonus on or off. Quests are recorded either way |
-| `quest_bonus_per_point` | 0.005 | `@modifydouble` | What each point adds. 0.005 is 0.5% |
+| `quest_bonus_per_point` | 0.00613 | `@modifydouble` | What each point adds. 0.00613 is 0.613% |
 | `quest_bonus_max` | 0 | `@modifydouble` | The most that all points add. 1 is 100%, 0 is no limit |
 
-ACE's world database has about 4,200 quest records, and many are only timers or notes such as "has spoken to this NPC". Each counts like any
-other quest unless it is excluded. All of them together would be about 8,400 points, or 42 times more experience, so a limit is worth considering.
+A server that already has its own value for a setting keeps it when the default changes.
 
 ## Commands
 
 | Command | Who | What it does |
 |---|---|---|
 | `/qb` | Players | Shows the account's points and bonus |
-| `/qb list [text]` | Players | Shows the quests that count, or those with the text in their name |
+| `/qb list [text]` | Players | Shows the quests the account started, and how far it is, or those with the text in their name |
+| `/qb quest <text>` | Players | Shows the steps of a quest, and which of them are done |
+| `/questbonus reload` | Admins | Reads the list again |
+| `/questbonus check` | Admins | Compares the list with the world, for example after an ACE update |
+| `/questbonus unlisted` | Admins | Shows flags that players received since the server started and that aren't on the list |
 | `/questbonus exclude <quest>` | Admins | The quest gives no points. End the name with `*` for all quests that start with it |
 | `/questbonus include <quest>` | Admins | Takes a name off that list. Everybody gets their points back |
 | `/questbonus excluded` | Admins | Shows the list |
@@ -44,8 +92,10 @@ other quest unless it is excluded. All of them together would be about 8,400 poi
 
 ## Code
 
-The quests are in the shard tables `quest_bonus` and `quest_bonus_excluded`. `QuestBonus`, `QuestBonusDatabase`, `QuestBonusContent`,
-`QuestBonusCommands`, `Player_QuestBonus`, `Portal_QuestBonus` and `QuestBonusTests` are ours. The edits to ACE's files are marked
+The steps that accounts did are in the shard tables `quest_bonus` and `quest_bonus_excluded`. `QuestBonus`, `QuestPoints`, `QuestTurnIn`, `QuestBonusDatabase`, `QuestBonusContent`,
+`QuestBonusCommands`, `Player_QuestBonus`, `Portal_QuestBonus`, `QuestBonusTests` and `QuestPointsTests` are ours. The edits to ACE's files are marked
 `// Luminarch: quest bonus`.
 
-After an ACE update, check that everything in `QuestManager` that raises a quest's count still calls `QuestBonus.Record`.
+After an ACE update, check that everything in `QuestManager` that raises a quest's count still calls `QuestBonus.Record`. Also check that `Player_Inventory` still
+calls `QuestTurnIn.Start` before the NPC answers and `QuestBonus.PickedUp` after a pickup. Then use `/questbonus check`: it names turn-ins that
+ACE now gives a flag for.

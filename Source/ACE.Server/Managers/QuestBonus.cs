@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 
 using Microsoft.Extensions.Logging;
 
@@ -16,7 +18,8 @@ namespace ACE.Server.Managers
 {
     /// <summary>
     /// Luminarch: quest bonus. See Luminarch/QUEST-BONUS.md<para />
-    /// A quest gives its account one point when a character first receives it, and one more when a character first completes it.
+    /// An account gets points for each step of a quest that one of its characters does for the first time. <see cref="QuestPoints"/> is the list of them.
+    /// Without a list, each quest flag gives one point when a character first receives it, and one more when a character first completes it.
     /// The points add to the experience and luminance that all characters of the account earn.
     /// </summary>
     public static class QuestBonus
@@ -33,13 +36,113 @@ namespace ACE.Server.Managers
         private static volatile string[] excluded;
 
         /// <summary>
+        /// The quests, their steps and what those are worth. null if there is no list
+        /// </summary>
+        public static QuestPoints List { get; private set; }
+
+        private static string listFile;
+
+        /// <summary>
+        /// Flags that players received since the server started and that aren't on the list
+        /// </summary>
+        private static readonly ConcurrentDictionary<string, byte> unlisted = new(StringComparer.OrdinalIgnoreCase);
+
+        public static IEnumerable<string> Unlisted => unlisted.Keys.Order(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>
+        /// Called once, when the server starts
+        /// </summary>
+        public static void Initialize(string contentFolder)
+        {
+            listFile = Path.Combine(CustomContent.GetFullPath(contentFolder), QuestPoints.FileName);
+
+            if (LoadList() is { } error)
+            {
+                log.LogError("Quest bonus: nobody has a bonus until the list is corrected and loaded with /questbonus reload. {Error}", error);
+                List = QuestPoints.Parse("""{ "points": {}, "quests": [] }""");
+            }
+            else if (List == null)
+                log.LogWarning("Quest bonus: there is no {File}, so each quest flag gives up to 2 points.", listFile);
+            else
+            {
+                log.LogInformation("Quest bonus: {Quests:N0} quests with {Steps:N0} steps, worth {Points:N0} points.", List.Quests.Count(q => q.Name != ""), List.Steps.Count, List.Total);
+                Task.Run(LogProblems);
+            }
+        }
+
+        private static void LogProblems()
+        {
+            try
+            {
+                foreach (var problem in QuestTurnIn.Check(List))
+                    log.LogWarning("Quest bonus: {Problem}", problem);
+            }
+            catch (Exception ex)
+            {
+                log.LogError(ex, "Quest bonus: the list could not be compared with the world");
+            }
+        }
+
+        /// <summary>
+        /// Reads the list again. If something in it is wrong, the one that was loaded before stays.
+        /// </summary>
+        /// <returns>What is wrong with it, or null</returns>
+        public static string LoadList()
+        {
+            try
+            {
+                List = File.Exists(listFile) ? QuestPoints.Parse(File.ReadAllText(listFile)) : null;
+            }
+            catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException)
+            {
+                return ex.Message;
+            }
+
+            foreach (var player in PlayerManager.GetAllOnline())
+                Refresh(player);
+
+            return null;
+        }
+
+        /// <summary>
         /// Called whenever a player receives or completes a quest, however often they did so before
         /// </summary>
         public static void Record(Player player, CharacterPropertiesQuestRegistry quest)
         {
+            if (List != null && List.Find(quest.QuestName) == null && unlisted.TryAdd(quest.QuestName, 0))
+                log.LogInformation("Quest bonus: {Quest} isn't on the list, so it gives no points.", quest.QuestName);
+
+            Record(player, quest.QuestName, quest.NumTimesCompleted != 0);
+        }
+
+        /// <summary>
+        /// Called when a player does a step that ACE has no flag for
+        /// </summary>
+        public static void Record(Player player, QuestPoints.Step step) => Record(player, step.Id, true);
+
+        /// <summary>
+        /// If an item is where the world has put it, and not in the hands or on the corpse of a player, nor dropped by one
+        /// </summary>
+        public static bool IsFromItsPlace(WorldObject item, Container owner)
+        {
+            return owner is Corpse ? !(owner.Level > 0) : item.GeneratorId != null;
+        }
+
+        /// <summary>
+        /// Called when a player has picked up an item from its place
+        /// </summary>
+        public static void PickedUp(Player player, WorldObject item)
+        {
+            if (List?.FindPickup(item.WeenieClassId) is { } step)
+                Record(player, step);
+
+            // ACE leaves this on items from the fixed contents of a chest. With it, the item would count again for whomever it is dropped for.
+            item.GeneratorId = null;
+        }
+
+        private static void Record(Player player, string name, bool completed)
+        {
             var accountId = player.Character.AccountId;
-            var name = quest.QuestName;
-            var completed = quest.NumTimesCompleted != 0;
             var quests = GetQuests(accountId);
 
             if (quests != null)
@@ -63,7 +166,7 @@ namespace ACE.Server.Managers
             if (gained > 0 && PropertyManager.GetBool("quest_bonus_enabled").Item)
             {
                 player.Session?.Network.EnqueueSend(new GameMessageSystemChat(
-                    $"Quest bonus +{gained} for {name}. Your account now has {player.QuestBonusPoints:N0}, for {Percent(player.GetQuestBonusModifier())} more experience and luminance.",
+                    $"Quest bonus +{gained} for {Describe(player, name)}. Your account now has {player.QuestBonusPoints:N0}, for {Percent(player.GetQuestBonusModifier())} more experience and luminance.",
                     ChatMessageType.Advancement));
             }
         }
@@ -79,7 +182,32 @@ namespace ACE.Server.Managers
                 return;
 
             lock (quests)
-                player.QuestBonusPoints = CountPoints(quests, excluded);
+                player.QuestBonusPoints = List?.Count(quests.ContainsKey, q => IsExcluded(q, excluded)) ?? CountPoints(quests, excluded);
+        }
+
+        /// <summary>
+        /// The step as players read it, with how far the account is with the quest
+        /// </summary>
+        private static string Describe(Player player, string name)
+        {
+            if (List?.Find(name) is not { } step)
+                return name;
+
+            return step.Quest.Name != "" && GetProgress(player, step.Quest) is { } progress
+                ? $"{step.Title} ({step.Quest.Name}: {progress.Points} of {step.Quest.Worth}{(progress.Finished ? ", finished" : "")})"
+                : step.Title;
+        }
+
+        /// <returns>What the player's account has of a quest. null if it can't be read</returns>
+        public static (int Points, bool Finished, HashSet<QuestPoints.Step> Done)? GetProgress(Player player, QuestPoints.Quest quest)
+        {
+            var quests = GetQuests(player.Character.AccountId);
+
+            if (quests == null)
+                return null;
+
+            lock (quests)
+                return (quest.Count(quests.ContainsKey, q => IsExcluded(q, excluded)), quest.IsFinished(quests.ContainsKey), quest.Steps.Where(s => quests.ContainsKey(s.Id)).ToHashSet());
         }
 
         public static long CountPoints(IReadOnlyDictionary<string, bool> quests, IReadOnlyCollection<string> excluded)

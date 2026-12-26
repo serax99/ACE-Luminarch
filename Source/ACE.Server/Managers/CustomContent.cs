@@ -58,8 +58,7 @@ namespace ACE.Server.Managers
         /// </summary>
         public static List<string> FindFiles(IEnumerable<string> folders, bool recurse)
         {
-            // ACE's default is ".\Content", which only Windows understands
-            return folders.Select(f => Path.GetFullPath(Path.DirectorySeparatorChar == '/' ? f.Replace('\\', '/') : f))
+            return folders.Select(GetFullPath)
                 .Distinct()
                 .Where(Directory.Exists)
                 .SelectMany(f => Directory.GetFiles(f, "*.sql", recurse ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly))
@@ -67,6 +66,11 @@ namespace ACE.Server.Managers
                 .Order(StringComparer.Ordinal)
                 .ToList();
         }
+
+        /// <summary>
+        /// ACE's default is ".\Content", which only Windows understands
+        /// </summary>
+        public static string GetFullPath(string folder) => Path.GetFullPath(Path.DirectorySeparatorChar == '/' ? folder.Replace('\\', '/') : folder);
 
         /// <summary>
         /// The text of a file as the database needs it

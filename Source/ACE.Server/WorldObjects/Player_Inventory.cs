@@ -1066,6 +1066,8 @@ namespace ACE.Server.WorldObjects
                             return;
                         }
 
+                        var isFromItsPlace = QuestBonus.IsFromItsPlace(item, itemRootOwner); // Luminarch: quest bonus
+
                         if (DoHandleActionPutItemInContainer(item, itemRootOwner, itemWasEquipped, container, containerRootOwner, placement))
                         {
                             Session.Network.EnqueueSend(new GameMessagePrivateUpdatePropertyInt(this, PropertyInt.EncumbranceVal, EncumbranceVal ?? 0));
@@ -1095,6 +1097,8 @@ namespace ACE.Server.WorldObjects
 
                                 if (questSolve)
                                     item.EmoteManager.OnQuest(this);
+
+                                if (isFromItsPlace) QuestBonus.PickedUp(this, item); // Luminarch: quest bonus
 
                                 if (isFromAPlayerCorpse)
                                 {
@@ -1620,6 +1624,8 @@ namespace ACE.Server.WorldObjects
                             return;
                         }
 
+                        var isFromItsPlace = QuestBonus.IsFromItsPlace(item, rootOwner); // Luminarch: quest bonus
+
                         if (DoHandleActionGetAndWieldItem(item, fromContainer, rootOwner, wasEquipped, wieldedLocation))
                         {
                             Session.Network.EnqueueSend(new GameMessagePrivateUpdatePropertyInt(this, PropertyInt.EncumbranceVal, EncumbranceVal ?? 0));
@@ -1631,6 +1637,8 @@ namespace ACE.Server.WorldObjects
 
                             if (questSolve)
                                 item.EmoteManager.OnQuest(this);
+
+                            if (isFromItsPlace) QuestBonus.PickedUp(this, item); // Luminarch: quest bonus
 
                             if (isFromAPlayerCorpse)
                             {
@@ -3456,6 +3464,7 @@ namespace ACE.Server.WorldObjects
                         Session.Network.EnqueueSend(new GameMessageSystemChat($"You give {target.Name} {stackMsg}{itemName}.", ChatMessageType.Broadcast));
                         target.EnqueueBroadcast(new GameMessageSound(target.Guid, Sound.ReceiveItem));
 
+                        QuestTurnIn.Start(target, this, itemToGive); // Luminarch: quest bonus
                         target.EmoteManager.ExecuteEmoteSet(emoteResult, this);
 
                         itemToGive.Destroy();

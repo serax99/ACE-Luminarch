@@ -17,7 +17,7 @@ namespace ACE.Server.Command.Handlers
 
         [CommandHandler("qb", AccessLevel.Player, CommandHandlerFlag.RequiresWorld, 0,
             "Shows the quest bonus of your account.",
-            "[list [text]]\nlist: shows the quests that gave it, or only those with the text in their name.")]
+            "[list [text] | quest <text>]\nlist: shows the quests you started, or only those with the text in their name.\nquest: shows the steps of a quest, and which of them you have.")]
         public static void HandleQb(Session session, params string[] parameters)
         {
             var player = session.Player;
@@ -29,9 +29,17 @@ namespace ACE.Server.Command.Handlers
                 return;
             }
 
-            if (parameters.FirstOrDefault()?.ToLowerInvariant() == "list")
+            var action = parameters.FirstOrDefault()?.ToLowerInvariant();
+            var text = string.Join(' ', parameters.Skip(1)).Trim();
+
+            if (QuestBonus.List is { } points)
             {
-                var text = string.Join(' ', parameters.Skip(1));
+                HandleQb(session, points, action, text);
+                return;
+            }
+
+            if (action == "list")
+            {
                 var found = quests.Where(q => q.Quest.Contains(text, StringComparison.OrdinalIgnoreCase)).ToList();
                 var lines = found.Take(MaxListed).Select(q => q.Completed ? q.Quest : $"{q.Quest} (not completed yet)");
 
@@ -48,21 +56,83 @@ namespace ACE.Server.Command.Handlers
                 : "The quest bonus is turned off on this server.");
         }
 
+        private static void HandleQb(Session session, QuestPoints points, string action, string text)
+        {
+            var player = session.Player;
+            var named = points.Quests.Where(q => q.Name != "").ToList();
+
+            if (action == "quest" && text != "")
+            {
+                var matches = named.Where(q => q.Name.Contains(text, StringComparison.OrdinalIgnoreCase)).ToList();
+                var quest = matches.FirstOrDefault(q => q.Name.Equals(text, StringComparison.OrdinalIgnoreCase)) ?? (matches.Count == 1 ? matches[0] : null);
+
+                if (quest == null)
+                {
+                    Tell(session, matches.Count == 0 ? $"No quest has {text} in its name." : $"Which one?\n{string.Join('\n', matches.Take(MaxListed).Select(q => q.Name))}");
+                    return;
+                }
+
+                if (QuestBonus.GetProgress(player, quest) is not { } progress)
+                    return;
+
+                var steps = quest.Steps.Where(s => s.Worth > 0).Select(s => $"{(progress.Done.Contains(s) ? "[x]" : "[  ]")} {s.Title}: {s.Worth}");
+
+                if (quest.Completion)
+                    steps = steps.Append($"{(progress.Finished ? "[x]" : "[  ]")} Finish the quest: {quest.CompletionWorth}");
+
+                Tell(session, $"{quest.Name}: {progress.Points} of {quest.Worth} points{(progress.Finished ? ", finished" : "")}\n{string.Join('\n', steps)}");
+                return;
+            }
+
+            var started = named.Select(q => (Quest: q, Progress: QuestBonus.GetProgress(player, q))).Where(q => q.Progress is { Points: > 0 } or { Finished: true }).ToList();
+
+            if (action == "list")
+            {
+                var found = started.Where(q => q.Quest.Name.Contains(text, StringComparison.OrdinalIgnoreCase)).OrderBy(q => q.Progress.Value.Finished).ToList();
+                var lines = found.Take(MaxListed).Select(q => $"{q.Quest.Name}: {q.Progress.Value.Points} of {q.Quest.Worth}{(q.Progress.Value.Finished ? ", finished" : "")}");
+
+                Tell(session, $"Quests found: {found.Count:N0}\n{string.Join('\n', lines)}" + (found.Count > MaxListed ? $"\nOnly the first {MaxListed} are shown. Use /qb list <text> to find others." : ""));
+                return;
+            }
+
+            QuestBonus.Refresh(player);
+
+            Tell(session, $"Your account has {player.QuestBonusPoints:N0} of {points.Total:N0} quest points. Of {named.Count:N0} quests, you started {started.Count:N0} and finished {started.Count(q => q.Progress.Value.Finished):N0}.");
+
+            Tell(session, PropertyManager.GetBool("quest_bonus_enabled").Item
+                ? $"All your characters earn {QuestBonus.Percent(player.GetQuestBonusModifier())} more experience and luminance."
+                : "The quest bonus is turned off on this server.");
+        }
+
         [CommandHandler("questbonus", AccessLevel.Admin, CommandHandlerFlag.None, 1,
-            "Chooses which quests give no quest bonus.",
-            "excluded | exclude <quest> | include <quest>\nEnd the name with * for all quests that start with it. Excluded quests are still recorded.")]
+            "Manages which quests give a quest bonus.",
+            "reload | check | unlisted | excluded | exclude <quest> | include <quest>\nreload: reads the list of points again.\ncheck: compares it with the world.\nunlisted: shows flags that players received and that aren't on it.\nEnd the name with * for all quests that start with it. Excluded quests are still recorded.")]
         public static void HandleQuestBonus(Session session, params string[] parameters)
         {
             var quest = string.Join(' ', parameters.Skip(1)).Trim();
             var action = parameters[0].ToLowerInvariant();
 
-            if (action == "excluded")
+            if (action == "reload")
+            {
+                var error = QuestBonus.LoadList();
+                Tell(session, error != null ? $"The list has a mistake, so the old one is still used. {error}"
+                    : QuestBonus.List == null ? $"There is no {QuestPoints.FileName}, so each quest flag gives up to 2 points."
+                    : $"Loaded {QuestBonus.List.Steps.Count:N0} steps, worth {QuestBonus.List.Total:N0} points.");
+            }
+            else if (action == "check" && QuestBonus.List != null)
+            {
+                var problems = QuestTurnIn.Check(QuestBonus.List);
+                Tell(session, problems.Count == 0 ? "The list fits the world." : $"Problems: {problems.Count:N0}\n{string.Join('\n', problems.Take(MaxListed))}");
+            }
+            else if (action == "unlisted")
+                Tell(session, QuestBonus.Unlisted.Any() ? $"Received since the server started, but not on the list:\n{string.Join('\n', QuestBonus.Unlisted.Take(MaxListed))}" : "Nothing was received that isn't on the list.");
+            else if (action == "excluded")
             {
                 var names = QuestBonus.GetExcluded();
                 Tell(session, names.Count == 0 ? "No quests are excluded." : $"Excluded from the quest bonus:\n{string.Join('\n', names)}");
             }
             else if (action is not ("exclude" or "include") || quest.Length is 0 or > 255 || quest == "*")
-                Tell(session, "Use /questbonus excluded, /questbonus exclude <quest>, or /questbonus include <quest>.");
+                Tell(session, "Use /questbonus reload, check, unlisted, excluded, exclude <quest>, or include <quest>.");
             else if (QuestBonus.SetExcluded(quest, action == "exclude"))
                 Tell(session, action == "exclude" ? $"{quest} gives no quest bonus now." : $"{quest} is no longer excluded.");
             else

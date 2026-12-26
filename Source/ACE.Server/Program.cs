@@ -225,6 +225,7 @@ namespace ACE.Server
             PropertyManager.Initialize();
             LevelCap.Initialize(); // Luminarch: level cap
             Market.Initialize(); // Luminarch: market
+            QuestBonus.Initialize(GetContentFolder()); // Luminarch: quest bonus
 
             log.LogInformation("Initializing GuidManager...");
             GuidManager.Initialize();

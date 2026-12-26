@@ -45,6 +45,8 @@ namespace ACE.Server.WorldObjects.Managers
 
         public bool Debug = false;
 
+        public QuestTurnIn QuestTurnIn; // Luminarch: quest bonus
+
         public EmoteManager(WorldObject worldObject)
         {
             _worldObject = worldObject;
@@ -70,6 +72,8 @@ namespace ACE.Server.WorldObjects.Managers
             //Console.WriteLine($"{WorldObject.Name}.ExecuteEmote({emoteType})");
 
             var text = emote.Message;
+
+            QuestTurnIn = QuestTurnIn?.OnEmote(emoteSet, emote, targetObject); // Luminarch: quest bonus
 
             switch ((EmoteType)emote.Type)
             {

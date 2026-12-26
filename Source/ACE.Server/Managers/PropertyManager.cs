@@ -691,7 +691,7 @@ namespace ACE.Server.Managers
                 ("pk_new_character_grace_period", new Property<double>(300, "the number of seconds, in addition to pk_respite_timer, that a player killer is set to non-player killer status after first exiting training academy")),
                 ("pk_respite_timer", new Property<double>(300, "the number of seconds that a player killer is set to non-player killer status after dying to another player killer")),
                 ("quest_bonus_max", new Property<double>(0, "the most XP and luminance the quest bonus adds. 1 is 100%, 0 is no limit")), // Luminarch: quest bonus
-                ("quest_bonus_per_point", new Property<double>(0.005, "the XP and luminance each point of quest bonus adds. 0.005 is half a percent")), // Luminarch: quest bonus
+                ("quest_bonus_per_point", new Property<double>(0.00613, "the XP and luminance each point of quest bonus adds. 0.005 is half a percent")), // Luminarch: quest bonus
                 ("quest_lum_modifier", new Property<double>(1.0, "Scale multiplier for amount of quest luminance received by players.  Quest lum is also modified by 'luminance_modifier'.")),
                 ("quest_mindelta_rate", new Property<double>(1.0, "scales all quest min delta time between solves, 1 being normal")),
                 ("quest_xp_modifier", new Property<double>(1.0, "Scale multiplier for amount of quest XP received by players.  Quest XP is also modified by 'xp_modifier'.")),
