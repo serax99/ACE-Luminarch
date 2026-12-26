@@ -596,8 +596,8 @@ namespace ACE.Server.Managers
                 ("quest_info_enabled", new Property<bool>(false, "toggles the /myquests player command")),
                 ("vault_enabled", new Property<bool>(true, "if TRUE, players can store items for their whole account with /vault")), // Luminarch: vault
                 ("vault_takes_attuned", new Property<bool>(false, "if TRUE, the vault also takes attuned items, which hands them to the other characters of the account")), // Luminarch: vault
-                ("web_enabled", new Property<bool>(false, "if TRUE, the website of the market runs in the server. Used after a restart")), // Luminarch: website
-                ("web_behind_proxy", new Property<bool>(false, "TRUE only if the website can be reached through a proxy and in no other way. Then the proxy says who the visitors are")), // Luminarch: website
+                ("web_enabled", new Property<bool>(false, "if TRUE, the server gives the website its data. Used after a restart")), // Luminarch: website
+                ("web_behind_proxy", new Property<bool>(false, "TRUE only if nobody but the website can reach web_address. Then the website says who the visitors are")), // Luminarch: website
                 ("rares_real_time", new Property<bool>(true, "allow for second chance roll based on an rng seeded timestamp for a rare on rare eligible kills that do not generate a rare, rares_max_seconds_between defines maximum seconds before second chance kicks in")),
                 ("rares_real_time_v2", new Property<bool>(false, "chances for a rare to be generated on rare eligible kills are modified by the last time one was found per each player, rares_max_days_between defines maximum days before guaranteed rare generation")),
                 ("runrate_add_hooks", new Property<bool>(false, "if TRUE, adds some runrate hooks that were missing from retail (exhaustion done, raise skill/attribute")),
@@ -715,8 +715,8 @@ namespace ACE.Server.Managers
                 ("popup_welcome", new Property<string>("To begin your training, speak to the Society Greeter. Walk up to the Society Greeter using the 'W' key, then double-click on her to initiate a conversation.", "Welcome message popup in training halls")),
                 ("popup_welcome_olthoi", new Property<string>("Welcome to the Olthoi hive! Be sure to talk to the Olthoi Queen to receive the Olthoi protections granted by the energies of the hive.", "Welcome message displayed on the first login for an Olthoi Player")),
                 ("popup_motd", new Property<string>("", "Popup message of the day")),
-                ("web_address", new Property<string>("http://127.0.0.1:9080", "where the website listens. 127.0.0.1 is only this computer, 0.0.0.0 is everybody. Used after a restart")), // Luminarch: website
-                ("web_public_address", new Property<string>("", "the address of the website that /weblogin tells players, such as https://market.example.com. Used after a restart")), // Luminarch: website
+                ("web_address", new Property<string>("http://127.0.0.1:9080", "where the server listens for the website. 127.0.0.1 is only this computer, 0.0.0.0 is everybody. Used after a restart")), // Luminarch: website
+                ("web_public_address", new Property<string>("", "the address of the website that /weblogin tells players, such as https://luminarch.example.com. Empty is http://localhost:3000. Used after a restart")), // Luminarch: website
                 ("server_motd", new Property<string>("", "Server message of the day"))
                 );
     }

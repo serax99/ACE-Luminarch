@@ -48,7 +48,7 @@ namespace ACE.Server.Command.Handlers
 
             if (plan == null)
             {
-                Tell(session, WebSite.IsRunning && Suits.IsEnabled ? $"Build a suit on {WebSite.PublicAddress} first, and choose \"Send to the game\" there. /weblogin gives you a code to sign in." : "This server has no suit builder at the moment.");
+                Tell(session, WebSite.IsRunning && Suits.IsEnabled ? $"Build a suit on {WebSite.PublicAddress}/suit first, and choose \"Send to the game\" there. /weblogin gives you a code to sign in." : "This server has no suit builder at the moment.");
                 return;
             }
 

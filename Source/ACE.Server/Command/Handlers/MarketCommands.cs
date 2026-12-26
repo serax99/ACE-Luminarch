@@ -132,7 +132,7 @@ namespace ACE.Server.Command.Handlers
             else if (session.Player.IsOlthoiPlayer)
                 Tell(session, "Olthoi can't use the website.");
             else
-                Tell(session, $"Go to {WebSite.PublicAddress} and sign in with the code {WebSite.Logins.CreateCode(new WebUser(session.Player.Character.AccountId, session.Player.Name)).Insert(5, "-")}\nIt works once, for 5 minutes. Never give it to anybody, as they could sell what is in your vault.");
+                Tell(session, $"Go to {WebSite.PublicAddress}/sign-in and sign in with the code {WebSite.Logins.CreateCode(new WebUser(session.Player.Character.AccountId, session.Player.Name)).Insert(5, "-")}\nIt works once, for 5 minutes. Never give it to anybody, as they could sell what is in your vault.");
         }
 
         [CommandHandler("marketadmin", AccessLevel.Admin, CommandHandlerFlag.None, 2, "Manages the market.", "show <character> | remove <number> | signout <character>\nsignout ends all visits of that account to the website.")]

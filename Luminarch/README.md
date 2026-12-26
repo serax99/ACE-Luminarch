@@ -14,7 +14,7 @@ its own documents and scripts. Everything outside it follows upstream unless lis
 - [PROVING-GROUNDS.md](PROVING-GROUNDS.md): challenges for one player, with rankings, with `/pg`
 - [VAULT.md](VAULT.md): item storage for all characters of an account, with `/vault`
 - [MARKET.md](MARKET.md): players sell items to each other, with `/market`
-- [WEBSITE.md](WEBSITE.md): the market in a browser, and how to put it on the internet safely
+- [WEBSITE.md](WEBSITE.md): how the game server and the website work together, and how to put it on the internet safely
 - [SUIT-BUILDER.md](SUIT-BUILDER.md): finds the best armor, clothing and jewelry on the website, with `/suit`
 - [CUSTOM-CONTENT.md](CUSTOM-CONTENT.md): our own items, monsters, quests and placed objects, and updating ACE's world
 - [BACKUPS.md](BACKUPS.md): backups of accounts and characters, and going back to one

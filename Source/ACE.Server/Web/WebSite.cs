@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 using System.Linq;
 using System.Net;
 using System.Threading;
@@ -21,7 +20,8 @@ using ACE.Server.Managers;
 namespace ACE.Server.Web
 {
     /// <summary>
-    /// Luminarch: website. A small web server inside the game server. See Luminarch/WEBSITE.md<para />
+    /// Luminarch: website. A small web server inside the game server that gives the website its data. The pages are a project of their own,
+    /// luminarch-site. See Luminarch/WEBSITE.md<para />
     /// It has no rules of its own: whatever changes something calls the same methods as the commands in the game.
     /// </summary>
     public static class WebSite
@@ -32,6 +32,11 @@ namespace ACE.Server.Web
         /// Turns the website on and says where it listens, in place of the settings. For containers.
         /// </summary>
         public const string AddressVariable = "LUMINARCH_WEB_ADDRESS";
+
+        /// <summary>
+        /// Where the website is if web_public_address doesn't say it
+        /// </summary>
+        private const string DefaultPublicAddress = "http://localhost:3000";
 
         private const string CookieName = "luminarch";
         private const string RequestHeader = "X-Luminarch";
@@ -44,7 +49,7 @@ namespace ACE.Server.Web
         public static bool IsRunning => app != null;
 
         /// <summary>
-        /// What players type into their browser
+        /// What players type into their browser, without a slash at the end
         /// </summary>
         public static string PublicAddress { get; private set; }
 
@@ -107,7 +112,7 @@ namespace ACE.Server.Web
                 app = site;
 
                 var shown = PropertyManager.GetString("web_public_address").Item;
-                PublicAddress = string.IsNullOrWhiteSpace(shown) ? address.Replace("0.0.0.0", "localhost") : shown;
+                PublicAddress = string.IsNullOrWhiteSpace(shown) ? DefaultPublicAddress : shown.Trim().TrimEnd('/');
 
                 log.LogInformation("[WEB] The website listens on {Address}", address);
             }
@@ -146,10 +151,10 @@ namespace ACE.Server.Web
             {
                 var headers = context.Response.Headers;
 
-                headers["Content-Security-Policy"] = "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+                headers["Content-Security-Policy"] = "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
                 headers["X-Content-Type-Options"] = "nosniff";
                 headers["Referrer-Policy"] = "no-referrer";
-                headers["Cache-Control"] = context.Request.Path.StartsWithSegments("/api") ? "no-store" : "no-cache";
+                headers["Cache-Control"] = "no-store";
 
                 try
                 {
@@ -167,11 +172,7 @@ namespace ACE.Server.Web
             });
             site.UseRateLimiter();
 
-            MapFile(site, "/", "index.html", "text/html; charset=utf-8");
-            MapFile(site, "/app.js", "app.js", "text/javascript; charset=utf-8");
-            MapFile(site, "/suit.js", "suit.js", "text/javascript; charset=utf-8");
-            MapFile(site, "/suitsearch.js", "suitsearch.js", "text/javascript; charset=utf-8");
-            MapFile(site, "/app.css", "app.css", "text/css; charset=utf-8");
+            site.MapGet("/", () => Results.Text($"The website is at {PublicAddress}. Here it only gets its data."));
 
             site.MapPost("/api/signin", (HttpContext context, SignInRequest request) =>
             {
@@ -312,18 +313,6 @@ namespace ACE.Server.Web
 
                 return Answer(await Suits.SetPlan(user.AccountId, request.Character, request.Items.Select(i => (i.Id, i.Tool is >= 0 and <= 2 ? $"Use the {reductionTools[i.Tool.Value]} on it" : "")).ToList()));
             }));
-        }
-
-        private static void MapFile(WebApplication site, string path, string name, string type)
-        {
-            using var stream = typeof(WebSite).Assembly.GetManifestResourceStream($"ACE.Server.Web.Site.{name}");
-            using var memory = new MemoryStream();
-
-            stream.CopyTo(memory);
-
-            var content = memory.ToArray();
-
-            site.MapGet(path, () => Results.Bytes(content, type));
         }
 
         /// <param name="changes">Whether it changes something, which a banned account may not</param>

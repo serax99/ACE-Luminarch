@@ -48,7 +48,6 @@ The same spell only counts once, at its highest level. Between two that are near
   With thousands of items it takes about 20 seconds.
 - Two pieces clash if they cover the same part of the body, as when the game itself puts them on.
 - `SUIT_CASES=700 npx vitest run lib/suit` in `luminarch-site` compares the search with trying every combination. Run it after changing the search.
-- The old page here has the same search in `suitsearch.js`, with `node Luminarch/suit-search-test.js` as its test.
 
 Not included: weapons, shields and aetheria, the bonus of cloak sets, limits on the total price, and items put up for sale before the suit builder
 was installed.
