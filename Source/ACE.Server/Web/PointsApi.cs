@@ -103,7 +103,7 @@ namespace ACE.Server.Web
             return warnings;
         }
 
-        private static List<Found> Find(WorldPlacesLoader.Places places, string kind, string search)
+        internal static List<Found> Find(WorldPlacesLoader.Places places, string kind, string search)
         {
             var words = search.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 

@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ACE.Database.Models.Shard;
 
-// Luminarch: achievements. The tables are added by Database/Updates/Shard/2026-12-26-10 to 12
+// Luminarch: achievements. The tables are added by Database/Updates/Shard/2026-12-26-10 to 13
 
 /// <summary>
 /// How much of something an account has earned
@@ -28,6 +28,11 @@ public class AchievementRank
     public string Achievement { get; set; }
 
     public int Rank { get; set; }
+
+    /// <summary>
+    /// When its rewards were paid
+    /// </summary>
+    public DateTime? Claimed { get; set; }
 }
 
 /// <summary>
@@ -85,6 +90,7 @@ public partial class ShardDbContext
             entity.Property(e => e.AccountId).HasColumnName("account_id");
             entity.Property(e => e.Achievement).HasColumnName("achievement");
             entity.Property(e => e.Rank).HasColumnName("rank");
+            entity.Property(e => e.Claimed).HasColumnName("claimed");
         });
 
         modelBuilder.Entity<AccountMilestone>(entity =>

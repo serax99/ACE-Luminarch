@@ -1,16 +1,16 @@
 # Achievements
 
 Accounts reach ranks for finishing quests, collecting quest points, earning experience, luminance and pyreals, and killing creatures. Each rank gives
-achievement points, and those lead to milestones with rewards. What is still planned is in [MILESTONES-PLAN.md](MILESTONES-PLAN.md).
+achievement points and a reward. The points lead to milestones, which give what lasts, such as titles and damage resistance. How they were planned is in [MILESTONES-PLAN.md](MILESTONES-PLAN.md).
 
 ## For players
 
 | Command | What it does |
 |---|---|
-| `/ach` | Shows the points of the account, and for each achievement the rank, the count and what the next rank takes |
-| `/ach quests` | Shows all ranks of one achievement. A part of its name is enough |
+| `/ach` | Shows the points of the account, and for each achievement the rank, the count, and what the next rank takes and gives |
+| `/ach quests` | Shows all ranks of one achievement and their rewards. A part of its name is enough |
 | `/ach milestones` | Shows all milestones, what they take and what they give |
-| `/ach claim` | Pays the rewards of the milestones that were reached into the bank and the vault |
+| `/ach claim` | Pays the rewards of the ranks and milestones that were reached into the bank and the vault |
 
 The page **Achievements** on the [website](WEBSITE.md) shows the same, and has a button to claim. It also works while nobody of the account is in the game.
 
@@ -19,26 +19,45 @@ The page **Achievements** on the [website](WEBSITE.md) shows the same, and has a
 - **Higher ranks give more:** the achievement's value times the number of the rank.
 - **Ranks are never lost,** not even when quest points are taken away or a rank takes more later.
 
+## Rewards of the ranks
+
+Each can be claimed once for each account. The keys are legendary keys.
+
+| Achievement | Lead | Iron | Copper | Silver | Gold | Pyreal | Platinum |
+|---|---|---|---|---|---|---|---|
+| Finish quests | 10,000 pyreals | 25,000 pyreals | 75,000 pyreals | 150,000 pyreals | 250,000 pyreals and 1 key | 500,000 pyreals and 2 keys | 1 million pyreals and 3 keys |
+| Collect quest points | 10,000 pyreals | 25,000 pyreals | 1 key | 2 keys | 3 keys | 5 keys | 10 keys |
+| Earn experience | 10,000 pyreals | 25,000 pyreals | 50,000 luminance | 100,000 luminance | 250,000 luminance | 500,000 luminance | 1 million luminance |
+| Kill creatures | 10,000 pyreals | 25,000 pyreals | 50,000 pyreals | 100,000 pyreals | 250,000 pyreals | 500,000 pyreals | 1 million pyreals |
+| Earn luminance | 10,000 luminance | 50,000 luminance | 250,000 luminance | 500,000 luminance | 1 million luminance | 2 million luminance | 4 million luminance |
+| Earn pyreals | 5,000 pyreals | 10,000 pyreals | 25,000 pyreals | 50,000 pyreals | 100,000 pyreals | 250,000 pyreals | 500,000 pyreals |
+
+All of them together are about 5 million pyreals, 9.7 million luminance and 27 legendary keys. **These are starting values,** made to be about as much as the milestones
+gave before, plus the keys.
+
+- **Rewards wait** until they are claimed, also when the bank is locked or the vault is full.
+- **Luminance goes into the bank,** so it also works for characters that can't earn any yet.
+- Claimed rewards don't count for the achievements.
+
 ## Milestones
 
-| # | Points | To claim, once for each account | For all characters of the account |
-|---|---|---|---|
-| 1 | 20 | 50,000 pyreals | |
-| 2 | 50 | 100,000 pyreals | The title Jack O' All Trades |
-| 3 | 90 | 250,000 pyreals | |
-| 4 | 140 | 500,000 pyreals | |
-| 5 | 200 | 1 million pyreals | The title Brought to Light |
-| 6 | 260 | 2 million pyreals | |
-| 7 | 330 | 500,000 luminance | The title Auberean's Sentinel |
-| 8 | 410 | 1 million luminance | |
-| 9 | 500 | 2 million luminance | The title Beacon of Hope |
-| 10 | 600 | 5 million luminance | |
+| # | Points | For all characters of the account, besides 1 damage resistance |
+|---|---|---|
+| 1 | 20 |  |
+| 2 | 50 | The title Jack O' All Trades |
+| 3 | 90 |  |
+| 4 | 140 |  |
+| 5 | 200 | The title Brought to Light |
+| 6 | 260 |  |
+| 7 | 330 | The title Auberean's Sentinel |
+| 8 | 410 |  |
+| 9 | 500 | The title Beacon of Hope |
+| 10 | 600 |  |
 
-- **Each milestone also gives 1 damage resistance** to all characters of the account. With all 10, they take about 9% less damage. It works against other players too.
-- **Rewards wait** until they are claimed, also when the bank is locked or the vault is full.
+- **Each milestone gives 1 damage resistance** to all characters of the account. With all 10, they take about 9% less damage. It works against other players too.
+- **They can also give things to claim,** such as gems and equipment of our own, but none does yet.
 - **From milestone 5 on, everybody is told** when somebody reaches one.
 - **Milestones are never lost.**
-- Claimed rewards don't count for the achievements.
 
 ## What counts
 
@@ -64,7 +83,10 @@ what they earned in luminance and pyreals, so those start at 0. Levels that were
 
 ## Changing them
 
-[achievements.json](Content/achievements.json) has the names of the ranks, the achievements and the milestones. Edit it, then use `/achadmin reload` in game. If the file has a
+Admins can change the ranks, the achievements and the milestones on the [website](WEBSITE.md): **Edit** on the page **Achievements**. It finds items and titles by their name,
+says what is wrong before saving, and warns when players would lose something. The last change can be undone.
+
+It can also be done by hand. [achievements.json](Content/achievements.json) has the names of the ranks, the achievements and the milestones. Edit it, then use `/achadmin reload` in game. If the file has a
 mistake, the message names it and the old list stays in use. If the server starts with a mistake in it, everything is still counted, but nobody reaches a rank until it
 is corrected.
 
@@ -75,6 +97,7 @@ is corrected.
 | `counts` | `quests`, `quest-points`, `experience`, `luminance`, `pyreals` or `kills` |
 | `value` | The points for the first rank. The second one gives twice as many, and so on |
 | `levels` | What each rank takes. As many numbers as there are ranks |
+| `rewards` | What can be claimed for each rank, with `bank` and `items` as for milestones below. As many as there are ranks, `{}` for one that gives nothing. Can be left out |
 
 Each milestone has these fields. All but the first two can be left out:
 
@@ -83,13 +106,15 @@ Each milestone has these fields. All but the first two can be left out:
 | `id` | What milestones are saved with. **Never change it later**: accounts would get the rewards again |
 | `points` | The achievement points it takes. They must rise from one milestone to the next |
 | `bank` | What can be claimed into the bank, such as `{"pyreals": 50000}`. Every currency of the bank works |
-| `items` | What can be claimed into the vault: `[{"item": 20630, "amount": 300}]`, with the class ID of the item |
+| `items` | What can be claimed into the vault, also items of our own: `[{"item": 20630, "amount": 300}]`, with the class ID of the item |
 | `title` | A name from ACE's `CharacterTitle`. The game client can't show titles of our own |
 | `titleName` | The title as `/ach` shows it |
 | `damageResist` | Damage resistance rating for all characters |
 | `announce` | `true` tells everybody when somebody reaches it |
 
-- **Changed rewards** are for those who haven't claimed that milestone yet. Titles and damage resistance change for everybody, but titles that characters already have stay.
+- **A new currency,** such as one for enlightenment, can be a reward once the bank knows it: `/bankadmin item <class id> <name>`, see [BANK.md](BANK.md).
+- **Items are paid once.** Give a gem or a recall that should last unlimited uses, and make it attuned if it shouldn't be sold.
+- **Changed rewards** are for those who haven't claimed that rank or milestone yet. If one gave nothing before, everybody who has reached it can claim what it gives now. Titles and damage resistance change for everybody, but titles that characters already have stay.
 - **If a rank takes less,** players get it when they next earn something, log in or use `/ach`. Until then, the website tells them that something waits for them in the game.
 - **New ranks go at the end.** Ranks are saved by their number, so one in the middle would change what players have.
 
@@ -119,13 +144,13 @@ A portal of our own can ask for a milestone from the start: give it `PropertyStr
 
 ## Code
 
-`Achievements` counts and gives ranks, `AchievementList` is the file, and `AchievementDatabase` uses the shard tables `achievement_count`, `achievement_rank`, `milestone` and `portal_milestone`. They,
+`Achievements` counts and gives ranks, `AchievementList` is the file, `AchievementEditor` and `AchievementsApi` change it from the website, and `AchievementDatabase` uses the shard tables `achievement_count`, `achievement_rank`, `milestone` and `portal_milestone`. They,
 `Player_Achievements`, `PortalMilestones`, `Portal_Milestone`, `AchievementCommands` and `AchievementTests` are ours. The edits to ACE's files are marked `// Luminarch: achievements`.
 
 Counts are saved about once a minute while they rise, and when a player logs out. A crash loses at most the last minute.
 
-The money, the items and the note that a milestone was claimed are saved in one transaction (`Bank.Apply` with `AchievementDatabase.SaveClaim`), so a crash can't pay twice or lose something.
-The website claims with `Achievements.ClaimAll`, and the game with `Player.ClaimMilestones`. Both use `Claim`, which pays only once if they run at the same time.
+The money, the items and the note that they were claimed are saved in one transaction (`Bank.Apply` with `AchievementDatabase.SaveClaim`), so a crash can't pay twice or lose something.
+The website claims with `Achievements.ClaimAll`, and the game with `Player.ClaimAchievements`. Both use `Claim`, which pays only once if they run at the same time.
 
 `PropertyBool` 45000 marks loot that has counted, so that it doesn't count again when somebody buys it back. After an ACE update, check that new ways to take
 items from a corpse or a chest call `Achievements.PickedUp`.

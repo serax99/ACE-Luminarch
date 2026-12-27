@@ -25,9 +25,9 @@ namespace ACE.Server.WorldObjects
         /// Pays all rewards that wait. What needs the vault comes last, as it may have to be loaded.
         /// </summary>
         /// <param name="tell">Shows a text to the player</param>
-        public void ClaimMilestones(Action<string> tell)
+        public void ClaimAchievements(Action<string> tell)
         {
-            var waiting = Achievements.GetMilestones(Character.AccountId)?.Where(m => m.Waiting).Select(m => m.Milestone).ToLookup(m => m.Items is { Count: > 0 });
+            var waiting = Achievements.GetWaiting(Character.AccountId)?.ToLookup(c => c.Reward.HasItems);
 
             if (waiting == null)
             {
@@ -37,7 +37,7 @@ namespace ACE.Server.WorldObjects
 
             if (waiting.Count == 0)
             {
-                tell("There is nothing to claim. Type /ach to see how far the next milestone is.");
+                tell("There is nothing to claim. Type /ach to see what comes next.");
                 return;
             }
 
@@ -47,16 +47,13 @@ namespace ACE.Server.WorldObjects
                 return;
             }
 
-            foreach (var milestone in waiting[false])
-                tell(Achievements.Claim(Character.AccountId, Name, milestone, null).Text);
+            if (waiting[false].Any())
+                tell(Achievements.Describe(waiting[false].Select(c => Achievements.Claim(Character.AccountId, Name, c, null)).ToList()));
 
             if (waiting[true].Any())
             {
-                UseVault(vault =>
-                {
-                    foreach (var milestone in waiting[true])
-                        tell(Achievements.Claim(Character.AccountId, Name, milestone, vault).Text);
-                }, () => tell("The rewards with items still wait for you."));
+                UseVault(vault => tell(Achievements.Describe(waiting[true].Select(c => Achievements.Claim(Character.AccountId, Name, c, vault)).ToList())),
+                    () => tell("The rewards with items still wait for you."));
             }
         }
 

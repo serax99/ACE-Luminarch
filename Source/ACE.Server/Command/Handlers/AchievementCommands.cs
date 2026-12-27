@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 
 using ACE.Database;
@@ -19,7 +20,7 @@ namespace ACE.Server.Command.Handlers
     {
         [CommandHandler("ach", AccessLevel.Player, CommandHandlerFlag.RequiresWorld, 0,
             "Shows the achievements of your account.",
-            "[name | milestones | claim]\nname: shows all ranks of an achievement. A part of its name is enough, such as /ach quests.\nmilestones: shows all milestones and their rewards.\nclaim: pays the rewards of the milestones you have reached into your bank and vault.")]
+            "[name | milestones | claim]\nname: shows all ranks of an achievement and their rewards. A part of its name is enough, such as /ach quests.\nmilestones: shows all milestones and their rewards.\nclaim: pays the rewards of the ranks and milestones you have reached into your bank and vault.")]
         public static void HandleAch(Session session, params string[] parameters)
         {
             if (!Achievements.IsEnabled)
@@ -40,7 +41,7 @@ namespace ACE.Server.Command.Handlers
 
             if (text.Equals("claim", StringComparison.OrdinalIgnoreCase))
             {
-                session.Player.ClaimMilestones(t => Tell(session, t));
+                session.Player.ClaimAchievements(t => Tell(session, t));
                 return;
             }
 
@@ -59,7 +60,7 @@ namespace ACE.Server.Command.Handlers
                 if (found.Count == 0)
                     found = all.Where(p => p.Achievement.Name.Contains(text, StringComparison.OrdinalIgnoreCase)).ToList();
 
-                Tell(session, found.Count == 0 ? $"No achievement has {text} in its name." : string.Join('\n', found.Select(p => DescribeRanks(list, p))));
+                Tell(session, found.Count == 0 ? $"No achievement has {text} in its name." : string.Join('\n', found.Select(p => DescribeRanks(list, p, Achievements.GetWaiting(session.Player.Character.AccountId) ?? []))));
                 return;
             }
 
@@ -70,8 +71,8 @@ namespace ACE.Server.Command.Handlers
             else if (milestones.Count > 0)
                 Tell(session, "Your account has reached all milestones.");
 
-            if (milestones.Any(m => m.Waiting))
-                Tell(session, "Rewards wait for you. Type /ach claim to get them.");
+            if (Achievements.GetWaiting(session.Player.Character.AccountId) is { Count: > 0 } waiting)
+                Tell(session, $"Rewards wait for you: {Achievements.Describe(waiting.Select(c => c.Reward))}. Type /ach claim to get them.");
         }
 
         public static string Describe(AchievementList list, Achievements.Progress progress)
@@ -80,16 +81,21 @@ namespace ACE.Server.Command.Handlers
             var has = $"{achievement.Name}: {(rank > 0 ? list.GetRankName(rank) : "no rank yet")}, {amount:N0}";
 
             return rank < list.Ranks.Count
-                ? $"{has} of {achievement.Levels[rank]:N0} for {list.GetRankName(rank + 1)} (+{achievement.GetPoints(rank + 1):N0} points)"
+                ? $"{has} of {achievement.Levels[rank]:N0} for {list.GetRankName(rank + 1)} ({DescribeRank(achievement, rank + 1)})"
                 : $"{has}. That is the highest rank.";
         }
 
-        private static string DescribeRanks(AchievementList list, Achievements.Progress progress)
+        private static string DescribeRanks(AchievementList list, Achievements.Progress progress, IReadOnlyCollection<Achievements.Claimable> waiting)
         {
             var (achievement, amount, rank, points) = progress;
 
             return $"{achievement.Name}: {amount:N0} so far, for {points:N0} points\n"
-                + string.Join('\n', list.Ranks.Select((name, i) => $"{(i < rank ? "[x]" : "[  ]")} {name}: {achievement.Levels[i]:N0} (+{achievement.GetPoints(i + 1):N0} points)"));
+                + string.Join('\n', list.Ranks.Select((name, i) => $"{(i < rank ? "[x]" : "[  ]")} {name}: {achievement.Levels[i]:N0} ({DescribeRank(achievement, i + 1)}){(waiting.Any(c => c.Id == achievement.Id && c.Rank == i + 1) ? " - type /ach claim" : "")}"));
+        }
+
+        private static string DescribeRank(AchievementList.Achievement achievement, int rank)
+        {
+            return $"+{achievement.GetPoints(rank):N0} points{(Achievements.Describe([achievement.GetReward(rank)]) is { } rewards ? $", {rewards}" : "")}";
         }
 
         [CommandHandler("achadmin", AccessLevel.Admin, CommandHandlerFlag.None, 1,

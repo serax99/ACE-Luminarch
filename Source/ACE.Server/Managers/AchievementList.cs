@@ -38,13 +38,42 @@ namespace ACE.Server.Managers
             /// </summary>
             public List<long> Levels { get; set; }
 
+            /// <summary>
+            /// What the account can claim for each rank. null if no rank gives anything
+            /// </summary>
+            public List<Reward> Rewards { get; set; }
+
             /// <returns>The highest rank for this amount, 0 if there is none yet</returns>
             public int GetRank(decimal amount) => Levels.Count(level => amount >= level);
 
             public int GetPoints(int rank) => Value * rank;
+
+            public Reward GetReward(int rank) => Rewards?[rank - 1];
         }
 
-        public class Milestone
+        /// <summary>
+        /// What can be claimed, once for each account
+        /// </summary>
+        public class Reward
+        {
+            /// <summary>
+            /// For the bank: how much of each currency
+            /// </summary>
+            public Dictionary<string, long> Bank { get; set; }
+
+            /// <summary>
+            /// For the vault
+            /// </summary>
+            public List<RewardItem> Items { get; set; }
+
+            [JsonIgnore]
+            public bool HasClaim => Bank is { Count: > 0 } || HasItems;
+
+            [JsonIgnore]
+            public bool HasItems => Items is { Count: > 0 };
+        }
+
+        public class Milestone : Reward
         {
             /// <summary>
             /// Milestones are saved with this, so it must never change
@@ -55,16 +84,6 @@ namespace ACE.Server.Managers
             /// The achievement points it takes
             /// </summary>
             public int Points { get; set; }
-
-            /// <summary>
-            /// What the account can claim into its bank: how much of each currency
-            /// </summary>
-            public Dictionary<string, long> Bank { get; set; }
-
-            /// <summary>
-            /// What the account can claim into its vault
-            /// </summary>
-            public List<RewardItem> Items { get; set; }
 
             /// <summary>
             /// A title for all characters, by its name in <see cref="CharacterTitle"/>
@@ -91,9 +110,6 @@ namespace ACE.Server.Managers
             /// </summary>
             [JsonIgnore]
             public int Number { get; internal set; }
-
-            [JsonIgnore]
-            public bool HasClaim => Bank is { Count: > 0 } || Items is { Count: > 0 };
         }
 
         public class RewardItem
@@ -122,6 +138,8 @@ namespace ACE.Server.Managers
             AllowTrailingCommas = true,
             UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow, // finds spelling mistakes
         };
+
+        private static readonly JsonSerializerOptions plain = new() { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
         /// <summary>
         /// Their names, from the first to the highest
@@ -186,6 +204,10 @@ namespace ACE.Server.Managers
                     throw new InvalidDataException($"The achievement {achievement.Id} needs {file.Ranks.Count} levels, one for each rank.");
                 if (achievement.Levels[0] < 1 || achievement.Levels.Zip(achievement.Levels.Skip(1)).Any(l => l.First >= l.Second))
                     throw new InvalidDataException($"The levels of the achievement {achievement.Id} must rise, and start at 1 or more.");
+                if (achievement.Rewards != null && achievement.Rewards.Count != file.Ranks.Count)
+                    throw new InvalidDataException($"The achievement {achievement.Id} needs {file.Ranks.Count} rewards, one for each rank. Use {{}} for a rank that gives nothing.");
+                if (achievement.Rewards?.Any(HasMistake) == true)
+                    throw new InvalidDataException($"The achievement {achievement.Id} has a reward without a name or a good amount.");
             }
 
             var list = new AchievementList { Ranks = file.Ranks, All = file.Achievements, Milestones = file.Milestones ?? [] };
@@ -194,6 +216,37 @@ namespace ACE.Server.Managers
                 Check(list, i);
 
             return list;
+        }
+
+        private static bool HasMistake(Reward reward) => reward == null
+            || reward.Bank?.Any(b => string.IsNullOrWhiteSpace(b.Key) || b.Value <= 0) == true || reward.Items?.Any(i => i == null || i.Item == 0 || i.Amount is < 1 or > 10_000) == true;
+
+        /// <summary>
+        /// The text of the file, with a line for each achievement, reward and milestone, so that changes are easy to see in Git
+        /// </summary>
+        public static string Write(IEnumerable<string> ranks, IEnumerable<Achievement> achievements, IEnumerable<Milestone> milestones)
+        {
+            static string Value(object value) => value switch
+            {
+                Dictionary<string, long> amounts => $"{{{string.Join(", ", amounts.Select(a => $"{Value(a.Key)}: {a.Value}"))}}}",
+                IEnumerable<RewardItem> items => $"[{string.Join(", ", items.Select(i => $"{{{Fields(("item", i.Item), ("amount", i.Amount))}}}"))}]",
+                IEnumerable<string> names => $"[{string.Join(", ", names.Select(Value))}]",
+                IEnumerable<long> numbers => $"[{string.Join(", ", numbers)}]",
+                _ => JsonSerializer.Serialize(value, plain),
+            };
+
+            static string Fields(params (string Name, object Value)[] fields) => string.Join(", ", fields.Where(f => f.Value is not (null or false or System.Collections.ICollection { Count: 0 })).Select(f => $"{Value(f.Name)}: {Value(f.Value)}"));
+
+            static string Lines(IEnumerable<string> lines) => string.Join(",\n", lines.Select(l => $"    {{{l}}}"));
+
+            static string Rewards(Achievement a) => a.Rewards?.Any(r => r.HasClaim) != true ? ""
+                : $", \"rewards\": [\n{string.Join(",\n", a.Rewards.Select(r => $"      {{{Fields(("bank", r.Bank), ("items", r.Items))}}}"))}\n    ]";
+
+            return $"{{\n  \"ranks\": {Value(ranks)},\n  \"achievements\": [\n"
+                + Lines(achievements.Select(a => Fields(("id", a.Id), ("name", a.Name), ("counts", a.Counts), ("value", a.Value), ("levels", a.Levels)) + Rewards(a)))
+                + "\n  ],\n  \"milestones\": [\n"
+                + Lines(milestones.Select(m => Fields(("id", m.Id), ("points", m.Points), ("bank", m.Bank), ("items", m.Items), ("damageResist", m.DamageResist == 0 ? null : m.DamageResist), ("title", m.Title), ("titleName", m.TitleName), ("announce", m.Announce))))
+                + "\n  ]\n}\n";
         }
 
         private static void Check(AchievementList list, int index)
@@ -208,7 +261,7 @@ namespace ACE.Server.Managers
                 throw new InvalidDataException($"The milestone {milestone.Id} must take more points than the one before it.");
             if (milestone.Points > list.Total)
                 throw new InvalidDataException($"The milestone {milestone.Id} takes {milestone.Points:N0} points, but all achievements together give only {list.Total:N0}.");
-            if (milestone.Bank?.Any(b => string.IsNullOrWhiteSpace(b.Key) || b.Value <= 0) == true || milestone.Items?.Any(i => i == null || i.Item == 0 || i.Amount is < 1 or > 10_000) == true)
+            if (HasMistake(milestone))
                 throw new InvalidDataException($"The milestone {milestone.Id} has a reward without a name or a good amount.");
             if (milestone.DamageResist is < 0 or > 100)
                 throw new InvalidDataException($"The damage resistance of the milestone {milestone.Id} must be from 0 to 100.");

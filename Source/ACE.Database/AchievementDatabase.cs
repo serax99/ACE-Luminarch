@@ -19,11 +19,11 @@ namespace ACE.Database
             return context.AchievementCount.AsNoTracking().Where(c => c.AccountId == accountId).ToList().Select(c => (c.Kind, c.Amount)).ToList();
         }
 
-        public static List<(string Achievement, int Rank)> GetRanks(uint accountId)
+        public static List<(string Achievement, int Rank, bool Claimed)> GetRanks(uint accountId)
         {
             using var context = new ShardDbContext();
 
-            return context.AchievementRank.AsNoTracking().Where(r => r.AccountId == accountId).ToList().Select(r => (r.Achievement, r.Rank)).ToList();
+            return context.AchievementRank.AsNoTracking().Where(r => r.AccountId == accountId).ToList().Select(r => (r.Achievement, r.Rank, r.Claimed.HasValue)).ToList();
         }
 
         public static void SaveCounts(uint accountId, IReadOnlyCollection<(string Kind, decimal Amount)> counts)
@@ -76,11 +76,15 @@ namespace ACE.Database
         }
 
         /// <summary>
-        /// Notes that the rewards were paid, and saves the items among them. This belongs in the transaction that pays the money.
+        /// Notes that the rewards of a milestone, or of a rank of an achievement, were paid, and saves the items among them. This belongs in the transaction that pays the money.
         /// </summary>
-        public static void SaveClaim(ShardDbContext context, uint accountId, string milestone, IReadOnlyCollection<Biota> items)
+        /// <param name="rank">null for a milestone</param>
+        public static void SaveClaim(ShardDbContext context, uint accountId, string id, int? rank, IReadOnlyCollection<Biota> items)
         {
-            context.Database.ExecuteSql($"INSERT INTO milestone (account_id, milestone, claimed) VALUES ({accountId}, {milestone}, UTC_TIMESTAMP()) ON DUPLICATE KEY UPDATE claimed = UTC_TIMESTAMP()");
+            if (rank != null)
+                context.Database.ExecuteSql($"INSERT INTO achievement_rank (account_id, achievement, `rank`, claimed) VALUES ({accountId}, {id}, {rank}, UTC_TIMESTAMP()) ON DUPLICATE KEY UPDATE claimed = UTC_TIMESTAMP()");
+            else
+                context.Database.ExecuteSql($"INSERT INTO milestone (account_id, milestone, claimed) VALUES ({accountId}, {id}, UTC_TIMESTAMP()) ON DUPLICATE KEY UPDATE claimed = UTC_TIMESTAMP()");
 
             foreach (var item in items)
                 ShardDatabase.SetBiotaPopulatedCollections(item);

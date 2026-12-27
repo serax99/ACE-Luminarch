@@ -1,6 +1,6 @@
 # Achievements and milestones plan
 
-Status: steps 1 to 4 are done, see [ACHIEVEMENTS.md](ACHIEVEMENTS.md). Step 5 isn't built yet, and the areas themselves aren't designed yet.
+Status: all five steps are done, see [ACHIEVEMENTS.md](ACHIEVEMENTS.md). The areas themselves are paused.
 
 ## Goal
 
@@ -54,7 +54,8 @@ that neither macroing nor quests can replace the other.
 For quests, the ranks follow the levels of the original game. They are within reach at about these levels: Lead and Iron 10, Copper 50, Silver 80, Gold 100, Pyreal 150, and
 Platinum between 200 and 275.
 
-Achievements give only points. The rewards are in the milestones, so there is one place to balance them.
+**Changed later:** ranks now have rewards of their own, for what is used up: pyreals, luminance, keys and other currencies. Milestones give what lasts or is special: titles,
+damage resistance, and later gems and equipment of our own. The present rewards are in [ACHIEVEMENTS.md](ACHIEVEMENTS.md), and the table of milestones below is the first plan.
 
 ## How things are counted
 
@@ -77,7 +78,7 @@ selling again. So only new money counts:
 
 The bank, changing coins into trade notes, trades, the market, and goods from a vendor's own stock don't count.
 
-The rewards of milestones count for nothing here either.
+The rewards of ranks and milestones count for nothing here either.
 
 ## Milestones
 

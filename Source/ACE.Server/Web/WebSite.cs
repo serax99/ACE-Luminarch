@@ -161,7 +161,7 @@ namespace ACE.Server.Web
                 headers["Referrer-Policy"] = "no-referrer";
                 headers["Cache-Control"] = "no-store";
 
-                if (context.Request.Path.StartsWithSegments($"{PointsApi.Path}save") && context.Features.Get<IHttpMaxRequestBodySizeFeature>() is { IsReadOnly: false } size)
+                if ((context.Request.Path.StartsWithSegments($"{PointsApi.Path}save") || context.Request.Path.StartsWithSegments($"{AchievementsApi.Path}save")) && context.Features.Get<IHttpMaxRequestBodySizeFeature>() is { IsReadOnly: false } size)
                     size.MaxRequestBodySize = PointsApi.MaxSize;
 
                 try
@@ -181,6 +181,7 @@ namespace ACE.Server.Web
             site.UseRateLimiter();
 
             PointsApi.Map(site, ForAdmin);
+            AchievementsApi.Map(site, ForAdmin);
 
             site.MapGet("/", () => Results.Text($"The website is at {PublicAddress}. Here it only gets its data."));
 
@@ -277,7 +278,7 @@ namespace ACE.Server.Web
             {
                 if (!Achievements.IsEnabled)
                     return Task.FromResult(Results.Json(new { ok = false, text = "There are no achievements on this server." }));
-                if (Achievements.List is not { } list || Achievements.GetProgress(user.AccountId) is not var (points, all) || Achievements.GetMilestones(user.AccountId) is not { } milestones)
+                if (Achievements.List is not { } list || Achievements.GetProgress(user.AccountId) is not var (points, all) || Achievements.GetMilestones(user.AccountId) is not { } milestones || Achievements.GetWaiting(user.AccountId) is not { } waiting)
                     return Task.FromResult(Results.Json(new { ok = false, text = "Your achievements can't be read at the moment." }));
 
                 return Task.FromResult(Results.Json(new
@@ -285,6 +286,7 @@ namespace ACE.Server.Web
                     ok = true,
                     points,
                     total = list.Total,
+                    waiting = new { count = waiting.Count, rewards = Achievements.Describe(waiting.Select(c => c.Reward)) },
                     achievements = all.Select(p => new
                     {
                         id = p.Achievement.Id,
@@ -292,7 +294,7 @@ namespace ACE.Server.Web
                         amount = p.Amount,
                         rank = p.Rank,
                         points = p.Points,
-                        ranks = list.Ranks.Select((name, i) => new { name, level = p.Achievement.Levels[i], points = p.Achievement.GetPoints(i + 1) }),
+                        ranks = list.Ranks.Select((name, i) => new { name, level = p.Achievement.Levels[i], points = p.Achievement.GetPoints(i + 1), rewards = Achievements.Describe([p.Achievement.GetReward(i + 1)]), waiting = waiting.Any(c => c.Id == p.Achievement.Id && c.Rank == i + 1) }),
                     }),
                     milestones = milestones.Select(m => new { number = m.Milestone.Number, points = m.Milestone.Points, rewards = Achievements.DescribeRewards(m.Milestone), reached = m.Reached, waiting = m.Waiting }),
                 }));

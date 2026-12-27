@@ -111,7 +111,7 @@ it, and the quests they are part of (`NpcDirectory.cs`, `NpcLoader.cs`). **Our o
 ## Quest points
 
 A page for **admins only** to change the quest points: what each type of step is worth, and the quests with their steps. It shows what a change does to
-the total before it is saved. The server asks for the access level of the account with every request (`PointsApi.cs`, `QuestPointsEditor.cs`).
+the total before it is saved. The server asks for the access level of the account with every request (`PointsApi.cs`, `QuestPointsEditor.cs`, `ListEditor.cs`).
 
 - A change goes straight into `quest-points.json`, works at once, and everybody's points are counted again. **In our setup that is the file in the
   Git folder, so commit it afterwards.** Each step has a line of its own there, so Git shows exactly what has changed.
@@ -121,6 +121,15 @@ the total before it is saved. The server asks for the access level of the accoun
   a removed step, and get them back if the same step is added again.
 - A new step is found by the name of an NPC, an item or a flag. For our own content, restart the server first, so that the website knows it.
 - After a change, the places of the steps in the journal take about 15 seconds to follow.
+
+## Editing the achievements
+
+**Edit** on the page Achievements is for **admins only** too: the ranks, the achievements, the milestones, and all rewards. It works like the
+quest points page and writes `achievements.json` (`AchievementsApi.cs`, `AchievementEditor.cs`), so **commit that file afterwards**.
+
+- Everything on the page is saved together, and works at once.
+- It asks before saving when accounts would lose points or rewards, and says how many portals ask for a milestone that is removed.
+- Ranks can only be added or removed at the end, as accounts have them saved by their number.
 
 ## Where the steps of a quest are
 

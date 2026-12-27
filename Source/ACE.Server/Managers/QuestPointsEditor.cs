@@ -2,8 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Security.Cryptography;
-using System.Text;
 
 namespace ACE.Server.Managers
 {
@@ -12,13 +10,9 @@ namespace ACE.Server.Managers
     /// A change only gets into the file if the whole list is still right with it.
     /// </summary>
     /// <param name="reload">Called after the file has changed. Returns what is wrong with it, or null</param>
-    public class QuestPointsEditor(string file, Func<string> reload)
+    public class QuestPointsEditor(string file, Func<string> reload) : ListEditor(file, reload)
     {
         public const int MaxPoints = 1000, MaxSteps = 200, MaxLength = 200;
-        private const int MaxUndo = 50;
-
-        private readonly object sync = new();
-        private readonly List<(string Before, string After, string What)> changes = [];
 
         /// <param name="Version">Changes with every change of the file</param>
         /// <param name="Undo">What an undo takes back, or null</param>
@@ -28,15 +22,10 @@ namespace ACE.Server.Managers
         /// <exception cref="IOException">There is no file</exception>
         public State Get()
         {
-            lock (sync)
-            {
-                var text = File.ReadAllText(file);
+            var (version, text, undo) = Read();
 
-                return new(GetVersion(text), QuestPoints.Parse(text), changes.LastOrDefault() is { What: not null } last && last.After == text ? last.What : null);
-            }
+            return new(version, QuestPoints.Parse(text), undo);
         }
-
-        public static string GetVersion(string text) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)))[..16];
 
         /// <param name="name">The quest as it is called now, or null for a new one</param>
         /// <param name="quest">What it should be, or null to remove it</param>
@@ -100,80 +89,14 @@ namespace ACE.Server.Managers
             return null;
         });
 
-        public string Undo(string version)
+        private string Change(string version, string what, Func<Dictionary<string, int>, List<QuestPoints.Quest>, string> change) => Change(version, text =>
         {
-            lock (sync)
-            {
-                if (changes.Count == 0)
-                    return "There is nothing to undo since the server has started.";
+            var list = QuestPoints.Parse(text);
+            var (points, quests) = (new Dictionary<string, int>(list.Points), list.Quests.ToList());
 
-                var last = changes[^1];
+            return change(points, quests) is { } problem ? (null, null, problem) : (QuestPoints.Write(points, quests), what, null);
+        });
 
-                if (Save(version, text => (last.Before, text == last.After ? null : "The file was changed by hand since then, so that can't be undone here.")) is { } error)
-                    return error;
-
-                changes.RemoveAt(changes.Count - 1);
-
-                return null;
-            }
-        }
-
-        private string Change(string version, string what, Func<Dictionary<string, int>, List<QuestPoints.Quest>, string> change)
-        {
-            lock (sync)
-            {
-                string before = null, after = null;
-
-                var error = Save(version, text =>
-                {
-                    var list = QuestPoints.Parse(text);
-                    var (points, quests) = (new Dictionary<string, int>(list.Points), list.Quests.ToList());
-                    var problem = change(points, quests);
-
-                    before = text;
-                    after = problem == null ? QuestPoints.Write(points, quests) : null;
-
-                    return (after, problem);
-                });
-
-                if (error != null || before == after)
-                    return error;
-
-                changes.Add((before, after, what));
-
-                if (changes.Count > MaxUndo)
-                    changes.RemoveAt(0);
-
-                return null;
-            }
-        }
-
-        private string Save(string version, Func<string, (string Text, string Error)> change)
-        {
-            try
-            {
-                var before = File.ReadAllText(file);
-
-                if (GetVersion(before) != version)
-                    return "The list has changed in the meantime. Reload the page, then repeat your change.";
-
-                var (text, error) = change(before);
-
-                if (error != null)
-                    return error;
-
-                QuestPoints.Parse(text);
-
-                // so that the file is never there by half
-                File.WriteAllText($"{file}.tmp", text);
-                File.Move($"{file}.tmp", file, true);
-
-                return reload();
-            }
-            catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException)
-            {
-                return ex.Message;
-            }
-        }
+        protected override void Check(string text) => QuestPoints.Parse(text);
     }
 }
