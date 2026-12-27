@@ -296,10 +296,16 @@ namespace ACE.Server.Web
             });
 
             // all creatures, and one of them. The same for everybody
-            site.MapGet("/api/creatures", () => ForCreatures(all => Results.Json(new { ok = true, creatures = all.Rows.Select(r => CreatureStudies.Get(r.Name).Revealed ? r : r with { Weapon = null, Spell = null }) })));
-            site.MapGet("/api/creature", (string name) => ForCreatures(all => all.Creatures.TryGetValue(name ?? "", out var creature)
-                ? Show(creature)
-                : Results.Json(new { ok = false, text = "There is no such creature." })));
+            site.MapGet("/api/creatures", () => ForPlaces(all => all.Creatures == null ? null : Results.Json(new { ok = true, creatures = all.Creatures.Rows.Select(r => CreatureStudies.Get(r.Name).Revealed ? r : r with { Weapon = null, Spell = null }) }), "creatures"));
+            site.MapGet("/api/creature", (string name) => ForPlaces(all => all.Creatures == null ? null : all.Creatures.Creatures.TryGetValue(name ?? "", out var creature)
+                ? Show(creature, all.Items)
+                : Results.Json(new { ok = false, text = "There is no such creature." }), "creatures"));
+
+            // all items that players can get, and one of them. The same for everybody
+            site.MapGet("/api/items", () => ForPlaces(all => all.Items == null ? null : Results.Json(new { ok = true, items = all.Items.Rows }), "items"));
+            site.MapGet("/api/item", (string name) => ForPlaces(all => all.Items == null ? null : all.Items.Get(name) is { } item
+                ? Results.Json(new { ok = true, item = ItemCatalog.WithoutSecrets(item, c => CreatureStudies.Get(c).Revealed) })
+                : Results.Json(new { ok = false, text = "There is no such item, or nobody knows how to get it." }), "items"));
 
             site.MapGet("/api/suit", (HttpContext context, uint? character, bool? market) => ForUser(context, async user =>
             {
@@ -367,7 +373,7 @@ namespace ACE.Server.Web
             return user == null ? Results.StatusCode(StatusCodes.Status401Unauthorized) : await action(user);
         }
 
-        private static IResult Show(Bestiary.Creature creature)
+        private static IResult Show(Bestiary.Creature creature, ItemCatalog items)
         {
             var study = CreatureStudies.Get(creature.Name);
 
@@ -375,22 +381,23 @@ namespace ACE.Server.Web
             if (!study.Revealed)
                 creature = Bestiary.WithoutSecrets(creature);
 
-            return Results.Json(new { ok = true, creature, study });
+            return Results.Json(new { ok = true, creature, study, items = creature.Variants.SelectMany(v => v.Stats.Drops).Select(d => d.Name).Distinct().Where(n => items?.Has(n) == true) });
         }
 
-        private static async Task<IResult> ForCreatures(Func<Bestiary, IResult> action)
+        /// <param name="action">Null if it couldn't be read</param>
+        private static async Task<IResult> ForPlaces(Func<WorldPlacesLoader.Places, IResult> action, string what)
         {
             try
             {
-                if (await WorldPlacesLoader.GetCreatures() is { } all)
-                    return action(all);
+                if (action(await WorldPlacesLoader.Start()) is { } result)
+                    return result;
             }
             catch (Exception)
             {
                 // it is in the log already
             }
 
-            return Results.Json(new { ok = false, text = "The creatures aren't available at the moment." });
+            return Results.Json(new { ok = false, text = $"The {what} aren't available at the moment." });
         }
 
         private static IResult Answer((bool Ok, string Text) result) => Results.Json(new { ok = result.Ok, text = result.Text });

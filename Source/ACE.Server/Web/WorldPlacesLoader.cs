@@ -31,7 +31,8 @@ namespace ACE.Server.Web
 
         /// <param name="Steps">For each quest, its steps</param>
         /// <param name="Creatures">Null if they couldn't be read</param>
-        public record Places(Dictionary<string, Dictionary<string, StepPlace>> Steps, WorldPlaces.WorldMap Map, Bestiary Creatures);
+        /// <param name="Items">The same</param>
+        public record Places(Dictionary<string, Dictionary<string, StepPlace>> Steps, WorldPlaces.WorldMap Map, Bestiary Creatures, ItemCatalog Items);
 
         private static readonly ILogger log = LogManager.GetLogger(typeof(WorldPlacesLoader));
 
@@ -64,8 +65,6 @@ namespace ACE.Server.Web
 
             return (places.Map, GetFirstPoints(places.Steps));
         }
-
-        public static async Task<Bestiary> GetCreatures() => (await Start()).Creatures;
 
         public static Dictionary<string, Dictionary<string, WorldPlaces.Point>> GetFirstPoints(Dictionary<string, Dictionary<string, StepPlace>> quests)
         {
@@ -111,7 +110,8 @@ namespace ACE.Server.Web
             {
                 var world = Load();
                 var steps = GetSteps(list, world);
-                var places = new Places(steps, world.GetMap(), LoadCreatures(world, steps));
+                var creatures = LoadCreatures(world, steps);
+                var places = new Places(steps, world.GetMap(), creatures, LoadItems(world, creatures, list));
 
                 log.LogInformation("[WEB] Found the places of {Steps:N0} quest steps in {Seconds:N1} seconds", places.Steps.Values.Sum(q => q.Count), time.Elapsed.TotalSeconds);
 
@@ -141,6 +141,23 @@ namespace ACE.Server.Web
             catch (Exception ex)
             {
                 log.LogError(ex, "[WEB] The creatures couldn't be read");
+                return null;
+            }
+        }
+
+        private static ItemCatalog LoadItems(WorldPlaces world, Bestiary creatures, QuestPoints list)
+        {
+            try
+            {
+                var items = ItemLoader.Load(world, creatures, list);
+
+                log.LogInformation("[WEB] Found {Count:N0} kinds of items", items.Rows.Count);
+
+                return items;
+            }
+            catch (Exception ex)
+            {
+                log.LogError(ex, "[WEB] The items couldn't be read");
                 return null;
             }
         }

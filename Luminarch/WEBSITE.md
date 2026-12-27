@@ -86,6 +86,18 @@ The journal and the map still show where the steps of a quest are, also for a cr
 `/creaturestudy <name>` shows how far it is. `/creaturestudy reveal <name>` shows it at once, for creatures that are nearly impossible to assess, and
 `/creaturestudy hide <name>` starts over.
 
+## Items
+
+A list of the items that players can get, and a page for each: what the game says about it, who carries, sells or gives it, where it lies, how to make
+it, what it is used for, and which quests need it (`ItemCatalog.cs`, `ItemLoader.cs`). As with creatures, **our own items show up after a restart**.
+
+- An item is only in the list if there is a way to get it: a creature that can be fought, a vendor, an NPC, a chest, a place, another item or a recipe.
+  **Random loot isn't counted**, so what only comes from it is missing.
+- Items with the same name share a page.
+- Who carries it is always shown, but the chance only once enough players have assessed the creature (see above). Where the creature is isn't on this page.
+- The price is what the vendor asks, before anything else changes it.
+- Recipes that only give something back, such as the cooking pot after dyeing, are left out.
+
 ## Where the steps of a quest are
 
 The journal shows for each step who or what it needs, with coordinates, the nearest town, and the way into a dungeon. The server finds this out

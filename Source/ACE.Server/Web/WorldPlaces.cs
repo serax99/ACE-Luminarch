@@ -687,12 +687,12 @@ namespace ACE.Server.Web
             return (flagLevels[flag] = level).Value;
         }
 
-        private List<Source> Combine(IEnumerable<(string How, uint Who, uint Item, List<Spot> Spots)> all, Func<(uint Id, string How), int> needs = null)
+        private List<Source> Combine(IEnumerable<(string How, uint Who, uint Item, List<Spot> Spots)> all, Func<(uint Id, string How), int> needs = null, int max = MaxSources)
         {
             // an NPC that gives an item often carries it as well
             return all.Where(s => s.Spots.Count > 0).OrderBy(s => Array.IndexOf(Order, s.How)).GroupBy(s => (s.Who, s.Item)).SelectMany(g => g.Where(s => s.How == g.First().How)).GroupBy(s => (s.How, Who: NameOf(s.Who), Item: NameOf(s.Item)))
                 .OrderBy(g => Array.IndexOf(Order, g.Key.How)).ThenByDescending(g => g.Sum(s => s.Spots.Count)).ThenBy(g => g.Key.Who, StringComparer.Ordinal)
-                .Take(MaxSources).Select(g => ToSource(g.Key.How, g.Key.Who, g.Key.Item, g.SelectMany(s => s.Spots.Select(p => (p, Levels.GetValueOrDefault(s.Who), needs?.Invoke((s.Who, s.How)) ?? 0))))).ToList();
+                .Take(max).Select(g => ToSource(g.Key.How, g.Key.Who, g.Key.Item, g.SelectMany(s => s.Spots.Select(p => (p, Levels.GetValueOrDefault(s.Who), needs?.Invoke((s.Who, s.How)) ?? 0))))).ToList();
         }
 
         /// <summary>
@@ -714,6 +714,33 @@ namespace ACE.Server.Web
         }
 
         public List<Source> GetNpcs(IEnumerable<uint> npcs) => Combine(npcs.Select(n => ("at", n, 0u, Find(n))));
+
+        /// <summary>
+        /// If it stands or appears somewhere that players can get to
+        /// </summary>
+        public bool CanReach(uint id) => Find(id).Any(s => !IsDungeon(s.Block) || GetEntrances().ContainsKey(s.Block));
+
+        /// <summary>
+        /// The ways to get an item that players can get to, as in Source. Who is 0 for an item that lies around
+        /// </summary>
+        public IEnumerable<(string How, uint Who)> GetHow(uint item) => FindItem(item).Where(f => f.Spots.Any(s => !IsDungeon(s.Block) || GetEntrances().ContainsKey(s.Block))).Select(f => (f.How, f.Who));
+
+        /// <summary>
+        /// All ways to get some items, best first, but not how to make them
+        /// </summary>
+        public List<Source> GetWays(IEnumerable<uint> items, Func<string, uint, bool> isWanted)
+        {
+            return Combine(items.SelectMany(FindItem).Where(f => isWanted(f.How, f.Who) && f.Spots.Any(s => !IsDungeon(s.Block) || GetEntrances().ContainsKey(s.Block))), max: int.MaxValue);
+        }
+
+        public IEnumerable<uint> GetSellers(uint item) => sellers.GetValueOrDefault(item) ?? [];
+        public IEnumerable<uint> GetGivers(uint item) => givers.GetValueOrDefault(item) ?? [];
+        public IEnumerable<(uint Source, uint Target, uint Result)> GetRecipes() => recipes.SelectMany(r => r.Value.Select(p => (p.Source, p.Target, r.Key)));
+
+        /// <summary>
+        /// The best place where somebody stands, in words
+        /// </summary>
+        public string GetPlace(uint id) => ToSource("at", NameOf(id), "", Find(id).Select(s => (s, 0, 0))).At[0];
 
         public IEnumerable<uint> GetFlagItems(string flag) => flagItems.GetValueOrDefault(flag) ?? [];
     }
