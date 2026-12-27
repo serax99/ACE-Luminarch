@@ -66,7 +66,7 @@ gave before, plus the keys.
 | Finish quests | Quests whose ending is done | Groups that aren't quests, and quests that an admin has excluded |
 | Collect quest points | The points of the [quest bonus](QUEST-BONUS.md) | |
 | Earn experience | All that is earned, also from a fellowship, with all bonuses | What followers in an allegiance pass up, and what an admin gives |
-| Earn luminance | What characters receive | What is lost because they can't carry more, and what an admin gives |
+| Earn luminance | What goes into the bank from kills and quests | What an admin gives, and what a character earns before it has unlocked luminance |
 | Kill creatures | For whoever did the most damage. Summoned creatures kill for their owner | Proving Grounds, players |
 | Earn pyreals | Only new money, see below | |
 

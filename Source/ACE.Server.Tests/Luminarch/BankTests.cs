@@ -10,6 +10,15 @@ namespace ACE.Server.Tests.Luminarch
     public class BankTests
     {
         [TestMethod]
+        [DataRow(99_999L, 100_000L, 1_500_000L, false)]
+        [DataRow(100_000L, 100_000L, 1_500_000L, true)]
+        [DataRow(900_000_000L, 100_000L, 1_500_000L, true, DisplayName = "more than a character can carry")]
+        [DataRow(900_000_000L, 5_000L, long.MaxValue, true)]
+        [DataRow(4_999_999L, 5_000_000L, long.MaxValue, false)]
+        [DataRow(60_000L, 0L, 50_000L, false, DisplayName = "a real upper limit")]
+        public void NpcsAskForEnoughLuminance(long has, long min, long max, bool ok) => Assert.AreEqual(ok, WorldObjects.Player.IsLuminanceInRange(has, min, max, 1_500_000));
+
+        [TestMethod]
         [DataRow("1", 1L)]
         [DataRow("25,000", 25_000L)]
         [DataRow("10k", 10_000L)]

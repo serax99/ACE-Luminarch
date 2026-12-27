@@ -54,16 +54,18 @@ namespace ACE.Server.WorldObjects
             var available = AvailableLuminance ?? 0;
             var maximum = MaximumLuminance ?? 0;
 
-            if (available == maximum)
+            var isBanked = maximum > 0 && amount > 0 && TryBankLuminance(amount, xpType); // Luminarch: bank
+
+            if (available == maximum && !isBanked) // Luminarch: bank
                 return;
 
             // this is similar to Player_Xp.UpdateXpAndLevel()
 
             var remaining = maximum - available;
 
-            var addAmount = Math.Min(amount, remaining);
+            var addAmount = isBanked ? amount : Math.Min(amount, remaining); // Luminarch: bank
 
-            AvailableLuminance = available + addAmount;
+            if (!isBanked) AvailableLuminance = available + addAmount; // Luminarch: bank
             if (xpType != XpType.Admin) Achievements.Add(this, Achievements.Luminance, addAmount); // Luminarch: achievements
 
             if (xpType == XpType.Quest)
@@ -77,16 +79,7 @@ namespace ACE.Server.WorldObjects
         /// </summary>
         public bool SpendLuminance(long amount)
         {
-            var available = AvailableLuminance ?? 0;
-
-            if (amount > available)
-                return false;
-
-            AvailableLuminance = available - amount;
-
-            UpdateLuminance();
-
-            return true;
+            return PayLuminance(amount); // Luminarch: bank
         }
 
         /// <summary>

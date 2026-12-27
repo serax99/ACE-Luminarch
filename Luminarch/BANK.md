@@ -20,7 +20,12 @@ Each account has one bank, which all its characters share. The commands come fro
 - **Vendors that charge in trade notes**, such as MMDs, take the notes you carry first, then the value of each missing note from the bank. A vendor
   that charges in another item the bank takes does the same, unless the item has several uses.
 - **Death** only takes carried coins, never what is in the bank.
-- **Luminance** can only be taken out by a character that can hold it, up to its limit.
+- **Luminance goes straight into the bank,** without a limit, and is paid from there: by `/aug`, `/enl` and the NPCs of the original game. Characters stay at 0.
+  - A character must still unlock luminance as in the original game before it earns any.
+  - What a character still carries from before moves into the bank a few seconds after login.
+  - The client only shows what a character carries, so `/bank` is the place to look.
+  - It can be taken out by a character that can hold it, up to its limit, but moves back at the next login.
+  - While the bank is locked, characters carry what they earn, up to their limit.
 - **Notes** are worth their face value both ways. Vendors sell them for 15% more, so the bank is cheaper.
 - The bank can't be used during a trade.
 
@@ -40,6 +45,7 @@ Each account has one bank, which all its characters share. The commands come fro
 |---|---|---|
 | `bank_pays_vendors` | true | Vendors take what is missing from the bank |
 | `bank_transfers` | true | Players can send to each other |
+| `luminance_to_bank` | true | All luminance goes straight into the bank. With false, characters carry it up to their limit, as in the original game |
 
 Change them with `@modifybool`.
 
@@ -55,9 +61,9 @@ each use left, and is only handed out with all its uses. So 13 keys come out as 
 ## Code
 
 `Bank` holds the balances in memory and is the only thing that changes them. The market will use `Bank.Apply` too. It makes several changes at once or none, and
-writes each to the table `bank_log`. The other tables are `bank_balance`, `bank_lock` and `bank_item`, all in the shard database. **Don't change
+writes each to the table `bank_log`. Luminance from kills is the exception: it uses `Bank.Earn`, which isn't logged, as it would fill the log. The other tables are `bank_balance`, `bank_lock` and `bank_item`, all in the shard database. **Don't change
 `bank_balance` by hand while the server runs**, as it would be overwritten. `bank_log` is never emptied, so delete old rows if it gets too big.
 
-`Bank`, `BankDatabase`, `BankCommands`, `Player_Bank` and `BankTests` are ours. The edits to ACE's files are marked `// Luminarch: bank`. One of
+`Bank`, `BankDatabase`, `BankCommands`, `Player_Bank`, `Player_LuminanceBank` and `BankTests` are ours. The edits to ACE's files are marked `// Luminarch: bank`. One of
 them makes `Vendor` refuse a purchase above 2,147,483,647: ACE adds up prices in a number that starts again from 0 above 4.29 billion, so a huge
 purchase of trade notes could cost almost nothing.

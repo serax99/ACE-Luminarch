@@ -77,6 +77,16 @@ namespace ACE.Database
             });
         }
 
+        /// <summary>
+        /// Saves only the balance, without a log entry
+        /// </summary>
+        public static void SaveBalance(uint accountId, string currency, long amount)
+        {
+            using var context = new ShardDbContext();
+
+            context.Database.ExecuteSql($"INSERT INTO bank_balance (account_id, currency, amount) VALUES ({accountId}, {currency}, {amount}) ON DUPLICATE KEY UPDATE amount = VALUES(amount)");
+        }
+
         public static void SetLocked(uint accountId, bool locked)
         {
             using var context = new ShardDbContext();

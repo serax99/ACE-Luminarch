@@ -38,6 +38,7 @@ namespace ACE.Server.WorldObjects
 
             QuestBonus.Refresh(this); // Luminarch: quest bonus
             CheckAchievementsAfterLogin(); // Luminarch: achievements
+            BankLuminanceAfterLogin(); // Luminarch: bank
 
             Sequences.SetSequence(SequenceType.ObjectInstance, new UShortSequence((ushort)Character.TotalLogins));
 

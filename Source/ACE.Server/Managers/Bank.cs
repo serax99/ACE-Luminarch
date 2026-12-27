@@ -42,6 +42,16 @@ namespace ACE.Server.Managers
         {
             public Dictionary<string, long> Balances;
             public bool Locked;
+
+            /// <summary>
+            /// What <see cref="Earn"/> has added, and is waiting to be saved
+            /// </summary>
+            public readonly Dictionary<string, Unsaved> Unsaved = new();
+        }
+
+        private class Unsaved
+        {
+            public long Balance;
         }
 
         private static readonly object sync = new();
@@ -51,7 +61,7 @@ namespace ACE.Server.Managers
         /// <summary>
         /// Makes all of the changes, or none of them
         /// </summary>
-        /// <param name="kind">deposit, withdraw, transfer, vendor, enlightenment, augment, market, milestone or admin. Only an admin's change goes through when the bank is locked</param>
+        /// <param name="kind">deposit, withdraw, transfer, vendor, enlightenment, augment, market, milestone, achievement, quest, npc or admin. Only an admin's change goes through when the bank is locked</param>
         /// <param name="character">Who does it, for the log</param>
         public static BankResult Apply(string kind, string character, params BankChange[] changes) => Apply(kind, character, null, changes);
 
@@ -85,7 +95,10 @@ namespace ACE.Server.Managers
                 }
 
                 foreach (var entry in entries)
+                {
                     accounts[entry.AccountId].Balances[entry.Currency] = entry.Balance;
+                    accounts[entry.AccountId].Unsaved.Remove(entry.Currency); // what is earned from now on is saved after this
+                }
 
                 // This method of ACE runs any action on the thread that saves to the shard, which finishes its work before the server stops.
                 // It is within the lock, so that an older balance is never saved after a newer one.
@@ -94,6 +107,56 @@ namespace ACE.Server.Managers
 
             foreach (var player in PlayerManager.GetAllOnline().Where(p => changes.Any(c => c.AccountId == p.Character.AccountId && c.Currency == Pyreals)))
                 player.SendSpendableCoins();
+
+            return BankResult.Ok;
+        }
+
+        /// <summary>
+        /// Adds what a player earns many times a minute. It isn't in the log, and if the database is busy, several are saved as one.
+        /// </summary>
+        public static BankResult Earn(uint accountId, string currency, long amount)
+        {
+            lock (sync)
+            {
+                var account = GetAccount(accountId);
+
+                if (account == null)
+                    return BankResult.Unavailable;
+                if (account.Locked)
+                    return BankResult.Locked;
+
+                var balance = account.Balances.GetValueOrDefault(currency);
+
+                if (amount < 0)
+                    return BankResult.TooLittle;
+                if (amount > long.MaxValue - balance)
+                    return BankResult.TooMuch;
+
+                account.Balances[currency] = balance + amount;
+
+                if (account.Unsaved.TryGetValue(currency, out var waiting))
+                {
+                    waiting.Balance = balance + amount;
+                    return BankResult.Ok;
+                }
+
+                var unsaved = account.Unsaved[currency] = new Unsaved { Balance = balance + amount };
+
+                DatabaseManager.Shard.GetCurrentQueueWaitTime(_ =>
+                {
+                    long latest;
+
+                    lock (sync)
+                    {
+                        latest = unsaved.Balance;
+
+                        if (account.Unsaved.GetValueOrDefault(currency) == unsaved)
+                            account.Unsaved.Remove(currency);
+                    }
+
+                    BankDatabase.SaveBalance(accountId, currency, latest);
+                });
+            }
 
             return BankResult.Ok;
         }

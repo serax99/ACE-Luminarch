@@ -542,7 +542,8 @@ namespace ACE.Server.WorldObjects.Managers
 
                     if (targetObject != null)
                     {
-                        var stat = targetObject.GetProperty((PropertyInt64)emote.Stat);
+                        var luminancePlayer = (PropertyInt64)emote.Stat == PropertyInt64.AvailableLuminance ? targetObject as Player : null; // Luminarch: bank
+                        var stat = luminancePlayer != null ? luminancePlayer.GetSpendableLuminance() : targetObject.GetProperty((PropertyInt64)emote.Stat); // Luminarch: bank
 
                         if (stat == null && HasValidTestNoQuality(emote.Message))
                             ExecuteEmoteSet(EmoteCategory.TestNoQuality, emote.Message, targetObject, true);
@@ -550,6 +551,7 @@ namespace ACE.Server.WorldObjects.Managers
                         {
                             stat ??= 0;
                             success = stat >= (emote.Min64 ?? long.MinValue) && stat <= (emote.Max64 ?? long.MaxValue);
+                            if (luminancePlayer != null) success = Player.IsLuminanceInRange(stat.Value, emote.Min64, emote.Max64, luminancePlayer.MaximumLuminance ?? 0); // Luminarch: bank
                             ExecuteEmoteSet(success ? EmoteCategory.TestSuccess : EmoteCategory.TestFailure, emote.Message, targetObject, true);
                         }
                     }
