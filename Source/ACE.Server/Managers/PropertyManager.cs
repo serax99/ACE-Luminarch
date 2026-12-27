@@ -637,6 +637,8 @@ namespace ACE.Server.Managers
                 ("char_delete_time", new Property<long>(3600, "the amount of time in seconds a deleted character can be restored")),
                 ("chat_requires_account_time_seconds", new Property<long>(0, "the amount of time in seconds an account is required to have existed for for global chat privileges")),
                 ("chat_requires_player_age", new Property<long>(0, "the amount of time in seconds a player is required to have played for global chat privileges")),
+                ("retail_luminance_level", new Property<long>(200, "the level from which monsters of the original game give at least the luminance of retail_luminance_min")), // Luminarch: luminance
+                ("retail_luminance_min", new Property<long>(500, "the least luminance that monsters of the original game give from retail_luminance_level on, before bonuses. 0 is none. Our own monsters, from weenie class id 4500000 on, are never changed")), // Luminarch: luminance
                 ("chat_requires_player_level", new Property<long>(0, "the level a player is required to have for global chat privileges")),
                 ("corpse_spam_limit", new Property<long>(15, "the number of corpses a player is allowed to leave on a landblock at one time")),
                 ("default_subscription_level", new Property<long>(1, "retail defaults to 1, 1 = standard subscription (same as 2 and 3), 4 grants ToD pre-order bonus item Asheron's Benediction")),
@@ -687,15 +689,15 @@ namespace ACE.Server.Managers
                 ("fast_missile_modifier", new Property<double>(1.2, "The speed multiplier applied to fast missiles. Defaults to retail value of 1.2")),
                 ("ignore_magic_armor_pvp_scalar", new Property<double>(1.0, "Scales the effectiveness of IgnoreMagicArmor (ie. hollow weapons) in pvp battles. 1.0 = full effectiveness / ignore all enchantments on armor (default), 0.5 = half effectiveness / use half enchantments from armor, 0.0 = no effectiveness / use full enchantments from armor")),
                 ("ignore_magic_resist_pvp_scalar", new Property<double>(1.0, "Scales the effectiveness of IgnoreMagicResist (ie. hollow weapons) in pvp battles. 1.0 = full effectiveness / ignore all resistances from life enchantments (default), 0.5 = half effectiveness / use half resistances from life enchantments, 0.0 = no effectiveness / use full resistances from life enchantments")),
-                ("level_xp_growth", new Property<double>(0.0142346, "above level 275, how much more XP each level costs than the one before it. 0.01 is 1%. Used after a restart")), // Luminarch: level cap
-                ("market_fee", new Property<double>(0, "the part of the price that sellers on the market don't get. 0.05 is 5%")), // Luminarch: market
+                ("level_xp_growth", new Property<double>(0.005, "above level 275, how much more XP each level costs than the one before it. 0.01 is 1%. Used after a restart")), // Luminarch: level cap
+                ("market_fee", new Property<double>(0.05, "the part of the price that sellers on the market don't get. 0.05 is 5%")), // Luminarch: market
                 ("luminance_modifier", new Property<double>(1.0, "Scales the amount of luminance received by players")),
                 ("melee_max_angle", new Property<double>(0.0, "for melee players, the maximum angle before a TurnTo is required. retail appeared to have required a TurnTo even for the smallest of angle offsets.")),
                 ("mob_awareness_range", new Property<double>(1.0, "Scales the distance the monsters become alerted and aggro the players")),
                 ("pk_new_character_grace_period", new Property<double>(300, "the number of seconds, in addition to pk_respite_timer, that a player killer is set to non-player killer status after first exiting training academy")),
                 ("pk_respite_timer", new Property<double>(300, "the number of seconds that a player killer is set to non-player killer status after dying to another player killer")),
                 ("quest_bonus_max", new Property<double>(0, "the most XP and luminance the quest bonus adds. 1 is 100%, 0 is no limit")), // Luminarch: quest bonus
-                ("quest_bonus_per_point", new Property<double>(0.00589, "the XP and luminance each point of quest bonus adds. 0.005 is half a percent")), // Luminarch: quest bonus
+                ("quest_bonus_per_point", new Property<double>(0.0025, "the XP and luminance each point of quest bonus adds. 0.005 is half a percent")), // Luminarch: quest bonus
                 ("quest_lum_modifier", new Property<double>(1.0, "Scale multiplier for amount of quest luminance received by players.  Quest lum is also modified by 'luminance_modifier'.")),
                 ("quest_mindelta_rate", new Property<double>(1.0, "scales all quest min delta time between solves, 1 being normal")),
                 ("quest_xp_modifier", new Property<double>(1.0, "Scale multiplier for amount of quest XP received by players.  Quest XP is also modified by 'xp_modifier'.")),

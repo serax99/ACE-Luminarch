@@ -40,7 +40,7 @@ Locking the vault or the bank of an account also stops it from buying and sellin
 |---|---|---|
 | `market_enabled` | true | FALSE closes the market. What is for sale stays listed |
 | `market_max_listings` | 100 | How many items each account can have for sale |
-| `market_fee` | 0 | The part of the price that nobody gets. 0.05 is 5% |
+| `market_fee` | 0.05 | The part of the price that nobody gets. 0.05 is 5% |
 
 They apply at once.
 

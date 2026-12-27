@@ -8,6 +8,7 @@ its own documents and scripts. Everything outside it follows upstream unless lis
 - [QUEST-BONUS.md](QUEST-BONUS.md): more experience for doing many different quests
 - [ACHIEVEMENTS.md](ACHIEVEMENTS.md): ranks from Lead to Platinum for quests, experience, kills and money, and milestones with rewards, with `/ach`
 - [BANK.md](BANK.md): one bank for all characters of an account
+- [LUMINANCE.md](LUMINANCE.md): what monsters of the original game give
 - [LEVELS.md](LEVELS.md): levels above 275
 - [ENLIGHTENMENT.md](ENLIGHTENMENT.md): giving up the level for lasting bonuses with `/enl`
 - [ATTRIBUTES.md](ATTRIBUTES.md): attributes, health, stamina and mana above their limit with `/attr`

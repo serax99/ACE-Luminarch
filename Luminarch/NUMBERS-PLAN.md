@@ -1,6 +1,6 @@
 # Plan for the open numbers
 
-Status: **a proposal** from 2026-12-27. Nothing is changed yet.
+Status: **the three numbers in bold are the defaults** since 2026-12-27. "Now" in the tables below means before that. The luminance prices and the rewards of the Proving Grounds are still open.
 
 ## What it is based on
 
@@ -79,10 +79,9 @@ The step at the 151st enlightenment is the exception: the price rises tenfold at
 
 **Luminance now goes straight into the bank,** so nothing is lost at a character's limit of usually 1.5 million. See [BANK.md](BANK.md).
 
-One thing to build before luminance goes up: **a rule in place of single changes.** Few of ACE's monsters give any luminance: 39 of the 234 kinds from level 265 to 299. A setting such as "monsters from level 200 on give at least
-this much" reaches all of them and survives ACE's updates of the world database.
+**Monsters of the original game from level 200 on give at least 500.** Both numbers are settings. See [LUMINANCE.md](LUMINANCE.md).
 
-## Before it is changed
+## Before real players come
 
 - **The growth of the levels must be settled before real players pass level 275.** It can be made cheaper later, but dearer levels would hold players up.
 - **The bonus of present characters drops at once** with the lower quest bonus. That only affects test characters now.
