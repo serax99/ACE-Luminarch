@@ -260,16 +260,16 @@
       {"id": "AetheriumRaidsLowStarted", "name": "Talk to Sir Oakley", "type": "start"},
       {"id": "AetheriumRaidsLowCompleted", "name": "Finish the quest", "type": "completion"}
     ] },
-    { "name": "Alfrin's Stolen Supplies", "steps": [
+    { "name": "Alfrin's Stolen Supplies", "completion": true, "steps": [
       {"id": "HoltburgAfrinCorn1204", "name": "Pick up Bag of Corn Seed", "type": "pickup"},
       {"id": "HoltburgAfrinDrudge1204", "name": "Pick up Robber Baron Head", "type": "pickup"},
       {"id": "HoltburgAfrinRye1204", "name": "Pick up Bag of Rye Seed", "type": "pickup"},
       {"id": "HoltburgAfrinWheat1204", "name": "Pick up Bag of Wheat Seed", "type": "pickup"},
       {"id": "ChestQuestUnlockedLowDrudgeHideout", "type": "chest"},
-      {"id": "turnin:30487:Alfrin", "name": "Give Bag of Corn Seed to Alfrin", "type": "turn-in", "npcs": [30479], "item": 30487},
-      {"id": "turnin:30488:Alfrin", "name": "Give Bag of Rye Seed to Alfrin", "type": "turn-in", "npcs": [30479], "item": 30488},
-      {"id": "turnin:30489:Alfrin", "name": "Give Bag of Wheat Seed to Alfrin", "type": "turn-in", "npcs": [30479], "item": 30489},
-      {"id": "DrudgeHideoutCompleted_1111", "name": "Finish the quest", "type": "completion"}
+      {"id": "turnin:30487:Alfrin", "name": "Give Bag of Corn Seed to Alfrin", "type": "turn-in", "required": true, "npcs": [30479], "item": 30487},
+      {"id": "turnin:30488:Alfrin", "name": "Give Bag of Rye Seed to Alfrin", "type": "turn-in", "required": true, "npcs": [30479], "item": 30488},
+      {"id": "turnin:30489:Alfrin", "name": "Give Bag of Wheat Seed to Alfrin", "type": "turn-in", "required": true, "npcs": [30479], "item": 30489},
+      {"id": "DrudgeHideoutCompleted_1111", "name": "Give Robber Baron Head to Alfrin", "type": "turn-in", "required": true}
     ] },
     { "name": "Altered Drudge Kill Task", "steps": [
       {"id": "DrudgeKillTasks_Start", "type": "start", "with": "KillTaskDrudgeStalkers_0507"},
@@ -3099,7 +3099,7 @@
       {"id": "turnin:5052:Lou Ei ", "name": "Give Lou Ei's bracelet to Lou Ei ", "type": "turn-in", "npcs": [5064], "item": 5052},
       {"id": "YanshiWritingMiD", "name": "Finish the quest", "type": "completion"}
     ] },
-    { "name": "Lou Ka's Stolen Items", "steps": [
+    { "name": "Lou Ka's Stolen Items", "completion": true, "steps": [
       {"id": "GemBaiDenQuest", "name": "Pick up Bai Den's Gem", "type": "pickup"},
       {"id": "ShoushiBraidBracelet1204", "name": "Pick up Bai Den's Bracelet", "type": "pickup"},
       {"id": "ShoushiBraidKatar1204", "name": "Pick up Lou Ka's Katar", "type": "pickup"},
@@ -3108,14 +3108,14 @@
       {"id": "ShoushiBraidShuriken1204", "name": "Pick up Lou Ka's Shouken", "type": "pickup"},
       {"id": "ShoushiBraidTrident1204", "name": "Pick up Lou Ka's Trident", "type": "pickup"},
       {"id": "YaojiLouKaQuest", "name": "Pick up Lou Ka's Yaoji", "type": "pickup"},
-      {"id": "turnin:30493:Lou Ka", "name": "Give Bai Den's Ring to Lou Ka", "type": "turn-in", "npcs": [5195], "item": 30493},
-      {"id": "turnin:30494:Lou Ka", "name": "Give Bai Den's Bracelet to Lou Ka", "type": "turn-in", "npcs": [5195], "item": 30494},
-      {"id": "turnin:30495:Lou Ka", "name": "Give Bai Den's Necklace to Lou Ka", "type": "turn-in", "npcs": [5195], "item": 30495},
-      {"id": "turnin:30496:Lou Ka", "name": "Give Lou Ka's Trident to Lou Ka", "type": "turn-in", "npcs": [5195], "item": 30496},
-      {"id": "turnin:30497:Lou Ka", "name": "Give Lou Ka's Katar to Lou Ka", "type": "turn-in", "npcs": [5195], "item": 30497},
-      {"id": "turnin:30498:Lou Ka", "name": "Give Lou Ka's Shouken to Lou Ka", "type": "turn-in", "npcs": [5195], "item": 30498},
-      {"id": "turnin:5186:Lou Ka", "name": "Give Bai Den's Gem to Lou Ka", "type": "turn-in", "npcs": [5195], "item": 5186},
-      {"id": "BraidMansionRuinCompleted_1111", "name": "Finish the quest", "type": "completion"}
+      {"id": "turnin:30493:Lou Ka", "name": "Give Bai Den's Ring to Lou Ka", "type": "turn-in", "required": true, "npcs": [5195], "item": 30493},
+      {"id": "turnin:30494:Lou Ka", "name": "Give Bai Den's Bracelet to Lou Ka", "type": "turn-in", "required": true, "npcs": [5195], "item": 30494},
+      {"id": "turnin:30495:Lou Ka", "name": "Give Bai Den's Necklace to Lou Ka", "type": "turn-in", "required": true, "npcs": [5195], "item": 30495},
+      {"id": "turnin:30496:Lou Ka", "name": "Give Lou Ka's Trident to Lou Ka", "type": "turn-in", "required": true, "npcs": [5195], "item": 30496},
+      {"id": "turnin:30497:Lou Ka", "name": "Give Lou Ka's Katar to Lou Ka", "type": "turn-in", "required": true, "npcs": [5195], "item": 30497},
+      {"id": "turnin:30498:Lou Ka", "name": "Give Lou Ka's Shouken to Lou Ka", "type": "turn-in", "required": true, "npcs": [5195], "item": 30498},
+      {"id": "turnin:5186:Lou Ka", "name": "Give Bai Den's Gem to Lou Ka", "type": "turn-in", "required": true, "npcs": [5195], "item": 5186},
+      {"id": "BraidMansionRuinCompleted_1111", "name": "Give Lou Ka's Yaoji to Lou Ka", "type": "turn-in", "required": true}
     ] },
     { "name": "Loyalty Reset Quest", "completion": true, "steps": [
       {"id": "PickedUpRuschkFuneraryFetish", "name": "Pick up Ruschk Funerary Fetish", "type": "pickup"},
@@ -3126,7 +3126,7 @@
       {"id": "RossuMortaLoyaltyReset", "type": "turn-in", "required": true, "choice": "RossuMortaLoyaltyReset"},
       {"id": "WhisperingBladeLoyaltyReset", "type": "turn-in", "required": true, "choice": "RossuMortaLoyaltyReset"}
     ] },
-    { "name": "Lubziklan al-Luq's Stolen Goods", "steps": [
+    { "name": "Lubziklan al-Luq's Stolen Goods", "completion": true, "steps": [
       {"id": "PerfectlyAgedCoveCiderQuest", "name": "Pick up Perfectly Aged Cider", "type": "pickup"},
       {"id": "YaraqAppleCovePerfect1204", "name": "Pick up Perfect Cove Apple", "type": "pickup"},
       {"id": "YaraqApplePieHot1204", "name": "Pick up Hot Apple Pie", "type": "pickup"},
@@ -3135,13 +3135,13 @@
       {"id": "YaraqCiderHardCoveApple1204", "name": "Pick up Hard Cove Apple Cider", "type": "pickup"},
       {"id": "YaraqKnifeCoveApple1204", "name": "Pick up Cove Apple Paring Knife", "type": "pickup"},
       {"id": "YaraqWineCoveApple1204", "name": "Pick up Cove Apple Wine", "type": "pickup"},
-      {"id": "turnin:30502:Lubziklan al-Luq", "name": "Give Aged Cove Apple Cider to Lubziklan al-Luq", "type": "turn-in", "npcs": [5178], "item": 30502},
-      {"id": "turnin:30503:Lubziklan al-Luq", "name": "Give Hard Cove Apple Cider to Lubziklan al-Luq", "type": "turn-in", "npcs": [5178], "item": 30503},
-      {"id": "turnin:30537:Lubziklan al-Luq", "name": "Give Hot Apple Pie to Lubziklan al-Luq", "type": "turn-in", "npcs": [5178], "item": 30537},
-      {"id": "turnin:30543:Lubziklan al-Luq", "name": "Give Cove Apple Baking Pan to Lubziklan al-Luq", "type": "turn-in", "npcs": [5178], "item": 30543},
-      {"id": "turnin:30544:Lubziklan al-Luq", "name": "Give Cove Apple Paring Knife to Lubziklan al-Luq", "type": "turn-in", "npcs": [5178], "item": 30544},
-      {"id": "turnin:5175:Lubziklan al-Luq", "name": "Give Perfectly Aged Cider to Lubziklan al-Luq", "type": "turn-in", "npcs": [5178], "item": 5175},
-      {"id": "SeaTempleCatacombsCompleted_1111", "name": "Finish the quest", "type": "completion"}
+      {"id": "turnin:30502:Lubziklan al-Luq", "name": "Give Aged Cove Apple Cider to Lubziklan al-Luq", "type": "turn-in", "required": true, "npcs": [5178], "item": 30502},
+      {"id": "turnin:30503:Lubziklan al-Luq", "name": "Give Hard Cove Apple Cider to Lubziklan al-Luq", "type": "turn-in", "required": true, "npcs": [5178], "item": 30503},
+      {"id": "turnin:30537:Lubziklan al-Luq", "name": "Give Hot Apple Pie to Lubziklan al-Luq", "type": "turn-in", "required": true, "npcs": [5178], "item": 30537},
+      {"id": "turnin:30543:Lubziklan al-Luq", "name": "Give Cove Apple Baking Pan to Lubziklan al-Luq", "type": "turn-in", "required": true, "npcs": [5178], "item": 30543},
+      {"id": "turnin:30544:Lubziklan al-Luq", "name": "Give Cove Apple Paring Knife to Lubziklan al-Luq", "type": "turn-in", "required": true, "npcs": [5178], "item": 30544},
+      {"id": "turnin:5175:Lubziklan al-Luq", "name": "Give Perfectly Aged Cider to Lubziklan al-Luq", "type": "turn-in", "required": true, "npcs": [5178], "item": 5175},
+      {"id": "SeaTempleCatacombsCompleted_1111", "name": "Give Perfect Cove Apple to Lubziklan al-Luq", "type": "turn-in", "required": true}
     ] },
     { "name": "Lugian Assault", "steps": [
       {"id": "chestchorizite72153", "type": "chest"},
@@ -3446,11 +3446,11 @@
       {"id": "FrozenBlackCrystal_Pickup", "name": "Pick up Frozen Black Crystal", "type": "pickup", "required": true},
       {"id": "turnin:87519:Riordin Nightbane", "name": "Give Frozen Black Crystal to Riordin Nightbane", "type": "turn-in", "required": true, "npcs": [33277], "item": 87519}
     ] },
-    { "name": "Nen Ai's Pet Drudge", "steps": [
+    { "name": "Nen Ai's Pet Drudge", "completion": true, "steps": [
       {"id": "ShoushiNenAiCheese1204", "name": "Pick up Greenmire Cheese", "type": "pickup"},
       {"id": "ShoushiNenAiCider1204", "name": "Pick up Greenmire Cider", "type": "pickup"},
-      {"id": "turnin:30500:Nen Ai", "name": "Give Greenmire Cheese to Nen Ai", "type": "turn-in", "npcs": [5197], "item": 30500},
-      {"id": "PetDrudgeCompleted_1111", "name": "Finish the quest", "type": "completion"}
+      {"id": "turnin:30500:Nen Ai", "name": "Give Greenmire Cheese to Nen Ai", "type": "turn-in", "required": true, "npcs": [5197], "item": 30500},
+      {"id": "PetDrudgeCompleted_1111", "name": "Give Greenmire Cider to Nen Ai", "type": "turn-in", "required": true}
     ] },
     { "name": "New Singular Repositories", "completion": true, "steps": [
       {"id": "CharmDollOct01", "name": "Pick up Doll Leader's Charm", "type": "pickup", "required": true},
@@ -5647,23 +5647,23 @@
       {"id": "WitheredAtollStaff0105", "name": "Pick up Soulless Staff", "type": "pickup", "required": true},
       {"id": "WitheredAtollSword0105", "name": "Pick up Sterile Sword", "type": "pickup", "required": true}
     ] },
-    { "name": "Worcer's Missing Heirlooms", "steps": [
-      {"id": "AntiquePlatterQuest", "name": "Pick up Antique Platter", "type": "pickup"},
-      {"id": "HardunnaBandQuest", "name": "Pick up Wedding Band", "type": "pickup"},
-      {"id": "HoltburgRedoubtBowl1204", "name": "Pick up Antique Bowl", "type": "pickup"},
-      {"id": "HoltburgRedoubtCandlestick1204", "name": "Pick up Bronze Candlestick", "type": "pickup"},
-      {"id": "HoltburgRedoubtGoblet1204", "name": "Pick up Antique Goblet", "type": "pickup"},
-      {"id": "HoltburgRedoubtHandbell1204", "name": "Pick up Bronze Handbell", "type": "pickup"},
-      {"id": "HoltburgRedoubtLamp1204", "name": "Pick up Bronze Lamp", "type": "pickup"},
-      {"id": "HoltburgRedoubtMug1204", "name": "Pick up Antique Mug", "type": "pickup"},
-      {"id": "turnin:30480:Worcer", "name": "Give Antique Mug to Worcer", "type": "turn-in", "npcs": [5035], "item": 30480},
-      {"id": "turnin:30481:Worcer", "name": "Give Antique Bowl to Worcer", "type": "turn-in", "npcs": [5035], "item": 30481},
-      {"id": "turnin:30482:Worcer", "name": "Give Antique Goblet to Worcer", "type": "turn-in", "npcs": [5035], "item": 30482},
-      {"id": "turnin:30483:Worcer", "name": "Give Bronze Lamp to Worcer", "type": "turn-in", "npcs": [5035], "item": 30483},
-      {"id": "turnin:30484:Worcer", "name": "Give Bronze Candlestick to Worcer", "type": "turn-in", "npcs": [5035], "item": 30484},
-      {"id": "turnin:30485:Worcer", "name": "Give Bronze Handbell to Worcer", "type": "turn-in", "npcs": [5035], "item": 30485},
-      {"id": "turnin:5032:Worcer", "name": "Give Wedding Band to Worcer", "type": "turn-in", "npcs": [5035], "item": 5032},
-      {"id": "HoltburgRedoubtCompleted_1111", "name": "Finish the quest", "type": "completion"}
+    { "name": "Worcer's Missing Heirlooms", "completion": true, "steps": [
+      {"id": "AntiquePlatterQuest", "name": "Pick up Antique Platter", "type": "pickup", "required": true},
+      {"id": "HardunnaBandQuest", "name": "Pick up Wedding Band", "type": "pickup", "required": true},
+      {"id": "HoltburgRedoubtBowl1204", "name": "Pick up Antique Bowl", "type": "pickup", "required": true},
+      {"id": "HoltburgRedoubtCandlestick1204", "name": "Pick up Bronze Candlestick", "type": "pickup", "required": true},
+      {"id": "HoltburgRedoubtGoblet1204", "name": "Pick up Antique Goblet", "type": "pickup", "required": true},
+      {"id": "HoltburgRedoubtHandbell1204", "name": "Pick up Bronze Handbell", "type": "pickup", "required": true},
+      {"id": "HoltburgRedoubtLamp1204", "name": "Pick up Bronze Lamp", "type": "pickup", "required": true},
+      {"id": "HoltburgRedoubtMug1204", "name": "Pick up Antique Mug", "type": "pickup", "required": true},
+      {"id": "turnin:30480:Worcer", "name": "Give Antique Mug to Worcer", "type": "turn-in", "required": true, "npcs": [5035], "item": 30480},
+      {"id": "turnin:30481:Worcer", "name": "Give Antique Bowl to Worcer", "type": "turn-in", "required": true, "npcs": [5035], "item": 30481},
+      {"id": "turnin:30482:Worcer", "name": "Give Antique Goblet to Worcer", "type": "turn-in", "required": true, "npcs": [5035], "item": 30482},
+      {"id": "turnin:30483:Worcer", "name": "Give Bronze Lamp to Worcer", "type": "turn-in", "required": true, "npcs": [5035], "item": 30483},
+      {"id": "turnin:30484:Worcer", "name": "Give Bronze Candlestick to Worcer", "type": "turn-in", "required": true, "npcs": [5035], "item": 30484},
+      {"id": "turnin:30485:Worcer", "name": "Give Bronze Handbell to Worcer", "type": "turn-in", "required": true, "npcs": [5035], "item": 30485},
+      {"id": "turnin:5032:Worcer", "name": "Give Wedding Band to Worcer", "type": "turn-in", "required": true, "npcs": [5035], "item": 5032},
+      {"id": "HoltburgRedoubtCompleted_1111", "name": "Give Antique Platter to Worcer", "type": "turn-in", "required": true}
     ] },
     { "name": "Worker Pincer Quest", "steps": [
       {"id": "OlthoiHunting6", "name": "Pick up Worker Pincer", "type": "pickup"},

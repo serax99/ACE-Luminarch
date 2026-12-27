@@ -68,8 +68,29 @@ namespace ACE.Server.Tests.Luminarch
             Assert.Contains(message, Assert.ThrowsExactly<InvalidDataException>(() => Parse(quest)).Message);
         }
 
+        /// <summary>
+        /// ACE gives a flag called "completed" for one of the things these want back, whatever is still missing
+        /// </summary>
         [TestMethod]
-        [DataRow("Alfrin's Stolen Supplies", 16)]
+        [DataRow("Worcer's Missing Heirlooms", "HoltburgRedoubtCompleted_1111", 8)]
+        [DataRow("Alfrin's Stolen Supplies", "DrudgeHideoutCompleted_1111", 4)]
+        [DataRow("Lou Ka's Stolen Items", "BraidMansionRuinCompleted_1111", 8)]
+        [DataRow("Lubziklan al-Luq's Stolen Goods", "SeaTempleCatacombsCompleted_1111", 7)]
+        [DataRow("Nen Ai's Pet Drudge", "PetDrudgeCompleted_1111", 2)]
+        public void StarterQuestsNeedEverythingHandedIn(string name, string flag, int handIns)
+        {
+            var quest = Ours().Quests.Single(q => q.Name == name);
+
+            Assert.AreEqual(handIns, quest.Steps.Count(s => s.Required && s.Type == "turn-in"));
+            Assert.IsTrue(quest.IsFinished(_ => true));
+            Assert.IsFalse(quest.IsFinished(id => id == flag));
+
+            foreach (var missing in quest.Steps.Where(s => s.Type == "turn-in"))
+                Assert.IsFalse(quest.IsFinished(id => id != missing.Id), missing.Name);
+        }
+
+        [TestMethod]
+        [DataRow("Alfrin's Stolen Supplies", 18)]
         [DataRow("Eastham Sewer Quest", 7)]
         [DataRow("Shade Iron", 7)]
         [DataRow("Training Academy Quest", 30)]
