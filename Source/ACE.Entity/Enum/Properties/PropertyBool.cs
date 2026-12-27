@@ -9,6 +9,7 @@ namespace ACE.Entity.Enum.Properties
     {
         Undef                            = 0,
         SoldForAchievement               = 45000, // Luminarch: achievements. A piece of loot that has counted when it was sold
+        BuffBot                          = 45001, // Luminarch: buff bot. An NPC that casts buffs on players who use it
         [Ephemeral]
         Stuck                            = 1,
         [AssessmentProperty][Ephemeral]

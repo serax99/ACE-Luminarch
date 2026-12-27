@@ -634,6 +634,9 @@ namespace ACE.Server.Managers
 
         public static readonly ReadOnlyDictionary<string, Property<long>> DefaultLongProperties =
             DictOf(
+                ("buffbot_level_5", new Property<long>(35, "the character level from which buff bots cast spells of level V. Below, they cast level IV")), // Luminarch: buff bot
+                ("buffbot_level_6", new Property<long>(61, "the character level from which buff bots cast spells of level VI")), // Luminarch: buff bot
+                ("buffbot_level_7", new Property<long>(105, "the character level from which buff bots cast spells of level VII")), // Luminarch: buff bot
                 ("char_delete_time", new Property<long>(3600, "the amount of time in seconds a deleted character can be restored")),
                 ("chat_requires_account_time_seconds", new Property<long>(0, "the amount of time in seconds an account is required to have existed for for global chat privileges")),
                 ("chat_requires_player_age", new Property<long>(0, "the amount of time in seconds a player is required to have played for global chat privileges")),

@@ -335,6 +335,8 @@ namespace ACE.Server.WorldObjects
         public override void ActOnUse(WorldObject worldObject)
         {
             // handled in base.OnActivate -> EmoteManager.OnUse()
+
+            if (worldObject is Player buffed) UseBuffBot(buffed); // Luminarch: buff bot
         }
 
         public override void OnCollideObject(WorldObject target)
