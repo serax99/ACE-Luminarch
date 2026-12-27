@@ -1,6 +1,6 @@
 # Buff bot
 
-An NPC that casts buffs on every player who uses it, for free. The first one is the **Arcane Guardian** (4500000), who looks like the Tower Guardian (35273) at a smaller size.
+An NPC that casts buffs on every player who uses it, for free. The first one is the **Arcane Guardian** (4500000), who looks like the Tower Guardian (35273) at a smaller size and without its sword.
 
 ## What it casts
 

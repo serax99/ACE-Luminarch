@@ -1,4 +1,4 @@
--- Luminarch: buff bot. Looks like the Tower Guardian (35273). See Luminarch/BUFF-BOT.md
+-- Luminarch: buff bot. Looks like the Tower Guardian (35273), without its sword. See Luminarch/BUFF-BOT.md
 DELETE FROM `weenie` WHERE `class_Id` = 4500000;
 
 INSERT INTO `weenie` (`class_Id`, `class_Name`, `type`, `last_Modified`)
@@ -54,6 +54,3 @@ INSERT INTO `weenie_properties_attribute_2nd` (`object_Id`, `type`, `init_Level`
 VALUES (4500000,   1,  9500, 0, 0, 10000) /* MaxHealth */
      , (4500000,   3,  9000, 0, 0, 10000) /* MaxStamina */
      , (4500000,   5,  9500, 0, 0, 10000) /* MaxMana */;
-
-INSERT INTO `weenie_properties_create_list` (`object_Id`, `destination_Type`, `weenie_Class_Id`, `stack_Size`, `palette`, `shade`, `try_To_Bond`)
-VALUES (4500000, 2, 35297, 1, 0, 1, False) /* Greatsword of Flame and Light, wielded */;
