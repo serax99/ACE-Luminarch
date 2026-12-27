@@ -34,6 +34,8 @@
     {"wcid":4500002,"name":"Market Post","cell":"01AC011F","position":[37.0584,-19.1758,1.305],"rotation":[1,0,0,0]},
     {"wcid":4500002,"name":"Market Post","cell":"01AC011F","position":[39.1556,-19.1758,1.305],"rotation":[1,0,0,0]},
     {"wcid":278,"name":"Door","cell":"01AC0132","position":[60.0025,-24.749,0.005],"rotation":[1,0,0,0]},
-    {"wcid":278,"name":"Door","cell":"01AC0130","position":[64.7461,-19.995,0.005],"rotation":[0.707107,0,0,-0.707107]}
+    {"wcid":278,"name":"Door","cell":"01AC0130","position":[64.7461,-19.995,0.005],"rotation":[0.707107,0,0,-0.707107]},
+    {"wcid":4500006,"name":"Grevok the Weapons Master","cell":"01AC011F","position":[39.7802,-15.4513,0.00899982],"rotation":[-0.999683,0,0,0.0251848]},
+    {"wcid":4500007,"name":"Aun Tahirua the Elder Shaman","cell":"01AC011F","position":[38.0064,-15.4313,0.00624979],"rotation":[-0.999683,0,0,0.0251848]}
   ]
 }
