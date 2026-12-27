@@ -29,10 +29,19 @@ Put files in `Content/sql/weenies`, `landblocks`, `quests`, `recipes` and so on.
 | `@import-sql weenie 4500000` | Loads a file without a restart |
 | `@export-sql weenie 4500000` | Writes a file from the database |
 | `@createinst 4500000` | Places an object where you stand, and saves it |
-| `@removeinst`, `@nudge`, `@rotate` | Change the placed object you last examined, and save that |
+| `@removeinst`, `@nudge`, `@rotate` | Change the placed object you last examined or placed, and save that. Selecting it is not enough |
+
+A new object can be walked through until the area is loaded again, as it appears where you stand. `@reload-landblock` does that. `@delete` removes an object only until then,
+and `@removeinst` for good.
+
+To make `/marketplace` and `/mp` lead to a place of ours, stand there and type `@setmarketplace`. It can be in a variation. `@setmarketplace off` undoes it.
+This is a setting of the server, and not in a file.
 
 Each file must first delete what it adds, because it runs at every start. Exported files do that. To start a new item, export a similar one, and change its number
 and class name everywhere in the file.
+
+**The look of an object** comes from a model that is already in the game's dat files. For our own numbers, the tables `weenie_properties_anim_part`, `weenie_properties_palette`
+and `weenie_properties_texture_map` can replace parts, colors and textures of that model. `4500003 Market Wall.sql` is an example. ACE itself only does this for creatures.
 
 **Placed objects:** as long as you only place and change our own objects, they are saved alone, in a file such as `A9B4-custom.sql`. If you move, remove or link one of
 ACE's objects, all of that landblock is saved in `A9B4.sql`, and from then on ACE's changes there are lost. The game tells you when that happens.

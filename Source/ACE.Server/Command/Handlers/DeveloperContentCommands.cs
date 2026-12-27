@@ -1397,6 +1397,8 @@ namespace ACE.Server.Command.Handlers.Processors
                 return;
             }
 
+            session.Player.RequestedAppraisalTarget = wo.Guid.Full; // Luminarch: custom content. So that nudge, rotate and removeinst work on it, and not on what was examined before
+
             // create new landblock instance
             var instance = CreateLandblockInstance(wo, isLinkChild);
 

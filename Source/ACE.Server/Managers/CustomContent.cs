@@ -19,6 +19,11 @@ namespace ACE.Server.Managers
         public const uint FirstPlaced = 0xE00;
         public const uint LastPlaced = 0xFFF;
 
+        /// <summary>
+        /// The first weenie class id that is ours
+        /// </summary>
+        public const uint FirstWeenie = 4500000;
+
         public static bool IsOurs(uint guid)
         {
             return (guid & 0xFFF) >= FirstPlaced;

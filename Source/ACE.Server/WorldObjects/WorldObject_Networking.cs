@@ -919,6 +919,8 @@ namespace ACE.Server.WorldObjects
                 item = DatManager.PortalDat.ReadFromDat<ClothingTable>((uint)ClothingBase);
             else
             {
+                AddCustomModelData(objDesc); // Luminarch: custom content
+
                 return objDesc;
             }
 

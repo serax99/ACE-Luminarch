@@ -21,7 +21,8 @@ namespace ACE.Server.WorldObjects
 {
     partial class Player
     {
-        private static readonly Position MarketplaceDrop = DatabaseManager.World.GetCachedWeenie("portalmarketplace")?.GetPosition(PositionType.Destination) ?? new Position(0x016C01BC, 49.206f, -31.935f, 0.005f, 0, 0, -0.707107f, 0.707107f);
+        // Luminarch: marketplace. Not from the weenie of the portal in the Town Network, as ours leads to our marketplace
+        private static readonly Position MarketplaceDrop = /*DatabaseManager.World.GetCachedWeenie("portalmarketplace")?.GetPosition(PositionType.Destination) ??*/ new Position(0x016C01BC, 49.206f, -31.935f, 0.005f, 0, 0, -0.707107f, 0.707107f);
 
         /// <summary>
         /// Teleports the player to position
@@ -254,7 +255,7 @@ namespace ACE.Server.WorldObjects
                     return;
                 }
 
-                Teleport(MarketplaceDrop);
+                Teleport(GetMarketplace()); // Luminarch: marketplace
             });
 
             // Set the chain to run
