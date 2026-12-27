@@ -122,6 +122,18 @@ the total before it is saved. The server asks for the access level of the accoun
 - A new step is found by the name of an NPC, an item or a flag. For our own content, restart the server first, so that the website knows it.
 - After a change, the places of the steps in the journal take about 15 seconds to follow.
 
+## Objects
+
+A page for **admins only** that searches everything in the world database: items, creatures, NPCs, decorations, portals and so on, with their icons
+(`ObjectBrowserApi.cs`, `ObjectBrowser.cs`, `IconPainter.cs`).
+
+- It searches the name that players see, or the weenie class id. What has no name is under "No name", with the name the developers gave it.
+- Unlike under Items, everything is there, even what nobody can get, and those with the same name are apart.
+- **Icons only** shows each icon once. Selecting one shows what has it.
+- **Copy** gives `@createinst` for what stands somewhere, and `@ci` for what is carried.
+- The icons are drawn from the dat files as the client does: background, icon, color of the effects, overlays.
+- It reads the database again when somebody searches and the last time is over a minute ago. That search still shows the old data, the next one the new.
+
 ## Editing the achievements
 
 **Edit** on the page Achievements is for **admins only** too: the ranks, the achievements, the milestones, and all rewards. It works like the

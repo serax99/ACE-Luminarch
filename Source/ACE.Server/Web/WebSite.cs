@@ -182,6 +182,7 @@ namespace ACE.Server.Web
 
             PointsApi.Map(site, ForAdmin);
             AchievementsApi.Map(site, ForAdmin);
+            ObjectBrowserApi.Map(site, ForAdmin);
 
             site.MapGet("/", () => Results.Text($"The website is at {PublicAddress}. Here it only gets its data."));
 
