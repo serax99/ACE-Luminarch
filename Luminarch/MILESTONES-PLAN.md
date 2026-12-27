@@ -169,4 +169,4 @@ The list allows new kinds of achievements without changing the old ones. Good ca
 | Damage resistance as a reward? | Yes, 1 for each milestone |
 | Tell everybody when somebody reaches a milestone? | Only from milestone 5 on |
 | Should every rank of an achievement give the same points? | No, higher ranks give more, because they take much longer |
-| Which places become the areas, and with which monsters? | Later. Start with area 1, for about level 80 to 100 |
+| Which places become the areas, and with which monsters? | See [AREA-1-PLAN.md](AREA-1-PLAN.md). They start where the original game ends, so the milestones above will change. Paused |
