@@ -342,6 +342,9 @@ namespace ACE.Server.WorldObjects
             if (success)
                 CurrentAppraisalTarget = obj.Guid.Full;
 
+            if (success)
+                CreatureStudies.Appraised(this, obj); // Luminarch: website
+
             Session.Network.EnqueueSend(new GameEventIdentifyObjectResponse(Session, obj, success));
 
             OnAppraisal(obj, success);

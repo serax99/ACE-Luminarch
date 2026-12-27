@@ -30,7 +30,8 @@ namespace ACE.Server.Web
         public record StepPlace(List<WorldPlaces.Source> Sources, int Needs, int Danger, int UpTo, bool Known = true);
 
         /// <param name="Steps">For each quest, its steps</param>
-        public record Places(Dictionary<string, Dictionary<string, StepPlace>> Steps, WorldPlaces.WorldMap Map);
+        /// <param name="Creatures">Null if they couldn't be read</param>
+        public record Places(Dictionary<string, Dictionary<string, StepPlace>> Steps, WorldPlaces.WorldMap Map, Bestiary Creatures);
 
         private static readonly ILogger log = LogManager.GetLogger(typeof(WorldPlacesLoader));
 
@@ -63,6 +64,8 @@ namespace ACE.Server.Web
 
             return (places.Map, GetFirstPoints(places.Steps));
         }
+
+        public static async Task<Bestiary> GetCreatures() => (await Start()).Creatures;
 
         public static Dictionary<string, Dictionary<string, WorldPlaces.Point>> GetFirstPoints(Dictionary<string, Dictionary<string, StepPlace>> quests)
         {
@@ -107,7 +110,8 @@ namespace ACE.Server.Web
             try
             {
                 var world = Load();
-                var places = new Places(GetSteps(list, world), world.GetMap());
+                var steps = GetSteps(list, world);
+                var places = new Places(steps, world.GetMap(), LoadCreatures(world, steps));
 
                 log.LogInformation("[WEB] Found the places of {Steps:N0} quest steps in {Seconds:N1} seconds", places.Steps.Values.Sum(q => q.Count), time.Elapsed.TotalSeconds);
 
@@ -117,6 +121,27 @@ namespace ACE.Server.Web
             {
                 log.LogError(ex, "[WEB] The places of the quest steps couldn't be found");
                 throw;
+            }
+        }
+
+        /// <summary>
+        /// The journal and the map work without them
+        /// </summary>
+        private static Bestiary LoadCreatures(WorldPlaces world, Dictionary<string, Dictionary<string, StepPlace>> steps)
+        {
+            try
+            {
+                var quests = steps.SelectMany(q => q.Value.Values.SelectMany(s => s.Sources).Where(s => s.How is "kill" or "drop").Select(s => (s.Who, Quest: q.Key))).Distinct().ToLookup(q => q.Who, q => q.Quest, StringComparer.OrdinalIgnoreCase);
+                var creatures = BestiaryLoader.Load(world, quests);
+
+                log.LogInformation("[WEB] Found {Count:N0} kinds of creatures", creatures.Rows.Count);
+
+                return creatures;
+            }
+            catch (Exception ex)
+            {
+                log.LogError(ex, "[WEB] The creatures couldn't be read");
+                return null;
             }
         }
 

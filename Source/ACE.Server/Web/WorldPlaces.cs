@@ -282,6 +282,46 @@ namespace ACE.Server.Web
                 portals.Distinct().OrderBy(p => p.Name, StringComparer.Ordinal).ToList());
         }
 
+        /// <param name="Count">In how many places it is</param>
+        /// <param name="Dungeons">The dungeons it is in, in words, those with the most of it first</param>
+        /// <param name="More">How many more dungeons there are</param>
+        /// <param name="Outdoors">In words, if it is only in a few places</param>
+        /// <param name="Points">On the map, without those in dungeons</param>
+        public record Homes(int Count, IReadOnlyList<Home> Dungeons, int More, IReadOnlyList<string> Outdoors, IReadOnlyList<Point> Points);
+
+        public record Home(string At, int Count);
+
+        private const int MaxDungeons = 30, FewPlaces = 4, ManyPoints = 1500;
+
+        public bool IsSomewhere(uint id) => Find(id).Count > 0;
+
+        /// <summary>
+        /// Everywhere that creatures are. Null if there is no known way to any of them
+        /// </summary>
+        public Homes GetHomes(IEnumerable<uint> ids)
+        {
+            var spots = ids.SelectMany(Find).Distinct().Where(s => !IsDungeon(s.Block) || GetEntrances().ContainsKey(s.Block)).ToList();
+
+            if (spots.Count == 0)
+                return null;
+
+            var dungeons = spots.Where(s => IsDungeon(s.Block)).GroupBy(s => s.Block).Select(g => new Home(Remember(texts, g.First(), Describe), g.Count()))
+                .GroupBy(h => h.At).Select(g => new Home(g.Key, g.Sum(h => h.Count))).OrderByDescending(h => h.Count).ThenBy(h => h.At, StringComparer.Ordinal).ToList();
+
+            var outdoors = spots.Where(s => !IsDungeon(s.Block)).ToList();
+
+            // a tenth of a coordinate is 24 meters, and a landblock is 0.8
+            List<Point> Round(double step) => outdoors.Select(ToPoint).Select(p => new Point(MathF.Round((float)(Math.Round(p.Ns / step) * step), 1), MathF.Round((float)(Math.Round(p.Ew / step) * step), 1))).Distinct().ToList();
+
+            var points = Round(0.1);
+
+            for (var step = 0.8; points.Count > ManyPoints; step *= 1.5)
+                points = Round(step);
+
+            return new(spots.Count, dungeons.Take(MaxDungeons).ToList(), Math.Max(0, dungeons.Count - MaxDungeons),
+                points.Count > FewPlaces ? [] : outdoors.Select(s => Remember(texts, s, Describe)).Distinct().Take(FewPlaces).ToList(), points);
+        }
+
         /// <summary>
         /// What can only be entered by a portal: the dungeon, or the island. Null for the mainland
         /// </summary>

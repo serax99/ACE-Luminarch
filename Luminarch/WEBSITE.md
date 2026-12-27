@@ -57,6 +57,35 @@ progress, those for the level of their character, or a single one with **Show on
 - The picture, with trees and buildings, is a file of 2.7 GB that isn't in Git: `data/map.db` in the website's folder. Its `README.md` says more.
   Without the file, the page says that the picture can't be loaded. It shows the world as in the game's files, without our changes.
 
+## Creatures
+
+A list of everything that can be fought, and a page for each: level, health, what it is weak to, what it does to a player, what it carries, and
+where it is. Those with the same name share a page. The server works it out from the world database when it starts, with the same rules as in the
+game, so **our own creatures show up after a restart** (`Bestiary.cs`, `BestiaryLoader.cs`).
+
+- Only creatures that are somewhere players can get to are in the list. Those that an NPC or an event brings aren't.
+- **What works against it** is the part of the damage that gets through. For weapons it counts the armor of its body, but not armor that it wears.
+- **What it does to you** is the most without a critical hit, before the player's armor, protections and resistances. Its own spells to
+  strengthen itself aren't counted.
+- The chance of a drop follows `trophy_drop_rate`. For random loot, the page only says the tier.
+- The quests are some that need it, not always all.
+
+### Players find out what works against them, and where they are
+
+**What works against it** and **Where it is** (the map and the dungeons) stay hidden, and so do the chances of **What it carries**, until enough players have assessed the creature: they examine one in the game, with Assess Creature trained,
+and succeed. Each account counts once for each creature. The game tells players how many are still missing. The server doesn't send any of this
+before that, so they can't be found in the website. Once shown, they stay. The rest of the page is always there.
+
+The journal and the map still show where the steps of a quest are, also for a creature that has to be defeated for one.
+
+| Setting | What it does | At first |
+|---|---|---|
+| `/modifydouble creature_reveal_share` | The part of the active accounts that it takes, always at least one. 0.1 is 10%, 0 shows everything | 0.1 |
+| `/modifylong creature_reveal_days` | Accounts that have logged in within this many days are active | 30 |
+
+`/creaturestudy <name>` shows how far it is. `/creaturestudy reveal <name>` shows it at once, for creatures that are nearly impossible to assess, and
+`/creaturestudy hide <name>` starts over.
+
 ## Where the steps of a quest are
 
 The journal shows for each step who or what it needs, with coordinates, the nearest town, and the way into a dungeon. The server finds this out

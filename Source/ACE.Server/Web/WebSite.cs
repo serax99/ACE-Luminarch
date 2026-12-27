@@ -295,6 +295,12 @@ namespace ACE.Server.Web
                 }
             });
 
+            // all creatures, and one of them. The same for everybody
+            site.MapGet("/api/creatures", () => ForCreatures(all => Results.Json(new { ok = true, creatures = all.Rows.Select(r => CreatureStudies.Get(r.Name).Revealed ? r : r with { Weapon = null, Spell = null }) })));
+            site.MapGet("/api/creature", (string name) => ForCreatures(all => all.Creatures.TryGetValue(name ?? "", out var creature)
+                ? Show(creature)
+                : Results.Json(new { ok = false, text = "There is no such creature." })));
+
             site.MapGet("/api/suit", (HttpContext context, uint? character, bool? market) => ForUser(context, async user =>
             {
                 if (!Suits.IsEnabled)
@@ -359,6 +365,32 @@ namespace ACE.Server.Web
             }
 
             return user == null ? Results.StatusCode(StatusCodes.Status401Unauthorized) : await action(user);
+        }
+
+        private static IResult Show(Bestiary.Creature creature)
+        {
+            var study = CreatureStudies.Get(creature.Name);
+
+            // nobody should find it by looking at what the website gets
+            if (!study.Revealed)
+                creature = Bestiary.WithoutSecrets(creature);
+
+            return Results.Json(new { ok = true, creature, study });
+        }
+
+        private static async Task<IResult> ForCreatures(Func<Bestiary, IResult> action)
+        {
+            try
+            {
+                if (await WorldPlacesLoader.GetCreatures() is { } all)
+                    return action(all);
+            }
+            catch (Exception)
+            {
+                // it is in the log already
+            }
+
+            return Results.Json(new { ok = false, text = "The creatures aren't available at the moment." });
         }
 
         private static IResult Answer((bool Ok, string Text) result) => Results.Json(new { ok = result.Ok, text = result.Text });

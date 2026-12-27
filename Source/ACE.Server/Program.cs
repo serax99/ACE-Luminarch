@@ -226,6 +226,7 @@ namespace ACE.Server
             LevelCap.Initialize(); // Luminarch: level cap
             Market.Initialize(); // Luminarch: market
             QuestBonus.Initialize(GetContentFolder()); // Luminarch: quest bonus
+            CreatureStudies.Initialize(); // Luminarch: website
 
             log.LogInformation("Initializing GuidManager...");
             GuidManager.Initialize();
