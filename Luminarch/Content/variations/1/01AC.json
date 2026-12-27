@@ -2,7 +2,6 @@
   "randomEncounters": false,
   "objects": [
     {"wcid":509,"name":"Life Stone","cell":"01AC0149","position":[59.8689,-20.3591,6],"rotation":[0.999657,0,0,-0.026177]},
-    {"wcid":42852,"name":"Portal to Town Network","cell":"01AC0104","position":[-1.19449,-21.1181,0.437001],"rotation":[0.707107,0,0,0.707107]},
     {"wcid":4500000,"name":"Arcane Guardian","cell":"01AC010C","position":[6.33861,-23.6227,0.0065006],"rotation":[0.939693,0,0,-0.34202]},
     {"wcid":4500002,"name":"Market Post","cell":"01AC011F","position":[41.6728,-15.041,1.305],"rotation":[1,0,0,0]},
     {"wcid":4500003,"name":"Market Wall","cell":"01AC011F","position":[40.4142,-15.041,0.345],"rotation":[1,0,0,0]},
@@ -36,6 +35,15 @@
     {"wcid":278,"name":"Door","cell":"01AC0132","position":[60.0025,-24.749,0.005],"rotation":[1,0,0,0]},
     {"wcid":278,"name":"Door","cell":"01AC0130","position":[64.7461,-19.995,0.005],"rotation":[0.707107,0,0,-0.707107]},
     {"wcid":4500006,"name":"Grevok the Weapons Master","cell":"01AC011F","position":[39.7802,-15.4513,0.00899982],"rotation":[-0.999683,0,0,0.0251848]},
-    {"wcid":4500007,"name":"Aun Tahirua the Elder Shaman","cell":"01AC011F","position":[38.0064,-15.4313,0.00624979],"rotation":[-0.999683,0,0,0.0251848]}
+    {"wcid":4500007,"name":"Aun Tahirua the Elder Shaman","cell":"01AC011F","position":[38.0064,-15.4313,0.00624979],"rotation":[-0.999683,0,0,0.0251848]},
+    {"wcid":53385,"name":"Professor of Void Magic","cell":"01AC0118","position":[26.519,-26.5203,0.00500005],"rotation":[-0.380362,0,0,0.924838]},
+    {"wcid":53381,"name":"Professor of War Magic","cell":"01AC0118","position":[26.5328,-28.5078,0.0049997],"rotation":[-0.688018,0,0,0.725694]},
+    {"wcid":53384,"name":"Professor of Life Magic","cell":"01AC0118","position":[32.3073,-27.1217,0.00499994],"rotation":[-0.584816,0,0,-0.811166]},
+    {"wcid":48720,"name":"Crystal","cell":"01AC0118","position":[32.4547,-29.2831,0.975],"rotation":[-0.689663,0,0,-0.72413]},
+    {"wcid":24063,"name":"Decorative Bronze Statue ","cell":"01AC0118","position":[26.654,-33.8807,0.0203001],"rotation":[0.382683,0,0,0.92388]},
+    {"wcid":42852,"name":"Portal to Town Network","cell":"01AC0104","position":[-1.71827,-21.2793,0.198001],"rotation":[-0.773159,0,0,0.634212]},
+    {"wcid":53382,"name":"Professor of Creature Magic","cell":"01AC0118","position":[28.9979,-31.673,0.00499994],"rotation":[0.981999,0,0,-0.188887]},
+    {"wcid":53383,"name":"Professor of Item Magic","cell":"01AC0118","position":[31.0497,-31.7323,0.00499994],"rotation":[0.982942,0,0,0.183918]},
+    {"wcid":72954,"name":"Open Book","cell":"01AC0118","position":[32.3797,-29.8855,0.972],"rotation":[0.885446,0,0,0.464742]}
   ]
 }

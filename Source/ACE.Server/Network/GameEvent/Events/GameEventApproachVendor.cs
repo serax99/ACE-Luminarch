@@ -2,6 +2,7 @@ using System;
 
 using ACE.Database;
 using ACE.Entity.Models;
+using ACE.Server.Managers;
 using ACE.Server.WorldObjects;
 
 namespace ACE.Server.Network.GameEvent.Events
@@ -45,12 +46,15 @@ namespace ACE.Server.Network.GameEvent.Events
                 Writer.WriteString16L(string.Empty);
             }
 
-            var numItems = vendor.ItemsForSaleCount; // Luminarch: vault
+            var known = Lessons.GetKnown(vendor, session.Player); // Luminarch: lessons
+            var numItems = vendor.ItemsForSaleCount - known.Count; // Luminarch: vault
 
             Writer.Write(numItems);
 
             vendor.forEachItem((obj) =>
             {
+                if (known.Contains(obj.Guid)) return; // Luminarch: lessons
+
                 int stackSize = obj.VendorShopCreateListStackSize ?? obj.StackSize ?? 1; // -1 = unlimited supply
 
                 // packed value: (stackSize & 0xFFFFFF) | (pwdType << 24)

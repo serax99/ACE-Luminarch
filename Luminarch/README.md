@@ -9,6 +9,7 @@ its own documents and scripts. Everything outside it follows upstream unless lis
 - [ACHIEVEMENTS.md](ACHIEVEMENTS.md): ranks from Lead to Platinum for quests, experience, kills and money, and milestones with rewards, with `/ach`
 - [BANK.md](BANK.md): one bank for all characters of an account
 - [BUFF-BOT.md](BUFF-BOT.md): an NPC that casts buffs for the character's level
+- [LESSONS.md](LESSONS.md): the Professors of Magic sell whole levels of spells
 - [LUMINANCE.md](LUMINANCE.md): what monsters of the original game give
 - [LEVELS.md](LEVELS.md): levels above 275
 - [ENLIGHTENMENT.md](ENLIGHTENMENT.md): giving up the level for lasting bonuses with `/enl`

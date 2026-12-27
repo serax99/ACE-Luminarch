@@ -169,6 +169,8 @@ namespace ACE.Server.WorldObjects
 
             wo.VendorShopCreateListStackSize = stackSize ?? -1;
 
+            Lessons.Prepare(wo); // Luminarch: lessons
+
             DefaultItemsForSale.Add(wo.Guid, wo);
         }
 
@@ -289,6 +291,7 @@ namespace ACE.Server.WorldObjects
             RotUniques();
 
             player.Session.Network.EnqueueSend(new GameEventApproachVendor(player.Session, this, altCurrencySpent));
+            Lessons.TellIfNothingIsLeft(this, player); // Luminarch: lessons
 
             var rotateTime = Rotate(player); // vendor rotates to player
 
@@ -473,6 +476,9 @@ namespace ACE.Server.WorldObjects
                         player.SendTransientError($"Invalid amount");
                         return false;
                     }
+
+                    if (!Lessons.CanBuy(defaultItemForSale, player)) // Luminarch: lessons
+                        return false;
 
                     itemProfile.WeenieClassId = defaultItemForSale.WeenieClassId;
                     itemProfile.Palette = defaultItemForSale.PaletteTemplate;
@@ -688,6 +694,13 @@ namespace ACE.Server.WorldObjects
 
         public void ApplyService(WorldObject item, Player target)
         {
+            if (Lessons.IsLesson(item)) // Luminarch: lessons
+            {
+                Lessons.Teach(item, target);
+                NumServicesSold++;
+                return;
+            }
+
             // verify -- players purchasing multiple services in 1 transaction, and IsBusy state?
             var spell = new Spell(item.SpellDID ?? 0);
 
