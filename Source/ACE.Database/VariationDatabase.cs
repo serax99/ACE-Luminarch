@@ -147,6 +147,41 @@ namespace ACE.Database
             return context.VariationLandblock.AsNoTracking().OrderBy(l => l.Variation).ThenBy(l => l.Landblock).ToList();
         }
 
+        // The files with the same content, see VariationFiles. The hash is of what the file and the database had in common when they were last compared.
+
+        public static List<string> GetFileNames()
+        {
+            using var context = new ShardDbContext();
+
+            return context.VariationFile.AsNoTracking().Select(f => f.Name).ToList();
+        }
+
+        /// <returns>null if the file isn't known</returns>
+        public static string GetFileHash(string name)
+        {
+            using var context = new ShardDbContext();
+
+            return context.VariationFile.AsNoTracking().FirstOrDefault(f => f.Name == name)?.Hash;
+        }
+
+        /// <param name="hash">null if there is no such file any more</param>
+        public static void SetFileHash(string name, string hash)
+        {
+            using var context = new ShardDbContext();
+
+            if (hash == null)
+                context.Database.ExecuteSql($"DELETE FROM variation_file WHERE name = {name}");
+            else
+                context.Database.ExecuteSql($"REPLACE INTO variation_file (name, hash) VALUES ({name}, {hash})");
+        }
+
+        public static void ForgetFiles()
+        {
+            using var context = new ShardDbContext();
+
+            context.VariationFile.ExecuteDelete();
+        }
+
         public static List<VariationPortal> GetPortals()
         {
             using var context = new ShardDbContext();

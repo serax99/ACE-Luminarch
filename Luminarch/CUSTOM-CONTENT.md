@@ -36,8 +36,28 @@ and class name everywhere in the file.
 
 **Placed objects:** as long as you only place and change our own objects, they are saved alone, in a file such as `A9B4-custom.sql`. If you move, remove or link one of
 ACE's objects, all of that landblock is saved in `A9B4.sql`, and from then on ACE's changes there are lost. The game tells you when that happens.
-Objects in variations are not saved here, but in the shard database.
-So is the variation a portal leads to, by the portal's number. If that number changes, set it again with `@variation portal`.
+
+## What is built in variations
+
+`Content/variations` has one file for each landblock with its own objects in a variation. `1/01AC.json` is landblock 01AC in variation 1. `portals.json` has the portals
+of the normal world that lead to a variation or ask for a milestone. The server writes these files itself, at every change with `@createinst`, `@removeinst`, `@nudge`,
+`@rotate`, `@variation` or `@achadmin portal`. **You only need to commit them.**
+
+At every start the server compares the files with its database:
+
+| What has changed since the last time | What happens |
+|---|---|
+| The file, by hand or from Git | It is loaded |
+| The file is gone | That landblock has the objects of the normal world again |
+| The database, because the file could not be written | The file is written |
+| Both | The file is loaded. What was in the database is kept next to it, in a file that ends in `.old` |
+| The whole `variations` folder is gone | Nothing is lost: all files are written again |
+
+- **A file with a mistake** is not loaded, and the database stays as it was. The log then has a line with `Variations` and the reason. The next change there in the game
+  writes the file anew, and keeps the one with the mistake as `.old`.
+- **Stop the server before you change a file.** A change in the game replaces the whole file.
+- **Names** in a file are only for the reader. An object that others link to has an `id`, and they have it in their `links`.
+- **A portal of the normal world** is known by its number. If that number changes, set the portal again with `@variation portal` or `@achadmin portal`.
 
 **Deleting a file** doesn't delete its content from the database. That happens at the next `install`, which can be of the same release.
 
@@ -74,7 +94,7 @@ in the folder of the setting `content_folder`, which is `Content` next to `ACE.S
 
 ## Code
 
-`CustomContent`, `CustomContentEditing`, `Program_CustomContent` and `CustomContentTests` are ours. The edits to ACE's files are marked `// Luminarch: custom content`.
+`CustomContent`, `CustomContentEditing`, `Program_CustomContent` and `CustomContentTests` are ours. So are `VariationFiles` and `VariationFilesTests`, for the files of variations. The edits to ACE's files are marked `// Luminarch: custom content`.
 
 The update builds the new world in databases of its own: `ace_world_next` is ACE's release, and `ace_world_new` has our files too. It compares them with the live world and with
 `ace_world_base`, ACE's release as it was at the last install. A conflict is anything that differs both between the two releases and between ACE's new release and ours.

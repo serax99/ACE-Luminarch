@@ -142,6 +142,8 @@ namespace ACE.Server.Command.Handlers
                 else
                     VariationDatabase.Remove(landblock.Id.Landblock, landblock.Variation);
 
+                VariationEditing.SaveFile(session, landblock.Id.Landblock, landblock.Variation);
+
                 DeveloperCommands.HandleReloadLandblocks(session);
             });
 

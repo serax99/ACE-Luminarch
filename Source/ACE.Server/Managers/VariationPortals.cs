@@ -50,6 +50,8 @@ namespace ACE.Server.Managers
                 normalWorld.Value[portal.Guid.Full] = (portal.WeenieClassId, variation.Value);
             else
                 normalWorld.Value.TryRemove(portal.Guid.Full, out _);
+
+            VariationFiles.SavePortals();
         }
 
         /// <summary>
@@ -57,11 +59,16 @@ namespace ACE.Server.Managers
         /// </summary>
         public static void RemoveMissing(ushort landblock, List<LandblockInstance> instances)
         {
-            foreach (var (guid, saved) in normalWorld.Value.Where(p => (ushort)(p.Key >> 12) == landblock && instances.All(i => i.Guid != p.Key)))
+            var missing = normalWorld.Value.Where(p => (ushort)(p.Key >> 12) == landblock && instances.All(i => i.Guid != p.Key)).ToList();
+
+            foreach (var (guid, saved) in missing)
             {
                 VariationDatabase.SetPortal(guid, saved.WeenieClassId, null);
                 normalWorld.Value.TryRemove(guid, out _);
             }
+
+            if (missing.Count > 0)
+                VariationFiles.SavePortals();
         }
     }
 }

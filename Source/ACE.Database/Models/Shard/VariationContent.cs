@@ -68,6 +68,16 @@ public class VariationPortal
     public int Variation { get; set; }
 }
 
+/// <summary>
+/// A file with content of variations, as it was when it had the same as the database. Added by 2026-12-26-14-Luminarch-Variation-Files.sql
+/// </summary>
+public class VariationFile
+{
+    public string Name { get; set; }
+
+    public string Hash { get; set; }
+}
+
 public partial class ShardDbContext
 {
     public virtual DbSet<VariationLandblock> VariationLandblock { get; set; }
@@ -78,8 +88,18 @@ public partial class ShardDbContext
 
     public virtual DbSet<VariationPortal> VariationPortal { get; set; }
 
+    public virtual DbSet<VariationFile> VariationFile { get; set; }
+
     private static void CreateVariationModels(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<VariationFile>(entity =>
+        {
+            entity.ToTable("variation_file");
+            entity.HasKey(e => e.Name);
+            entity.Property(e => e.Name).HasColumnName("name").HasMaxLength(32);
+            entity.Property(e => e.Hash).HasColumnName("hash").HasMaxLength(64);
+        });
+
         modelBuilder.Entity<VariationLandblock>(entity =>
         {
             entity.ToTable("variation_landblock");

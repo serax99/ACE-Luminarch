@@ -112,6 +112,7 @@ namespace ACE.Server.Command.Handlers
             }
 
             VariationDatabase.Save(landblockId, variation, instances, landblock.SpawnsEncounters);
+            SaveFile(session, landblockId, variation);
 
             if (!landblock.HasOwnInstances)
             {
@@ -120,6 +121,17 @@ namespace ACE.Server.Command.Handlers
             }
 
             return true;
+        }
+
+        /// <summary>
+        /// Writes the file of a landblock after a change in the database, and tells the player if that fails
+        /// </summary>
+        public static void SaveFile(Session session, ushort landblock, int variation)
+        {
+            var problem = VariationFiles.Save(landblock, variation);
+
+            if (problem != null)
+                Tell(session, $"This change is in the database, but its file could not be written: {problem} The server tries again with the next change here, and when it starts.");
         }
 
         /// <summary>

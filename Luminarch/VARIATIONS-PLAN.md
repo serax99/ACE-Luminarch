@@ -120,7 +120,7 @@ Limits:
 
 - `/addenc` and `/removeenc` are refused in a variation. Random encounters are all those of the normal world, or none.
 - Houses and their parts can't be placed in a variation.
-- Objects in a variation are only in the shard database. ACE also writes a `.sql` file for each change to the normal world, but not here.
+- Each change is also written to a file in `Content/variations`, for Git. See [CUSTOM-CONTENT.md](CUSTOM-CONTENT.md).
 
 ### Where portals lead
 
@@ -174,6 +174,7 @@ ACE's world update recreates the world database, so nothing of ours can live the
 | Those objects, and the links between them | Shard tables `variation_landblock_instance` and `variation_landblock_instance_link` |
 | Portals of the normal world that lead to a variation | Shard table `variation_portal` |
 | Private runs that are open, and their exits | Shard table `variation_run` |
+| What was the same in the files of `Content/variations` and in these tables | Shard table `variation_file` |
 
 The server adds the column itself at startup, from `Database/Updates/Shard`. It came earlier than planned: without it, an item
 dropped in a variation would also have appeared in the normal world, as a duplicate.

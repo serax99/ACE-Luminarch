@@ -360,6 +360,113 @@ namespace ACE.Server.Tests.Luminarch
             }
         }
 
+        /// <summary>
+        /// Goes through everything that can happen to a file and to the database between two starts of the server
+        /// </summary>
+        [TestMethod]
+        public void FilesAndTheDatabaseStayTheSame()
+        {
+            const int variation = 90;
+
+            var root = System.IO.Directory.CreateTempSubdirectory("luminarch").FullName;
+            var folder = System.IO.Path.Combine(root, "variations");
+            var file = System.IO.Path.Combine(folder, "90", "8A02.json");
+            var portals = System.IO.Path.Combine(folder, "portals.json");
+
+            void Start() => VariationFiles.Initialize(root);
+            string Read(string f) => System.IO.File.ReadAllText(f);
+            void Edit(string f, string from, string to) { StringAssert.Contains(Read(f), from); System.IO.File.WriteAllText(f, Read(f).Replace(from, to)); }
+            VariationDatabase.Content Saved() => VariationDatabase.Get(Dungeon, variation);
+            void Build(bool encounters) => VariationDatabase.Save(Dungeon, variation, VariationInstances.Copy(DatabaseManager.World.GetCachedInstancesByLandblock(Dungeon)), encounters);
+
+            try
+            {
+                // built before there were files: they are written, and the database keeps what it has
+                Build(true);
+                VariationDatabase.SetPortal(0x7A9B4FF0, 1, 3);
+                AchievementDatabase.SetPortal(0x7A9B4FF0, 1, "milestone-4");
+                var built = Describe(Saved().Instances);
+                Start();
+                CollectionAssert.AreEqual(built, Describe(Saved().Instances));
+                CollectionAssert.AreEqual(built, Describe(((VariationDatabase.Content)VariationFiles.Parse("90/8A02", Read(file))).Instances));
+                StringAssert.Contains(Read(portals), "\"variation\":3,\"milestone\":\"milestone-4\"");
+                var first = Read(file);
+
+                // nothing has changed
+                Start();
+                Assert.AreEqual(first, Read(file));
+
+                // a file changed, as by Git
+                Edit(file, "\"randomEncounters\": true", "\"randomEncounters\": false");
+                Edit(portals, "\"variation\":3", "\"variation\":5");
+                Start();
+                Assert.IsFalse(Saved().Encounters);
+                Assert.AreEqual(5, VariationDatabase.GetPortals().Single(p => p.Guid == 0x7A9B4FF0).Variation);
+
+                // a change in the game
+                Build(true);
+                Assert.IsNull(VariationFiles.Save(Dungeon, variation));
+                StringAssert.Contains(Read(file), "\"randomEncounters\": true");
+
+                // one that didn't get into its file
+                Build(false);
+                Start();
+                StringAssert.Contains(Read(file), "\"randomEncounters\": false");
+                Assert.IsFalse(System.IO.File.Exists(file + ".old"));
+
+                // a mistake in the file: the database stays, and so does the file until something is changed in the game
+                var good = Read(file);
+                System.IO.File.WriteAllText(file, "{ oops");
+                Start();
+                CollectionAssert.AreEqual(built, Describe(Saved().Instances));
+                Assert.AreEqual("{ oops", Read(file));
+                Build(true);
+                Assert.IsNull(VariationFiles.Save(Dungeon, variation));
+                Assert.AreEqual("{ oops", Read(file + ".old"));
+                Assert.AreEqual(first, Read(file));
+
+                // both changed: at a start the file counts, and the other is kept
+                Build(false);
+                System.IO.File.WriteAllText(file, VariationFiles.ToText(new VariationDatabase.Content([], true), true));
+                Start();
+                Assert.IsEmpty(Saved().Instances);
+                Assert.AreEqual(good, Read(file + ".old"));
+
+                // the whole folder is missing: nothing is lost
+                System.IO.Directory.Delete(folder, true);
+                Start();
+                Assert.IsNotNull(Saved());
+                Assert.IsTrue(System.IO.File.Exists(file));
+
+                // a file taken away
+                System.IO.File.Delete(file);
+                System.IO.File.Delete(portals);
+                Start();
+                Assert.IsNull(Saved());
+                Assert.IsFalse(VariationDatabase.GetPortals().Any(p => p.Guid == 0x7A9B4FF0));
+                Assert.IsFalse(AchievementDatabase.GetPortals().Any(p => p.Guid == 0x7A9B4FF0));
+
+                // a new file from somebody else, and a reset in the game
+                System.IO.File.WriteAllText(file, first);
+                Start();
+                CollectionAssert.AreEqual(built, Describe(Saved().Instances));
+                VariationDatabase.Remove(Dungeon, variation);
+                Assert.IsNull(VariationFiles.Save(Dungeon, variation));
+                Assert.IsFalse(System.IO.File.Exists(file));
+                Start();
+                Assert.IsNull(Saved());
+            }
+            finally
+            {
+                VariationFiles.Initialize(null);
+                VariationDatabase.Remove(Dungeon, variation);
+                VariationDatabase.SetPortal(0x7A9B4FF0, 1, null);
+                AchievementDatabase.SetPortal(0x7A9B4FF0, 1, null);
+                VariationDatabase.ForgetFiles();
+                System.IO.Directory.Delete(root, true);
+            }
+        }
+
         [TestMethod]
         public void APortalAsksForItsMilestone()
         {
