@@ -44,6 +44,8 @@
     {"wcid":42852,"name":"Portal to Town Network","cell":"01AC0104","position":[-1.71827,-21.2793,0.198001],"rotation":[-0.773159,0,0,0.634212]},
     {"wcid":53382,"name":"Professor of Creature Magic","cell":"01AC0118","position":[28.9979,-31.673,0.00499994],"rotation":[0.981999,0,0,-0.188887]},
     {"wcid":53383,"name":"Professor of Item Magic","cell":"01AC0118","position":[31.0497,-31.7323,0.00499994],"rotation":[0.982942,0,0,0.183918]},
-    {"wcid":72954,"name":"Open Book","cell":"01AC0118","position":[32.3797,-29.8855,0.972],"rotation":[0.885446,0,0,0.464742]}
+    {"wcid":72954,"name":"Open Book","cell":"01AC0118","position":[32.3797,-29.8855,0.972],"rotation":[0.885446,0,0,0.464742]},
+    {"wcid":4500008,"name":"Rafiq al-Nadim","cell":"01AC011B","position":[41.7714,1.75335,0.00500005],"rotation":[0.16795,0,0,0.985795]},
+    {"wcid":4500009,"name":"Edric Thornwell","cell":"01AC011B","position":[42.5442,-2.71307,0.005],"rotation":[0.919134,0,0,0.393946]}
   ]
 }

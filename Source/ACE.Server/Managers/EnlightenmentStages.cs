@@ -46,6 +46,19 @@ namespace ACE.Server.Managers
             stages = null;
         }
 
+        /// <summary>
+        /// Changes one stage, and with it those after it that had the same until now
+        /// </summary>
+        /// <param name="get">What is changed</param>
+        /// <returns>The stages to save</returns>
+        public static List<EnlightenmentStage> Change<T>(IReadOnlyList<EnlightenmentStage> stages, int first, Func<EnlightenmentStage, T> get, Func<EnlightenmentStage, EnlightenmentStage> change)
+        {
+            var before = Find(stages, first) ?? stages[0];
+            var later = stages.Where(s => s.First > first).TakeWhile(s => EqualityComparer<T>.Default.Equals(get(s), get(before)));
+
+            return later.Prepend(before with { First = first }).Select(change).ToList();
+        }
+
         /// <returns>The stage an enlightenment belongs to, or null if there is none</returns>
         public static EnlightenmentStage Find(IReadOnlyList<EnlightenmentStage> stages, int enlightenment) => stages.LastOrDefault(s => s.First <= enlightenment);
 

@@ -21,14 +21,37 @@ namespace ACE.Server.Tests.Luminarch
         private const EnchantmentTypeFlags SkillAdd = EnchantmentTypeFlags.Skill | EnchantmentTypeFlags.Additive;
         private const EnchantmentTypeFlags Armor = EnchantmentTypeFlags.BodyArmorValue | EnchantmentTypeFlags.Additive;
 
-        private static readonly AugmentTerms terms = new("War", 100, 10, 50, 1);
+        private static readonly AugmentTerms terms = new("War", 100, 1, 50, 1, 10);
 
         [TestMethod]
-        public void EachOneCostsAStepMore()
+        public void LaterOnesCostMore()
         {
-            Assert.AreEqual(100L, Augments.GetPrice(terms, 0, 1));
-            Assert.AreEqual(150L, Augments.GetPrice(terms, 5, 1));
-            Assert.AreEqual(Enumerable.Range(5, 10).Sum(n => Augments.GetPrice(terms, n, 1)), Augments.GetPrice(terms, 5, 10));
+            Assert.AreEqual(new AugmentPrice(1, 100, 0), Augments.GetPrice(terms, 0, 1));
+            Assert.AreEqual(new AugmentPrice(1, 600, 0), Augments.GetPrice(terms, 5, 1));
+            Assert.AreEqual(new AugmentPrice(3, 2100, 0), Augments.GetPrice(terms, 9, 2));
+            Assert.AreEqual(Enumerable.Range(5, 10).Sum(n => Augments.GetPrice(terms, n, 1).Luminance), Augments.GetPrice(terms, 5, 10).Luminance);
+        }
+
+        [TestMethod]
+        [DataRow(1, 1, 50_000L)]
+        [DataRow(2, 1, 119_000L)]
+        [DataRow(100, 1, 15_800_000L)]
+        [DataRow(101, 1, 16_000_000L)]
+        [DataRow(2000, 1, 669_000_000L)]
+        public void TheCurveMakesLaterOnesDearer(int number, int gems, long luminance)
+        {
+            Assert.AreEqual(new AugmentPrice(gems, luminance, 0), Augments.GetPrice(new("War", 50_000, 1.25, 4000, 1), number - 1, 1));
+        }
+
+        [TestMethod]
+        public void RadianceStartsLate()
+        {
+            var late = terms with { Max = 4000, Radiance = 5, RadianceFrom = 1000 };
+
+            Assert.AreEqual(0L, Augments.GetPrice(late, 999, 1).Radiance);
+            Assert.AreEqual(5L, Augments.GetPrice(late, 1000, 1).Radiance);
+            Assert.AreEqual(15L, Augments.GetPrice(late, 999, 3).Radiance);
+            Assert.AreEqual(5000L, Augments.GetPrice(late, 1999, 1).Radiance);
         }
 
         [TestMethod]
@@ -40,7 +63,19 @@ namespace ACE.Server.Tests.Luminarch
             Assert.IsNull(Augments.GetPrice(terms, 0, 0));
             Assert.IsNull(Augments.GetPrice(terms, 0, -5));
             Assert.IsNull(Augments.GetPrice(null, 0, 1));
-            Assert.IsNull(Augments.GetPrice(terms with { Step = long.MaxValue }, 5, 10), "more than a long");
+            Assert.IsNull(Augments.GetPrice(terms with { Cost = long.MaxValue }, 5, 10), "more than a long");
+            Assert.IsNull(Augments.GetPrice(new("War", long.MaxValue, Augments.HighestCurve, Augments.HighestMax, 1), Augments.HighestMax - 100, 100), "far more than a long");
+            Assert.AreEqual(10, Augments.GetPrice(terms with { GemStep = 0 }, 20, 10).Gems);
+        }
+
+        [TestMethod]
+        public void EveryOneHasItsGem()
+        {
+            foreach (var augment in Augments.All)
+                Assert.AreEqual(augment, Augments.FromGem(Augments.GetGem(augment)));
+
+            Assert.IsNull(Augments.FromGem(4500100));
+            Assert.IsNull(Augments.FromGem(Augments.GetGem(Augments.All[^1]) + 1));
         }
 
         [TestMethod]
@@ -107,6 +142,17 @@ namespace ACE.Server.Tests.Luminarch
             Assert.AreEqual(1, Top(Spell(1, 300, strong, -60), Spell(2, 300, weak, 0)).SpellId);
             Assert.AreEqual(2, Top(Spell(1, 300, weak, -60), Spell(2, 300, weak, 0)).SpellId, "as in ACE if both are the same");
             Assert.AreEqual(2, Top(Spell(1, 300, strong, 0), Spell(2, 350, weak, -60)).SpellId, "the more powerful spell still wins");
+        }
+
+        [TestMethod]
+        [DataRow(100, 4.1f, -325f)]
+        [DataRow(1000, 6.4026f, -555.26f)]
+        [DataRow(2000, 7.0957f, -624.57f)]
+        public void WeakeningEnemiesGainsLessAndLess(int points, float vulnerability, float imperil)
+        {
+            Assert.AreEqual(vulnerability, Augments.GetStrength(MagicSchool.LifeMagic, FloatMultiply, (uint)PropertyFloat.ResistFire, false, false, 3.1f, points), 0.001);
+            Assert.AreEqual(imperil, Augments.GetStrength(MagicSchool.LifeMagic, Armor, 0, false, false, -225, points), 0.01);
+            Assert.AreEqual(250f + points, Augments.GetStrength(MagicSchool.LifeMagic, Armor, 0, true, true, 250, points), 0.01, "one's own armor isn't limited");
         }
 
         [TestMethod]

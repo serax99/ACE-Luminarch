@@ -7,6 +7,7 @@ using ACE.Entity.Enum.Properties;
 using ACE.Entity.Models;
 using ACE.Server.Entity;
 using ACE.Server.Factories;
+using ACE.Server.Managers;
 using ACE.Server.Network.GameEvent.Events;
 using ACE.Server.Network.GameMessages.Messages;
 using ACE.Server.Physics;
@@ -63,6 +64,13 @@ namespace ACE.Server.WorldObjects
             if (player.IsJumping)
             {
                 player.SendWeenieError(WeenieError.YouCantDoThatWhileInTheAir);
+                return;
+            }
+
+            // Luminarch: augmentations
+            if (Augments.FromGem(WeenieClassId) is { } augment)
+            {
+                player.AskToRaiseAugment(augment, 1);
                 return;
             }
 

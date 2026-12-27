@@ -38,6 +38,11 @@ namespace ACE.Server.Managers
         public const string Pyreals = "pyreals";
         public const string Luminance = "luminance";
 
+        /// <summary>
+        /// What comes above luminance. It only exists in the bank, and the client doesn't know it
+        /// </summary>
+        public const string Radiance = "radiance";
+
         private class Account
         {
             public Dictionary<string, long> Balances;
@@ -218,7 +223,7 @@ namespace ACE.Server.Managers
             }
         }
 
-        public static List<string> GetCurrencies() => GetItems().Values.Distinct().Order().Prepend(Luminance).Prepend(Pyreals).ToList();
+        public static List<string> GetCurrencies() => GetItems().Values.Distinct().Order().Prepend(Radiance).Prepend(Luminance).Prepend(Pyreals).ToList();
 
         /// <summary>
         /// Finds a currency by its name, or by the start of it if no other starts the same.

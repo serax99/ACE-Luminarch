@@ -36,8 +36,14 @@ namespace ACE.Server.WorldObjects
             if (stage.GetLuminance(enlightenment) is > 0 and var luminance)
                 needs.Add(($"{luminance:N0} luminance, with you or in the bank", (Int128)(AvailableLuminance ?? 0) + GetBanked(Bank.Luminance) >= luminance));
 
+            if (stage.GetRadiance(enlightenment) is > 0 and var radiance)
+                needs.Add(($"{radiance:N0} {Bank.Radiance}, in the bank", GetBanked(Bank.Radiance) >= radiance));
+
             if (stage.GetItemCount(enlightenment) is > 0 and var count)
                 needs.Add(($"{count:N0} x {GetItemName(stage.Item.Value)}, with you or in the bank", GetPayable(stage.Item.Value) >= count));
+
+            if (stage.QuestPoints > 0)
+                needs.Add(($"{stage.QuestPoints:N0} quest points, you have {QuestBonusPoints:N0}", QuestBonusPoints >= stage.QuestPoints));
 
             if (stage.Quest != null)
                 needs.Add(($"The quest {stage.Quest}", QuestManager.GetCurrentSolves(stage.Quest) > 0));
@@ -181,6 +187,9 @@ namespace ACE.Server.WorldObjects
 
             if (luminance > ownLuminance)
                 changes.Add(new BankChange(BankAccountId, Bank.Luminance, ownLuminance - luminance, detail));
+
+            if (stage.GetRadiance(enlightenment) is > 0 and var radiance)
+                changes.Add(new BankChange(BankAccountId, Bank.Radiance, -radiance, detail));
 
             if (count > ownCount)
             {

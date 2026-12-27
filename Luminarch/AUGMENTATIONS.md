@@ -1,23 +1,26 @@
-# Luminance augmentations
+# Augmentations
 
-Players buy 13 augmentations with luminance, as many as they like. The idea comes from Infinite Leaftide. They come on top of ACE's own augmentations and
+Players raise 13 augmentations with gems and luminance. The idea comes from Infinite Leaftide. They come on top of ACE's own augmentations and
 luminance auras, which stay as they are.
 
 ## How it works
 
+1. **Rafiq al-Nadim** (4500008) sells Luminarch Coins for **4 MMDs** each, which is a million pyreals. What a player doesn't carry in notes comes from the bank.
+2. **Edric Thornwell** (4500009) sells the gems for **2 to 25 coins** each, see [Costs](#costs). Coins in the bank count too.
+3. Using a gem says what the next augmentation costs, and asks before taking it. The luminance comes from the bank.
+
 | Command | What it does |
 |---|---|
 | `/aug` or `/augs` | Shows what the character has, what each one does and what the next one costs |
-| `/aug war 10` | Buys 10 War augmentations, after asking. Up to 100 at once |
+| `/aug war 10` | Raises War by 10, after asking. Up to 100 at once |
 
-The cost is paid from the luminance the character carries first, then from the bank. The first three letters of a name are enough if no other name starts
-with them.
+The first three letters of a name are enough if no other name starts with them. Gems have to be in the packs, not in the bank.
 
 | Name | What each one does |
 |---|---|
 | Creature | +1 to the attributes and skills that creature spells raise, or lower for enemies |
 | Item | On gear: +1 armor from Impenetrability, and +1% from banes. On oneself: +0.5 damage from Blood Drinker, +0.5% from Spirit Drinker, 1 speed from Swift Killer, +1% from Hermetic Link, and up to +1% from Heart Seeker and Defender |
-| Life | +1 armor, better protection, faster regeneration, +1 to heals, harms and drains. For enemies: -1 armor and +1% vulnerability |
+| Life | +1 armor, better protection, faster regeneration, +1 to heals, harms and drains. For enemies: -1 armor and +1% vulnerability, and less after 100 |
 | War, Void | +1 damage for each hit of a spell, before anything multiplies it. Void also adds 0.01 to each tick of damage over time |
 | Melee, Missile | +1 damage for each hit, before anything multiplies it |
 | Summon | Summoned creatures get +1 to all attributes and +1 damage when they are summoned |
@@ -27,6 +30,9 @@ with them.
 
 - **Spells on other players** aren't stronger, and neither are spells that gear casts.
 - **Heart Seeker and Defender** gain less after 100 augmentations, down to 0.1% each.
+- **Weakening enemies** with Imperil and vulnerabilities gains less and less after 100 Life augmentations: 1,000 count as 330, and 2,000 as 400. Otherwise
+  Imperil would take armor so far below zero that nothing could survive a hit. One's own armor, heals and drains aren't limited.
+- **Banes** hardly gain anything, as ACE caps the protection of a piece of armor against an element at 2, and good banes reach that alone.
 - **Protection** comes ever closer to 25 points more, but never makes anybody immune.
 - **After buying Creature, Item or Life**, players cast their spells again to get the better ones.
 - **They are kept through enlightenment**, both with `/enl` and at ACE's own font.
@@ -34,35 +40,102 @@ with them.
 
 ## Costs
 
-The first one costs 100,000 luminance, and each one after that 100,000 more. Specialize starts at 1 million and rises by 1 million. Together, 10 of a kind cost
-5.5 million, 100 cost 505 million and 1,000 cost 50 billion. A character can buy 4,000 of each, and 266 of Specialize. These costs are our own,
-because Leaftide's code doesn't contain its prices.
+Each augmentation takes three things:
 
-Admins change them in game with `/augadmin`, and it works at once. `all` in place of a name changes all of them:
+- **One gem** of its kind.
+- **Luminance** from the bank, on a curve: 50,000 for the first, 15.8 million for the 100th, 281 million for the 1,000th and 669 million for the 2,000th.
+- **Radiance** from the bank after the 1,000th: 5 for the 1,001st, and 5 more each time.
+
+What a gem costs depends on how much it helps:
+
+| Gem | Coins |
+|---|---|
+| Life | 15 |
+| Creature, Item | 12 |
+| War, Void, Melee, Missile, Summon | 8 |
+| MeleeDefense, MissileDefense, MagicDefense | 4 |
+| Duration | 2 |
+| Specialize | 25 |
+
+All together, from the first one on:
+
+| Of a kind | Luminance | Radiance |
+|---|---|---|
+| 10 | 4.4 million | |
+| 100 | 711 million | |
+| 500 | 26.3 billion | |
+| 1,000 | 125 billion | |
+| 2,000 | 595 billion | 2,502,500 |
+| 4,000 | 2.8 trillion | 22,507,500 |
+
+**Specialize** starts at 1 million luminance. All 266 take 6,650 coins and 128 billion luminance.
+
+The luminance of the nth one is `cost` x n ^ `curve`, rounded to three digits.
+
+A character can have 4,000 of each, and 266 of Specialize. Admins change the terms in game with `/augadmin`, and it works at once. `all` in place of a name
+changes all of them:
 
 | Command | What it does |
 |---|---|
 | `/augadmin list` | Shows the terms of all augmentations |
-| `/augadmin war cost 50k` | The cost of the first one |
-| `/augadmin war step 20k` | How much more each one costs than the one before it |
-| `/augadmin war max 1000` | The most a character can buy. Those who have more keep them |
+| `/augadmin war cost 50k` | The luminance of the first one. 0 for none |
+| `/augadmin war curve 1.25` | How fast the luminance rises: 1 is evenly, and higher is steeper. At most 3 |
+| `/augadmin war gems 0` | 0 is always one gem. With 100, each one takes a gem more after every 100 |
+| `/augadmin war radiance 5 1000` | How much more Radiance each one takes, and after which one that begins. 0 for none |
+| `/augadmin war max 1000` | The most a character can have. Those who have more keep them |
 | `/augadmin war effect 0.5` | Multiplies what they do. 2 is twice as strong, 0 turns them off |
 
-`@modifybool aug_command false` stops the sale. What players have keeps working.
+- `@modifybool aug_command false` stops all raising. What players have keeps working.
+- `@modifybool aug_gems false` takes the gems out of the price. Luminance and Radiance stay, and players raise with `/aug` alone.
+
+## The coin and the gems
+
+| | Numbers | File in `Content/sql/weenies` |
+|---|---|---|
+| Luminarch Coin | 4500100 | `4500100 Luminarch Coin.sql` |
+| Gems, in the order of the enum `Augment` | 4500101 to 4500113 | `4500101 Augmentation Gems.sql` |
+
+- The value (int 19) is the price: MMDs for the coin, coins for a gem. Change `StackUnitValue` (int 15) along with it.
+- Both can be traded and stay with a character that dies. No vendor buys them back.
+- The bank keeps coins under the name `coins`.
+- The coin can also be a quest reward or a reward for achievements, like any other item. A vendor takes it with did 57 (`AlternateCurrency`) = 4500100.
+
+## Coins from monsters
+
+Monsters can drop a coin on their corpse. The chance depends on the tier of their loot, which `@showtier` shows for the monster you examined last:
+
+| Tier | Setting | Chance | Coins in 1,000 kills |
+|---|---|---|---|
+| 1 | `coin_drop_tier_1` | 0.00001 | 0.01 |
+| 2 | `coin_drop_tier_2` | 0.00002 | 0.02 |
+| 3 | `coin_drop_tier_3` | 0.00005 | 0.05 |
+| 4 | `coin_drop_tier_4` | 0.0001 | 0.1 |
+| 5 | `coin_drop_tier_5` | 0.0005 | 0.5 |
+| 6 | `coin_drop_tier_6` | 0.001 | 1 |
+| 7 | `coin_drop_tier_7` | 0.005 | 5 |
+| 8 | `coin_drop_tier_8` | 0.01 | 10 |
+| 9 | `coin_drop_tier_9` | 0.05 | 50 |
+
+- **Changing them:** for example `@modifydouble coin_drop_tier_8 0.02`. It works at once, and 0 turns a tier off.
+- **A chance of its own:** give a monster `PropertyFloat` 45000 (`CoinDropChance`), and its tier doesn't matter. Above 1, it drops several: 2.5 is two coins, and a third
+  half of the time. 0 is none.
+- **Monsters without random loot** have no tier, and drop none without a chance of their own.
+- **One for each kill,** not for each player. No bonus raises the chance.
+- **Tier 9 is only a number so far.** ACE has no loot for it, so monsters of our own need either loot tables for it or the chance above.
 
 ACE doesn't limit damage or defense, so many augmentations make characters much stronger than its content expects.
 
 ## Differences from Leaftide
 
-- **They are bought with a command** in place of gems from an NPC. Gems would be custom items, which are possible with [custom content](CUSTOM-CONTENT.md).
-- **Costs rise evenly.** Leaftide multiplies them by 4 to 24 at high numbers.
+- **One gem each,** and the price of the gem depends on its kind.
+- **The luminance rises on a smooth curve.** Leaftide multiplies its costs by 4 to 24 at high numbers.
 - **Critical hits** get the same +1 as other hits, without a further bonus.
 - **Summoned creatures** use only the Summon augmentations, not the other ones of their owner.
 
 ## Code
 
 `Augments` has the costs and what they do to enchantments, `AugmentDatabase` the shard table `augment`, `Player_Augments` and `Creature_Augments` the
-effects, and `AugmentCommands` the commands. They and `AugmentTests` are ours. The edits to ACE's files are marked `// Luminarch: augmentations`.
+effects, and `AugmentCommands` the commands. `Creature_Coins` has the drops. They, `AugmentTests` and `CoinDropTests` are ours. The edits to ACE's files are marked `// Luminarch: augmentations`.
 
 The numbers are kept in `PropertyInt64` 45001 to 45013, in the order of the enum `Augment`. New ones go at the end of both.
 

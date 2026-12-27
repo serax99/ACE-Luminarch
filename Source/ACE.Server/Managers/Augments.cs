@@ -28,9 +28,12 @@ namespace ACE.Server.Managers
         Specialize,
     }
 
+    /// <param name="Gems">Of the augmentation's own kind</param>
+    public record AugmentPrice(int Gems, long Luminance, long Radiance);
+
     /// <summary>
     /// Luminarch: augmentations. See Luminarch/AUGMENTATIONS.md<para />
-    /// The prices of the augmentations that players buy with luminance, and what they do to spells
+    /// What the augmentations cost, and what they do to spells
     /// </summary>
     public static class Augments
     {
@@ -43,6 +46,12 @@ namespace ACE.Server.Managers
         /// </summary>
         public const int HighestMax = 100_000;
         public const double HighestEffect = 100;
+        public const double HighestCurve = 3;
+
+        /// <summary>
+        /// The weenie of the first gem. The others follow in the order of <see cref="All"/>
+        /// </summary>
+        private const uint FirstGem = 4500101;
 
         /// <summary>
         /// In the order of <see cref="All"/>
@@ -68,7 +77,7 @@ namespace ACE.Server.Managers
             var rows = AugmentDatabase.GetTerms();
 
             // without a row, it can't be bought but keeps working
-            return All.Select(a => rows.Find(r => r.Name == a.ToString()) ?? new AugmentTerms(a.ToString(), 0, 0, 0, 1)).ToArray();
+            return All.Select(a => rows.Find(r => r.Name == a.ToString()) ?? new AugmentTerms(a.ToString(), 0, 1, 0, 1)).ToArray();
         }
 
         public static void Save(AugmentTerms changed)
@@ -83,17 +92,44 @@ namespace ACE.Server.Managers
         public static PropertyInt64 GetProperty(Augment augment) => PropertyInt64.AugCreature + (ushort)augment;
 
         /// <summary>
-        /// Returns the luminance for an amount, or null if the character can't have that many
+        /// Returns what an amount costs together, or null if the character can't have that many
         /// </summary>
-        public static long? GetPrice(AugmentTerms terms, long owned, int amount)
+        public static AugmentPrice GetPrice(AugmentTerms terms, long owned, int amount)
         {
             if (terms == null || amount < 1 || owned + amount > terms.Max)
                 return null;
 
-            var price = (Int128)amount * terms.Cost + terms.Step * ((Int128)amount * owned + (Int128)amount * (amount - 1) / 2);
+            Int128 gems = 0, luminance = 0, radiance = 0;
 
-            return price <= long.MaxValue ? (long)price : null;
+            for (var number = owned + 1; number <= owned + amount; number++)
+            {
+                gems += 1 + (terms.GemStep > 0 ? (number - 1) / terms.GemStep : 0);
+                luminance += GetLuminance(terms, number);
+                radiance += (Int128)terms.Radiance * Math.Max(0, number - terms.RadianceFrom);
+            }
+
+            return gems <= int.MaxValue && luminance <= long.MaxValue && radiance <= long.MaxValue ? new((int)gems, (long)luminance, (long)radiance) : null;
         }
+
+        /// <summary>
+        /// The luminance for one, with three digits that aren't 0, as nobody could read the others
+        /// </summary>
+        private static Int128 GetLuminance(AugmentTerms terms, long number)
+        {
+            var exact = terms.Cost * Math.Pow(number, terms.Curve);
+
+            if (exact < 1000)
+                return (Int128)Math.Round(exact);
+
+            var unit = Math.Pow(10, Math.Floor(Math.Log10(exact)) - 2);
+
+            return (Int128)Math.Round(exact / unit) * (Int128)unit;
+        }
+
+        public static uint GetGem(Augment augment) => FirstGem + (uint)augment;
+
+        /// <returns>What a gem is for, or null for anything else</returns>
+        public static Augment? FromGem(uint wcid) => wcid >= FirstGem && wcid < FirstGem + All.Length ? (Augment)(wcid - FirstGem) : null;
 
         /// <summary>
         /// Finds a name, or the only one that starts with at least three letters
@@ -161,10 +197,10 @@ namespace ACE.Server.Managers
                     });
 
                 case MagicSchool.LifeMagic when type.HasFlag(EnchantmentTypeFlags.BodyArmorValue) && (self || !beneficial):
-                    return value + (float)(beneficial ? points : -points);
+                    return value + (float)(beneficial ? points : -GetWeakeningPoints(points));
                 case MagicSchool.LifeMagic when isFloat && (PropertyFloat)key is >= PropertyFloat.ResistSlash and <= PropertyFloat.ResistElectric:
                     if (!beneficial)
-                        return value + (float)(points * 0.01);
+                        return value + (float)(GetWeakeningPoints(points) * 0.01);
                     return self ? Math.Max(Math.Min(value, 0.05f), value - (float)GetProtectionBonus(points)) : value;
                 case MagicSchool.LifeMagic when isFloat && beneficial && self && (PropertyFloat)key is PropertyFloat.HealthRate or PropertyFloat.StaminaRate or PropertyFloat.ManaRate:
                     return value + (float)(points * 0.1);
@@ -191,6 +227,12 @@ namespace ACE.Server.Managers
 
             return bonus;
         }
+
+        /// <summary>
+        /// How many augmentations count for life magic that weakens enemies, such as Imperil and vulnerabilities. The first 100 count fully, and later ones
+        /// less and less: 1,000 as 330 and 2,000 as 400. Otherwise they would take the armor of enemies so far below zero that nothing could survive a hit
+        /// </summary>
+        public static double GetWeakeningPoints(double points) => points <= 100 ? points : 100 * (1 + Math.Log(points / 100));
 
         /// <summary>
         /// Comes ever closer to 25%, but never makes protection complete

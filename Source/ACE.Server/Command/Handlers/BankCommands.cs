@@ -69,7 +69,7 @@ namespace ACE.Server.Command.Handlers
 
         private static string ShowBalances(uint accountId, string title)
         {
-            return title + string.Concat(Bank.GetCurrencies().Select(c => $"\n{Bank.GetBalance(accountId, c) ?? 0:N0} {c}"));
+            return title + string.Concat(Bank.GetCurrencies().Where(c => c != Bank.Radiance || Bank.GetBalance(accountId, c) > 0).Select(c => $"\n{Bank.GetBalance(accountId, c) ?? 0:N0} {c}"));
         }
 
         private static bool IsNotes(string text) => text.ToLowerInvariant() is "notes" or "n";
@@ -246,7 +246,7 @@ namespace ACE.Server.Command.Handlers
                 return $"There is no weenie {wcid}.";
             if (weenie.WeenieType is WeenieType.Coin or WeenieType.Container || weenie.GetProperty(PropertyInt.ItemType) == (int)ItemType.PromissoryNote)
                 return "The bank can't take that as an item.";
-            if (currency.Length > 30 || !currency.All(char.IsAsciiLetter) || currency is Bank.Pyreals or Bank.Luminance or "notes" or "all")
+            if (currency.Length > 30 || !currency.All(char.IsAsciiLetter) || currency is Bank.Pyreals or Bank.Luminance or Bank.Radiance or "notes" or "all")
                 return "The currency needs a name of its own, of up to 30 letters.";
 
             Bank.SetItem(wcid, currency);

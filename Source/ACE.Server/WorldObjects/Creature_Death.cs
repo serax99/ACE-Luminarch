@@ -670,6 +670,14 @@ namespace ACE.Server.WorldObjects
                 }
             }
 
+            if (CreateCoins() is { } coins) // Luminarch: coin drops
+            {
+                if (corpse != null)
+                    corpse.TryAddToInventory(coins);
+                else
+                    droppedItems.Add(coins);
+            }
+
             // move wielded treasure over, which also should include Wielded objects not marked for destroy on death.
             // allow server operators to configure this behavior due to errors in createlist post 16py data
             var dropFlags = PropertyManager.GetBool("creatures_drop_createlist_wield").Item ? DestinationType.WieldTreasure : DestinationType.Treasure;

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -36,6 +37,44 @@ namespace ACE.Server.Tests.Luminarch
 
             Assert.AreEqual(luminance, stage.GetLuminance(enlightenment));
             Assert.AreEqual(items, stage.GetItemCount(enlightenment));
+        }
+
+        [TestMethod]
+        [DataRow(50, 0L, 0L)]
+        [DataRow(51, 100_000L, 0L)]
+        [DataRow(150, 10_000_000L, 0L)]
+        [DataRow(151, 10_100_000L, 1_000L)]
+        [DataRow(300, 25_000_000L, 150_000L)]
+        public void LuminanceStartsSmallWhereItIsAdded(int enlightenment, long luminance, long radiance)
+        {
+            var stage = new EnlightenmentStage(1, 100_000, LuminanceMinus: 50, Radiance: 1_000, RadianceMinus: 150);
+
+            Assert.AreEqual(luminance, stage.GetLuminance(enlightenment));
+            Assert.AreEqual(radiance, stage.GetRadiance(enlightenment));
+        }
+
+        [TestMethod]
+        [DataRow(1, 1)]
+        [DataRow(5, 1)]
+        [DataRow(6, 2)]
+        [DataRow(50, 10)]
+        [DataRow(300, 60)]
+        public void ItemsCanGrowSlower(int enlightenment, int items)
+        {
+            Assert.AreEqual(items, new EnlightenmentStage(1, 0, 100, ItemEvery: 5).GetItemCount(enlightenment));
+        }
+
+        [TestMethod]
+        public void AChangeGoesToLaterStagesThatHadTheSame()
+        {
+            List<EnlightenmentStage> all = [new(1), new(25, QuestPoints: 400), new(51, 100, QuestPoints: 400), new(75, 100, QuestPoints: 800), new(151, 200, QuestPoints: 800)];
+
+            CollectionAssert.AreEqual(new[] { 51, 75 }, EnlightenmentStages.Change(all, 51, s => s.Luminance, s => s with { Luminance = 300 }).Select(s => s.First).ToArray());
+
+            var added = EnlightenmentStages.Change(all, 60, s => s.Luminance, s => s with { Luminance = 300 });
+            CollectionAssert.AreEqual(new[] { 60, 75 }, added.Select(s => s.First).ToArray());
+            Assert.AreEqual(new EnlightenmentStage(60, 300, QuestPoints: 400), added[0]);
+            Assert.AreEqual(new EnlightenmentStage(75, 300, QuestPoints: 800), added[1]);
         }
 
         [TestMethod]

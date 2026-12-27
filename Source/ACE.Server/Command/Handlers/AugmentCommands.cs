@@ -7,6 +7,7 @@ using ACE.Server.Entity;
 using ACE.Server.Managers;
 using ACE.Server.Network;
 using ACE.Server.Network.GameMessages.Messages;
+using ACE.Server.WorldObjects;
 
 namespace ACE.Server.Command.Handlers
 {
@@ -35,8 +36,8 @@ namespace ACE.Server.Command.Handlers
             _ => "",
         };
 
-        [CommandHandler("aug", AccessLevel.Player, CommandHandlerFlag.RequiresWorld, 0, "Shows your luminance augmentations, and buys more of them.", "[name] [1 to 100]\nWithout anything after it, /aug shows what you have and what each costs.")]
-        [CommandHandler("augs", AccessLevel.Player, CommandHandlerFlag.RequiresWorld, 0, "Shows your luminance augmentations, and buys more of them.", "[name] [1 to 100]\nWithout anything after it, /augs shows what you have and what each costs.")]
+        [CommandHandler("aug", AccessLevel.Player, CommandHandlerFlag.RequiresWorld, 0, "Shows your augmentations, and raises them.", "[name] [1 to 100]\nWithout anything after it, /aug shows what you have and what each costs.")]
+        [CommandHandler("augs", AccessLevel.Player, CommandHandlerFlag.RequiresWorld, 0, "Shows your augmentations, and raises them.", "[name] [1 to 100]\nWithout anything after it, /augs shows what you have and what each costs.")]
         public static void HandleAug(Session session, params string[] parameters)
         {
             var player = session.Player;
@@ -45,15 +46,17 @@ namespace ACE.Server.Command.Handlers
 
             if (parameters.Length == 0)
             {
-                var lines = Augments.All.Select(a => $"{a} {player.GetAugments(a):N0}: {Describe(a)}. {(enabled && Augments.GetPrice(Augments.GetTerms(a), player.GetAugments(a), 1) is long next ? $"Next: {next:N0}" : "Can't be raised")}");
+                var gems = PropertyManager.GetBool("aug_gems").Item;
+                var radiance = player.GetBanked(Bank.Radiance);
+                var lines = Augments.All.Select(a => $"{a} {player.GetAugments(a):N0}: {Describe(a)}. {(enabled && player.GetAugmentPrice(a, 1) is { } next ? $"Next: {Player.Describe(next)}" : "Can't be raised")}{(gems && player.GetNumInventoryItemsOfWCID(Augments.GetGem(a)) is > 0 and var carried ? $". You carry {carried:N0}" : "")}");
 
-                Tell(session, $"You have {luminance:N0} luminance, with you and in the bank. Your augmentations:\n{string.Join('\n', lines)}\nType /aug war 10 to buy 10 War augmentations.");
+                Tell(session, $"You have {luminance:N0} luminance{(radiance > 0 ? $" and {radiance:N0} Radiance" : "")}. Your augmentations:\n{string.Join('\n', lines)}\n{(gems ? "Use a gem to raise one. For several at once, type" : "To raise them, type")} for example /aug war 10.");
                 return;
             }
 
             if (!enabled)
             {
-                Tell(session, "Buying augmentations is turned off on this server.");
+                Tell(session, "Raising augmentations is turned off on this server.");
                 return;
             }
 
@@ -65,18 +68,15 @@ namespace ACE.Server.Command.Handlers
                 return;
             }
 
-            if (Augments.GetPrice(Augments.GetTerms(augment), player.GetAugments(augment), amount) is not long price)
-                Tell(session, $"You can't have that many {augment} augmentations.");
-            else if (price > luminance)
-                Tell(session, $"{amount:N0} {augment} cost {price:N0} luminance. You have {luminance:N0}, with you and in the bank.");
-            else if (!player.ConfirmationManager.EnqueueSend(new Confirmation_Custom(player.Guid, () => player.BuyAugments(augment, amount, price)), $"Do you want to buy {amount:N0} {augment} augmentations for {price:N0} luminance?"))
-                player.SendWeenieError(WeenieError.ConfirmationInProgress);
+            player.AskToRaiseAugment(augment, amount);
         }
 
-        [CommandHandler("augadmin", AccessLevel.Admin, CommandHandlerFlag.None, 1, "Shows and changes what luminance augmentations cost and do.",
+        [CommandHandler("augadmin", AccessLevel.Admin, CommandHandlerFlag.None, 1, "Shows and changes what augmentations cost and do.",
             "list\n" +
-            "<name or all> cost <luminance> | step <luminance> | max <amount> | effect <multiplier>\n" +
-            "The first one costs the cost, and each one after that costs a step more. An effect of 2 makes it twice as strong, and 0 turns it off.")]
+            "<name or all> cost <luminance> | curve <power> | gems <number> | radiance <amount> [after] | max <amount> | effect <multiplier>\n" +
+            "The cost is the luminance for the first one. A curve of 1 makes the 100th cost 100 times that, and 1.25 makes it 316 times.\n" +
+            "With gems 10, the first 10 take one gem each, the next 10 take two, and so on. With gems 0, it is always one.\n" +
+            "With radiance 5 1000, the 1,001st also takes 5 Radiance, the 1,002nd 10, and so on. An effect of 2 makes it twice as strong, and 0 turns it off.")]
         public static void HandleAugAdmin(Session session, params string[] parameters)
         {
             Tell(session, parameters[0].Equals("list", StringComparison.OrdinalIgnoreCase) ? ShowAll() : Change(parameters));
@@ -84,14 +84,14 @@ namespace ACE.Server.Command.Handlers
 
         private static string ShowAll()
         {
-            return string.Join('\n', Augments.All.Select(a => Augments.GetTerms(a)).Select(t => t == null ? "Can't be read at the moment." : $"{t.Name}: cost {t.Cost:N0}, step {t.Step:N0}, max {t.Max:N0}, effect {t.Effect.ToString(CultureInfo.InvariantCulture)}"));
+            return string.Join('\n', Augments.All.Select(a => Augments.GetTerms(a)).Select(t => t == null ? "Can't be read at the moment." : $"{t.Name}: cost {t.Cost:N0}, curve {t.Curve.ToString(CultureInfo.InvariantCulture)}, gems {t.GemStep:N0}, radiance {t.Radiance:N0} after {t.RadianceFrom:N0}, max {t.Max:N0}, effect {t.Effect.ToString(CultureInfo.InvariantCulture)}"));
         }
 
         private static string Change(string[] parameters)
         {
             var found = parameters[0].Equals("all", StringComparison.OrdinalIgnoreCase) ? Augments.All : Augments.Find(parameters[0]) is Augment one ? [one] : [];
 
-            if (found.Length == 0 || parameters.Length != 3)
+            if (found.Length == 0 || parameters.Length != 3 && !(parameters.Length == 4 && parameters[1].Equals("radiance", StringComparison.OrdinalIgnoreCase)))
                 return "That didn't work. See /acehelp augadmin.";
 
             var value = parameters[2];
@@ -100,6 +100,7 @@ namespace ACE.Server.Command.Handlers
             {
                 var terms = Augments.GetTerms(augment);
                 long luminance = 0;
+                var from = 0;
 
                 if (terms == null)
                     return "The augmentations can't be read at the moment.";
@@ -109,8 +110,14 @@ namespace ACE.Server.Command.Handlers
                     case "cost" when value == "0" || Bank.TryParseAmount(value, out luminance):
                         terms = terms with { Cost = luminance };
                         break;
-                    case "step" when value == "0" || Bank.TryParseAmount(value, out luminance):
-                        terms = terms with { Step = luminance };
+                    case "curve" when double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var curve) && curve is >= 0 and <= Augments.HighestCurve:
+                        terms = terms with { Curve = curve };
+                        break;
+                    case "radiance" when (value == "0" || Bank.TryParseAmount(value, out luminance)) && (parameters.Length == 3 || int.TryParse(parameters[3], out from) && from >= 0):
+                        terms = terms with { Radiance = luminance, RadianceFrom = parameters.Length == 3 ? terms.RadianceFrom : from };
+                        break;
+                    case "gems" when int.TryParse(value, out var gems) && gems >= 0:
+                        terms = terms with { GemStep = gems };
                         break;
                     case "max" when int.TryParse(value, out var max) && max is >= 0 and <= Augments.HighestMax:
                         terms = terms with { Max = max };

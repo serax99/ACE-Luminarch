@@ -51,8 +51,8 @@ The first 50 enlightenments together take 61 hours now, and 133 with the proposa
 
 ## Luminance
 
-**The prices stay as they are for now:** 100,000 more for each augmentation, and 100 million, 1 billion and 2 billion times the number for enlightenments from 51, 151
-and 301. What they should be depends on how much the content gives, so that comes first.
+**These were the prices:** 100,000 more for each augmentation, and 100 million, 1 billion and 2 billion times the number for enlightenments from 51, 151
+and 301. Both have new costs now: [augmentations](#augmentations) and [enlightenments](#enlightenment). What they should be depends on how much the content gives, so that comes first.
 
 This is how many hours of hunting each goal takes, by the luminance of one kill before bonuses. It uses the proposed quest bonus. Quests come on top.
 
@@ -80,6 +80,35 @@ The step at the 151st enlightenment is the exception: the price rises tenfold at
 **Luminance now goes straight into the bank,** so nothing is lost at a character's limit of usually 1.5 million. See [BANK.md](BANK.md).
 
 **Monsters of the original game from level 200 on give at least 500.** Both numbers are settings. See [LUMINANCE.md](LUMINANCE.md).
+
+## Enlightenment
+
+The costs since 2026-12-27 are in [ENLIGHTENMENT.md](ENLIGHTENMENT.md#stages). The prices for enlightenments in the table above are the old ones. The aim is that an
+enlightenment costs about as much time as the way back up to the level, which is 2 to 3 hours in the first 50.
+
+| Cost | How it was chosen |
+|---|---|
+| Coins | 275 for the first 50, 1,050 for the first 100, 9,150 for the first 300. At 1 million pyreals each. **How many pyreals players earn in an hour isn't measured yet**, see [below](#pyreals) |
+| Luminance, 10 million more each time | About 1 to 2 hours of hunting: the 100th costs 500 million, with 2,000 for a kill. The 300th costs 2.5 billion, with 10,000 for a kill |
+| Radiance, 1,000 more each time | Fits if a kill gives 10 to 50, and **no bonus raises it**. The 200th takes 5,000 kills at 10, the 300th 3,000 at 50 |
+| Quest points, 5,000 for the 300th | 60% of all there are |
+
+## Augmentations
+
+The costs since 2026-12-27 are in [AUGMENTATIONS.md](AUGMENTATIONS.md#costs). The table under Luminance uses the old prices.
+
+- **1,000 of a kind** take 125 billion luminance, where the old prices took 50 billion. **2,000** take 595 billion instead of 200, and Radiance on top.
+- The first 100 or so are about as dear as before: 0.71 billion instead of 0.5.
+- If that turns out too slow, lower `curve` first. It changes the late ones much more than the early ones.
+
+## Pyreals
+
+On Leaftide, the ten richest characters have 298 billion pyreals in the bank on average. Without the richest, with 1.8 trillion, it is 173 billion.
+
+For comparison, 2,000 each of Life, Creature, Item, Melee and one defense take 102,000 coins, and 300 enlightenments 9,150. That is about 111 billion pyreals, two thirds of what
+those characters have saved. So the prices are in the right range for the very end of the game, if our players earn as much. `/ach pyreals` before and after an hour of hunting shows that.
+
+Monsters also [drop coins](AUGMENTATIONS.md#coins-from-monsters): about 10 in an hour with 1,000 kills at tier 8, worth 10 million pyreals. More than that would make the vendor, and so the use of pyreals, less important.
 
 ## Before real players come
 

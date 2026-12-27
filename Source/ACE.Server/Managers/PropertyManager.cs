@@ -542,7 +542,8 @@ namespace ACE.Server.Managers
                 ("chat_log_townchans", new Property<bool>(false, "log advocate town chat")),
                 ("chat_requires_account_15days", new Property<bool>(false, "global chat privileges requires accounts to be 15 days or older")),
                 ("attr_command", new Property<bool>(true, "if TRUE, players can use /attr to raise attributes and vitals, also above the original limit")), // Luminarch: attributes
-                ("aug_command", new Property<bool>(true, "if TRUE, players can use /aug to buy augmentations with luminance")), // Luminarch: augmentations
+                ("aug_command", new Property<bool>(true, "if TRUE, players can raise their augmentations, with gems or /aug")), // Luminarch: augmentations
+                ("aug_gems", new Property<bool>(true, "if TRUE, augmentations take gems besides luminance. If FALSE, only luminance, and the gems do nothing")), // Luminarch: augmentations
                 ("bank_pays_vendors", new Property<bool>(true, "if TRUE, vendors take the pyreals a player has no coins for from the bank")), // Luminarch: bank
                 ("bank_transfers", new Property<bool>(true, "if TRUE, players can send what they have in the bank to the bank of others")), // Luminarch: bank
                 ("challenge_broadcast", new Property<bool>(true, "if TRUE, everybody is told about a new record in the Proving Grounds")), // Luminarch: Proving Grounds
@@ -687,6 +688,15 @@ namespace ACE.Server.Managers
                 ("encounter_regen_interval", new Property<double>(600, "the number of seconds a generator for regions at which spawns its next set of objects")),
                 ("attribute_xp_growth", new Property<double>(0.077, "above the original limit, how much the total XP for an attribute rises with each point. 0.077 is 7.7%, 0 allows no more points")), // Luminarch: attributes
                 ("vital_xp_growth", new Property<double>(0.075, "above the original limit, how much the total XP for health, stamina or mana rises with each point. 0.075 is 7.5%, 0 allows no more points")), // Luminarch: attributes
+                ("coin_drop_tier_1", new Property<double>(0.00001, "how many Luminarch Coins a monster with loot of tier 1 drops on average. 0.01 is one in a hundred monsters")), // Luminarch: coin drops
+                ("coin_drop_tier_2", new Property<double>(0.00002, "how many Luminarch Coins a monster with loot of tier 2 drops on average. 0.01 is one in a hundred monsters")), // Luminarch: coin drops
+                ("coin_drop_tier_3", new Property<double>(0.00005, "how many Luminarch Coins a monster with loot of tier 3 drops on average. 0.01 is one in a hundred monsters")), // Luminarch: coin drops
+                ("coin_drop_tier_4", new Property<double>(0.0001, "how many Luminarch Coins a monster with loot of tier 4 drops on average. 0.01 is one in a hundred monsters")), // Luminarch: coin drops
+                ("coin_drop_tier_5", new Property<double>(0.0005, "how many Luminarch Coins a monster with loot of tier 5 drops on average. 0.01 is one in a hundred monsters")), // Luminarch: coin drops
+                ("coin_drop_tier_6", new Property<double>(0.001, "how many Luminarch Coins a monster with loot of tier 6 drops on average. 0.01 is one in a hundred monsters")), // Luminarch: coin drops
+                ("coin_drop_tier_7", new Property<double>(0.005, "how many Luminarch Coins a monster with loot of tier 7 drops on average. 0.01 is one in a hundred monsters")), // Luminarch: coin drops
+                ("coin_drop_tier_8", new Property<double>(0.01, "how many Luminarch Coins a monster with loot of tier 8 drops on average. 0.01 is one in a hundred monsters")), // Luminarch: coin drops
+                ("coin_drop_tier_9", new Property<double>(0.05, "how many Luminarch Coins a monster with loot of tier 9 drops on average. 0.01 is one in a hundred monsters")), // Luminarch: coin drops
                 ("creature_reveal_share", new Property<double>(0.1, "the part of the active accounts that has to assess a creature, with the skill trained, before the website shows what works against it and where it is. 0.1 is 10%, 0 shows everything")), // Luminarch: website
                 ("enlighten_xp_bonus", new Property<double>(0.1, "the XP and luminance each enlightenment adds. 0.1 is 10%")), // Luminarch: enlightenment
                 ("fast_missile_modifier", new Property<double>(1.2, "The speed multiplier applied to fast missiles. Defaults to retail value of 1.2")),

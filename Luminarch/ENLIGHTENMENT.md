@@ -24,31 +24,37 @@ character then has to stay in place for 14 seconds.
 
 What an enlightenment needs besides the level depends on its stage. A stage lasts until the next one starts. At first they are:
 
-| From | Needs |
-|---|---|
-| 1 | Only the level |
-| 11 | All luminance auras |
-| 31 | Also the rank of Master in a society |
-| 51 | Also 100 million luminance, times the number of the enlightenment |
-| 151 | 1 billion luminance instead |
-| 301 | 2 billion luminance instead |
+| From | Needs | For example |
+|---|---|---|
+| 1 | [Luminarch Coins](AUGMENTATIONS.md), one more every 5 enlightenments | The first 5: 1 each. The 50th: 10. The 300th: 60 |
+| 51 | Also 10 million luminance for each one after the 50th | The 51st: 10 million. The 150th: 1 billion |
+| 151 | Also 1,000 Radiance for each one after the 150th | The 151st: 1,000. The 300th: 150,000 |
 
-**No stage costs an item yet.** Leaftide asks for its own Enlightenment Tokens from the 6th on: 1 for the 6th, 2 for the 7th, and so on. To do the same,
-choose an item and type `/enladmin stage 6 item <weenie class id> 5`, and then the same for the stages that already exist after it (11, 31, 51 ...).
+The account also needs **quest points**, which aren't spent: 400 from the 25th on, 800 from the 50th, 1,200 from the 75th, 1,600 from the 100th, 2,000 from the
+125th, 2,400 from the 150th, 2,800 from the 175th, 3,200 from the 200th, 3,600 from the 225th, 4,000 from the 250th, 4,500 from the 275th and 5,000 from
+the 300th.
+
+These are first values, see [the plan for the numbers](NUMBERS-PLAN.md#enlightenment). Auras and the society aren't needed any more, but can be turned on again.
+
+**Radiance** (`radiance`) only exists in the bank, like a currency of its own. Players see it with `/bank` once they have some. Nothing gives it yet
+but `/bankadmin give radiance 1000 <character>`. The name is in `Bank.Radiance`, and in the table `bank_balance` for those that have some.
 
 Admins change stages in game, and it works at once:
 
 | Command | What it does |
 |---|---|
 | `/enladmin stages` | Shows all stages |
-| `/enladmin stage <first> luminance <amount>` | Luminance, times the number of the enlightenment. 0 for none |
-| `/enladmin stage <first> item <weenie class id> [minus]` | As many items as the number of the enlightenment, minus the last number. `item none` for none |
+| `/enladmin stage <first> luminance <amount> [minus]` | Luminance, times the number of the enlightenment, minus the last number. 0 for none |
+| `/enladmin stage <first> radiance <amount> [minus]` | The same with Radiance |
+| `/enladmin stage <first> points <amount>` | The quest points that the account needs |
+| `/enladmin stage <first> item <weenie class id> [minus] [every]` | As many items as the number of the enlightenment, minus the next number. With an every of 5, one more only every 5 enlightenments. `item none` for none |
 | `/enladmin stage <first> quest <name>` | A quest that must be completed. `quest none` for none |
 | `/enladmin stage <first> auras on` | All luminance auras. Or `off` |
 | `/enladmin stage <first> society on` | The rank of Master in a society. Or `off` |
 | `/enladmin remove <first>` | Removes a stage. The one before it then lasts longer |
 
-A stage that doesn't exist yet is made as a copy of the one before it. For an item to be paid from the bank, the bank has to take it (`/bankadmin item`), and
+A stage that doesn't exist yet is made as a copy of the one before it. **A change also goes to the later stages that had the same**, so `/enladmin stage 51 luminance
+20m 50` changes it for all from the 51st on. For an item to be paid from the bank, the bank has to take it (`/bankadmin item`), and
 it can only have a single use. Trade notes work too.
 
 ## Settings

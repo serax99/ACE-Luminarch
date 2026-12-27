@@ -29,9 +29,10 @@ namespace ACE.Server.Command.Handlers
 
         [CommandHandler("enladmin", AccessLevel.Admin, CommandHandlerFlag.None, 1, "Chooses what enlightenments need.",
             "stages\n" +
-            "stage <first> luminance <amount> | item <weenie class id> [minus] | item none | quest <name> | quest none | auras on | auras off | society on | society off\n" +
+            "stage <first> luminance <amount> [minus] | radiance <amount> [minus] | item <weenie class id> [minus] [every] | item none | points <quest points> | quest <name> | quest none | auras on | auras off | society on | society off\n" +
             "remove <first>\n" +
-            "A stage is for all enlightenments from the first one on, until the next stage starts. A new stage starts as a copy of the one before it.")]
+            "A stage is for all enlightenments from the first one on, until the next stage starts. A new stage starts as a copy of the one before it.\n" +
+            "Amounts are times the number of the enlightenment, minus the next number. With an every of 5, an item costs one more only every 5 enlightenments. A change also goes to the later stages that had the same.")]
         public static void HandleEnlightenAdmin(Session session, params string[] parameters)
         {
             Tell(session, parameters[0].ToLowerInvariant() switch
@@ -49,10 +50,16 @@ namespace ACE.Server.Command.Handlers
         {
             var parts = new List<string>();
 
-            if (stage.Luminance > 0)
-                parts.Add($"{stage.Luminance:N0} luminance x the enlightenment");
+            void Add(string what, int minus) => parts.Add($"{what} x {(minus > 0 ? $"(enlightenment - {minus:N0})" : "enlightenment")}");
+
             if (stage.Item != null)
-                parts.Add($"{Player.GetItemName(stage.Item.Value)} ({stage.Item}) x the enlightenment{(stage.ItemMinus > 0 ? $" minus {stage.ItemMinus:N0}" : "")}");
+                Add($"{Player.GetItemName(stage.Item.Value)} ({stage.Item}){(stage.ItemEvery > 1 ? $" for every {stage.ItemEvery:N0}" : "")}", stage.ItemMinus);
+            if (stage.Luminance > 0)
+                Add($"{stage.Luminance:N0} luminance", stage.LuminanceMinus);
+            if (stage.Radiance > 0)
+                Add($"{stage.Radiance:N0} {Bank.Radiance}", stage.RadianceMinus);
+            if (stage.QuestPoints > 0)
+                parts.Add($"{stage.QuestPoints:N0} quest points");
             if (stage.Quest != null)
                 parts.Add($"quest {stage.Quest}");
             if (stage.Auras)
@@ -72,44 +79,53 @@ namespace ACE.Server.Command.Handlers
             if (parameters.Length < 4 || !int.TryParse(parameters[1], out var first) || first < 1)
                 return "Use /enladmin stage <first> <what> <value>. See /acehelp enladmin.";
 
-            var stage = (EnlightenmentStages.Find(stages, first) ?? stages[0]) with { First = first };
             var value = parameters[3];
             var none = value.Equals("none", StringComparison.OrdinalIgnoreCase);
             var on = value.Equals("on", StringComparison.OrdinalIgnoreCase);
             var isSwitch = on || value.Equals("off", StringComparison.OrdinalIgnoreCase);
-            long amount = 0;
-            uint wcid = 0;
             var minus = 0;
+            var hasMinus = parameters.Length < 5 || int.TryParse(parameters[4], out minus) && minus >= 0;
+            var every = 1;
+            var hasEvery = parameters.Length < 6 || int.TryParse(parameters[5], out every) && every >= 1;
+            List<EnlightenmentStage> changed;
+            long amount = 0;
 
             switch (parameters[2].ToLowerInvariant())
             {
-                case "luminance" when value == "0" || Bank.TryParseAmount(value, out amount):
-                    stage = stage with { Luminance = amount };
+                case "luminance" when hasMinus && (value == "0" || Bank.TryParseAmount(value, out amount)):
+                    changed = EnlightenmentStages.Change(stages, first, s => (s.Luminance, s.LuminanceMinus), s => s with { Luminance = amount, LuminanceMinus = minus });
+                    break;
+                case "radiance" when hasMinus && (value == "0" || Bank.TryParseAmount(value, out amount)):
+                    changed = EnlightenmentStages.Change(stages, first, s => (s.Radiance, s.RadianceMinus), s => s with { Radiance = amount, RadianceMinus = minus });
+                    break;
+                case "points" when value == "0" || Bank.TryParseAmount(value, out amount):
+                    changed = EnlightenmentStages.Change(stages, first, s => s.QuestPoints, s => s with { QuestPoints = amount });
                     break;
                 case "item" when none:
-                    stage = stage with { Item = null, ItemMinus = 0 };
+                    changed = EnlightenmentStages.Change(stages, first, s => (s.Item, s.ItemMinus, s.ItemEvery), s => s with { Item = null, ItemMinus = 0, ItemEvery = 1 });
                     break;
-                case "item" when uint.TryParse(value, out wcid) && (parameters.Length < 5 || int.TryParse(parameters[4], out minus) && minus >= 0):
+                case "item" when hasMinus && hasEvery && uint.TryParse(value, out var wcid):
                     if (DatabaseManager.World.GetCachedWeenie(wcid) == null)
                         return $"There is no weenie {wcid}.";
-                    stage = stage with { Item = wcid, ItemMinus = minus };
+                    changed = EnlightenmentStages.Change(stages, first, s => (s.Item, s.ItemMinus, s.ItemEvery), s => s with { Item = wcid, ItemMinus = minus, ItemEvery = every });
                     break;
                 case "quest":
-                    stage = stage with { Quest = none ? null : value };
+                    changed = EnlightenmentStages.Change(stages, first, s => s.Quest, s => s with { Quest = none ? null : value });
                     break;
                 case "auras" when isSwitch:
-                    stage = stage with { Auras = on };
+                    changed = EnlightenmentStages.Change(stages, first, s => s.Auras, s => s with { Auras = on });
                     break;
                 case "society" when isSwitch:
-                    stage = stage with { Society = on };
+                    changed = EnlightenmentStages.Change(stages, first, s => s.Society, s => s with { Society = on });
                     break;
                 default:
                     return "That didn't work. See /acehelp enladmin.";
             }
 
-            EnlightenmentStages.Save(stage);
+            foreach (var stage in changed)
+                EnlightenmentStages.Save(stage);
 
-            return Describe(stage);
+            return Describe(changed[0]) + (changed.Count > 1 ? $"\nThe same change was made to the stages that start with {string.Join(", ", changed.Skip(1).Select(s => s.First))}." : "");
         }
 
         private static string RemoveStage(string[] parameters)

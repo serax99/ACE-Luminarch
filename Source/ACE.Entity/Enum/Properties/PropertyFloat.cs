@@ -221,5 +221,8 @@ namespace ACE.Entity.Enum.Properties
         PCAPRecordeOmegaX              = 8016,
         PCAPRecordeOmegaY              = 8017,
         PCAPRecordeOmegaZ              = 8018,
+
+        // Luminarch: our own properties are 45000 to 45999
+        CoinDropChance                 = 45000, // Luminarch: coin drops
     }
 }
