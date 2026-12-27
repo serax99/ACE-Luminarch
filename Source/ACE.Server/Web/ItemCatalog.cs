@@ -46,13 +46,14 @@ namespace ACE.Server.Web
         private const double NoteRate = 1.15;
 
         public IReadOnlyList<Row> Rows { get; }
+        public IReadOnlyDictionary<uint, Entry> Entries => entries;
+        public IReadOnlyDictionary<uint, Vendor> Vendors { get; }
 
         private readonly WorldPlaces world;
         private readonly Dictionary<uint, Entry> entries;
         private readonly Dictionary<uint, HashSet<string>> ways = new();
         private readonly Dictionary<string, List<Entry>> byName;
         private readonly ILookup<string, Carrier> carriers;
-        private readonly IReadOnlyDictionary<uint, Vendor> vendors;
         private readonly ILookup<uint, Need> needs;
         private readonly ILookup<uint, (uint Source, uint Target, uint Result)> madeFrom, usedFor;
         private readonly Func<uint, Variant> look;
@@ -61,7 +62,7 @@ namespace ACE.Server.Web
         /// <param name="look">Reads the details of an item. Only done for those that somebody looks at</param>
         public ItemCatalog(WorldPlaces world, IEnumerable<Entry> all, Bestiary creatures, IReadOnlyDictionary<uint, Vendor> vendors, ILookup<uint, Need> needs, Func<uint, Variant> look)
         {
-            (this.world, this.vendors, this.needs, this.look) = (world, vendors, needs, look);
+            (this.world, Vendors, this.needs, this.look) = (world, vendors, needs, look);
 
             entries = all.ToDictionary(e => e.Id);
             carriers = GetCarriers(creatures?.Creatures.Values ?? []);
@@ -142,7 +143,7 @@ namespace ACE.Server.Web
 
         private Item Build(List<Entry> same)
         {
-            var offers = same.SelectMany(e => world.GetSellers(e.Id).Where(world.CanReach).Select(s => (Id: s, Vendor: vendors.GetValueOrDefault(s) ?? new Vendor(1, null), Entry: e)))
+            var offers = same.SelectMany(e => world.GetSellers(e.Id).Where(world.CanReach).Select(s => (Id: s, Vendor: Vendors.GetValueOrDefault(s) ?? new Vendor(1, null), Entry: e)))
                 .Select(s => (s.Id, Name: world.Names.GetValueOrDefault(s.Id) ?? "", Price: GetPrice(s.Entry, s.Vendor.Rate), s.Vendor.Currency)).Where(s => s.Name != "")
                 .OrderBy(s => s.Currency != null).ThenBy(s => s.Price).ThenBy(s => s.Name, StringComparer.Ordinal).DistinctBy(s => (s.Name, s.Currency)).ToList();
 
@@ -157,8 +158,13 @@ namespace ACE.Server.Web
                 places.Take(MaxPlaces).ToList(), Math.Max(0, places.Count - MaxPlaces),
                 same.SelectMany(e => world.GetGivers(e.Id)).Where(g => entries.ContainsKey(g) && ways.ContainsKey(g)).Select(g => entries[g].Name).Distinct().Order(StringComparer.Ordinal).ToList(),
                 made.Take(MaxRecipes).ToList(), Math.Max(0, made.Count - MaxRecipes), used.Take(MaxRecipes).ToList(), Math.Max(0, used.Count - MaxRecipes),
-                same.SelectMany(e => needs[e.Id]).Distinct().GroupBy(n => n.Quest).SelectMany(q => q.Any(n => n.Step != "") ? q.Where(n => n.Step != "") : q).OrderBy(n => n.Quest, StringComparer.Ordinal).ToList());
+                Tidy(same.SelectMany(e => needs[e.Id])));
         }
+
+        /// <summary>
+        /// By quest. Steps without a name only count if the quest has no others
+        /// </summary>
+        public static List<Need> Tidy(IEnumerable<Need> needs) => needs.Distinct().GroupBy(n => n.Quest).SelectMany(q => q.Any(n => n.Step != "") ? q.Where(n => n.Step != "") : q).OrderBy(n => n.Quest, StringComparer.Ordinal).ToList();
 
         private List<Recipe> Name(IEnumerable<(uint Source, uint Target, uint Result)> recipes)
         {

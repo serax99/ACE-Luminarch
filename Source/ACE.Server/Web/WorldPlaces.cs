@@ -135,6 +135,7 @@ namespace ACE.Server.Web
         private readonly Dictionary<uint, HashSet<uint>> generators = new();
         private readonly Dictionary<uint, HashSet<uint>> carriers = new(), sellers = new(), givers = new();
         private readonly Dictionary<uint, HashSet<(uint Source, uint Target, int Needs)>> recipes = new();
+        private readonly Dictionary<uint, HashSet<(uint? Takes, uint Gives)>> trades = new();
         private readonly Dictionary<string, Dictionary<(uint Id, string How), List<(int Needs, IReadOnlyCollection<string> After)>>> flags = new(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, HashSet<uint>> handIns = new(StringComparer.OrdinalIgnoreCase);
         private readonly HashSet<string> talks = new(StringComparer.OrdinalIgnoreCase);
@@ -178,6 +179,10 @@ namespace ACE.Server.Web
         public void AddCarrier(uint creature, uint item) => Add(carriers, item, creature);
         public void AddSeller(uint vendor, uint item) => Add(sellers, item, vendor);
         public void AddGiver(uint npc, uint item) => Add(givers, item, npc);
+
+        /// <param name="takes">What it wants for it, or null if it gives it to whoever asks</param>
+        public void AddTrade(uint npc, uint? takes, uint gives) => Add(trades, npc, (takes, gives));
+
         /// <param name="needs">About the level for the skill it takes</param>
         public void AddRecipe(uint source, uint target, uint result, int needs = 0) => Add(recipes, result, (source, target, needs));
 
@@ -732,6 +737,13 @@ namespace ACE.Server.Web
         {
             return Combine(items.SelectMany(FindItem).Where(f => isWanted(f.How, f.Who) && f.Spots.Any(s => !IsDungeon(s.Block) || GetEntrances().ContainsKey(s.Block))), max: int.MaxValue);
         }
+
+        /// <summary>
+        /// Who gives the flag when somebody talks to them, or gives them something
+        /// </summary>
+        public IEnumerable<uint> GetTalks(string flag) => (flags.GetValueOrDefault(flag)?.Keys ?? Enumerable.Empty<(uint Id, string How)>()).Where(k => k.How == "at").Select(k => k.Id);
+
+        public IEnumerable<(uint? Takes, uint Gives)> GetTrades(uint npc) => trades.GetValueOrDefault(npc) ?? [];
 
         public IEnumerable<uint> GetSellers(uint item) => sellers.GetValueOrDefault(item) ?? [];
         public IEnumerable<uint> GetGivers(uint item) => givers.GetValueOrDefault(item) ?? [];

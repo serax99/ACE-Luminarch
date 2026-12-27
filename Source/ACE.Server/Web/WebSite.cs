@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Threading;
@@ -270,7 +271,7 @@ namespace ACE.Server.Web
             {
                 try
                 {
-                    return await WorldPlacesLoader.Get(quest) is { } steps ? Results.Json(new { ok = true, steps }) : Results.Json(new { ok = false, text = "There is no such quest." });
+                    return await WorldPlacesLoader.Get(quest) is { } steps ? Results.Json(new { ok = true, steps, npcs = Known((await WorldPlacesLoader.Start()).Npcs, steps.Values.SelectMany(p => p).Select(p => p.Who)) }) : Results.Json(new { ok = false, text = "There is no such quest." });
                 }
                 catch (Exception)
                 {
@@ -304,8 +305,14 @@ namespace ACE.Server.Web
             // all items that players can get, and one of them. The same for everybody
             site.MapGet("/api/items", () => ForPlaces(all => all.Items == null ? null : Results.Json(new { ok = true, items = all.Items.Rows }), "items"));
             site.MapGet("/api/item", (string name) => ForPlaces(all => all.Items == null ? null : all.Items.Get(name) is { } item
-                ? Results.Json(new { ok = true, item = ItemCatalog.WithoutSecrets(item, c => CreatureStudies.Get(c).Revealed) })
+                ? Results.Json(new { ok = true, item = ItemCatalog.WithoutSecrets(item, c => CreatureStudies.Get(c).Revealed), npcs = Known(all.Npcs, item.Offers.Select(o => o.Who).Concat(item.Places.Select(p => p.Who))) })
                 : Results.Json(new { ok = false, text = "There is no such item, or nobody knows how to get it." }), "items"));
+
+            // everybody to talk to or trade with, and one of them. The same for everybody
+            site.MapGet("/api/npcs", () => ForPlaces(all => all.Npcs == null ? null : Results.Json(new { ok = true, npcs = all.Npcs.Rows }), "NPCs"));
+            site.MapGet("/api/npc", (string name) => ForPlaces(all => all.Npcs == null ? null : all.Npcs.Npcs.TryGetValue(name ?? "", out var npc)
+                ? Results.Json(new { ok = true, npc, items = npc.Variants.SelectMany(v => v.Role.Trades.SelectMany(t => new[] { t.Takes, t.Gives }).Concat(v.Role.Shop?.Sells.Select(s => s.Item) ?? [])).Where(i => i != null && all.Items.Has(i)).Distinct() })
+                : Results.Json(new { ok = false, text = "There is no such NPC." }), "NPCs"));
 
             site.MapGet("/api/suit", (HttpContext context, uint? character, bool? market) => ForUser(context, async user =>
             {
@@ -372,6 +379,11 @@ namespace ACE.Server.Web
 
             return user == null ? Results.StatusCode(StatusCodes.Status401Unauthorized) : await action(user);
         }
+
+        /// <summary>
+        /// Those that have a page
+        /// </summary>
+        private static IEnumerable<string> Known(NpcDirectory npcs, IEnumerable<string> names) => npcs == null ? [] : names.Where(n => n != null && npcs.Npcs.ContainsKey(n)).Distinct();
 
         private static IResult Show(Bestiary.Creature creature, ItemCatalog items)
         {

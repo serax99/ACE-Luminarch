@@ -98,6 +98,16 @@ it, what it is used for, and which quests need it (`ItemCatalog.cs`, `ItemLoader
 - The price is what the vendor asks, before anything else changes it.
 - Recipes that only give something back, such as the cooking pot after dyeing, are left out.
 
+## NPCs
+
+A list of everybody that players can talk to or trade with, and a page for each: where they are, what they sell and buy, what they take and give for
+it, and the quests they are part of (`NpcDirectory.cs`, `NpcLoader.cs`). **Our own NPCs show up after a restart**.
+
+- Those with the same name share a page, but those that do different things are apart in the list, such as the Royal Guards.
+- What can be fought is under Creatures instead. Helpers that only admins see are left out, and so are signs and the like that do nothing.
+- **What it takes and gives** comes from the reactions in the world database. An NPC may ask for a quest or a level first, and may give one thing,
+  several, or let the player choose. The page doesn't tell these apart.
+
 ## Where the steps of a quest are
 
 The journal shows for each step who or what it needs, with coordinates, the nearest town, and the way into a dungeon. The server finds this out

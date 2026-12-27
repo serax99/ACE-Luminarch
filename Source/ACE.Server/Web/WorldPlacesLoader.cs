@@ -32,7 +32,8 @@ namespace ACE.Server.Web
         /// <param name="Steps">For each quest, its steps</param>
         /// <param name="Creatures">Null if they couldn't be read</param>
         /// <param name="Items">The same</param>
-        public record Places(Dictionary<string, Dictionary<string, StepPlace>> Steps, WorldPlaces.WorldMap Map, Bestiary Creatures, ItemCatalog Items);
+        /// <param name="Npcs">The same</param>
+        public record Places(Dictionary<string, Dictionary<string, StepPlace>> Steps, WorldPlaces.WorldMap Map, Bestiary Creatures, ItemCatalog Items, NpcDirectory Npcs);
 
         private static readonly ILogger log = LogManager.GetLogger(typeof(WorldPlacesLoader));
 
@@ -111,7 +112,8 @@ namespace ACE.Server.Web
                 var world = Load();
                 var steps = GetSteps(list, world);
                 var creatures = LoadCreatures(world, steps);
-                var places = new Places(steps, world.GetMap(), creatures, LoadItems(world, creatures, list));
+                var items = LoadItems(world, creatures, list);
+                var places = new Places(steps, world.GetMap(), creatures, items, items == null ? null : LoadNpcs(world, items, list));
 
                 log.LogInformation("[WEB] Found the places of {Steps:N0} quest steps in {Seconds:N1} seconds", places.Steps.Values.Sum(q => q.Count), time.Elapsed.TotalSeconds);
 
@@ -158,6 +160,23 @@ namespace ACE.Server.Web
             catch (Exception ex)
             {
                 log.LogError(ex, "[WEB] The items couldn't be read");
+                return null;
+            }
+        }
+
+        private static NpcDirectory LoadNpcs(WorldPlaces world, ItemCatalog items, QuestPoints list)
+        {
+            try
+            {
+                var npcs = NpcLoader.Load(world, items, list);
+
+                log.LogInformation("[WEB] Found {Count:N0} NPCs", npcs.Rows.Count);
+
+                return npcs;
+            }
+            catch (Exception ex)
+            {
+                log.LogError(ex, "[WEB] The NPCs couldn't be read");
                 return null;
             }
         }
@@ -441,7 +460,12 @@ namespace ACE.Server.Web
                     if (a.WeenieClassId > 0 && a.Category == (uint)EmoteCategory.Death)
                         world.AddCarrier(a.ObjectId, a.WeenieClassId.Value);
                     else if (a.WeenieClassId > 0)
+                    {
                         world.AddGiver(a.ObjectId, a.WeenieClassId.Value);
+
+                        foreach (var item in handIns(a.EmoteId))
+                            world.AddTrade(a.ObjectId, item, a.WeenieClassId.Value);
+                    }
                 }
                 else if (casts.Contains(a.Type))
                 {
