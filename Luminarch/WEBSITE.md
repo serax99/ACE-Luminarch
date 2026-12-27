@@ -1,6 +1,6 @@
 # Website
 
-The website shows the [quest journal](QUEST-BONUS.md), a map, the [market](MARKET.md), the [vault](VAULT.md) and the [suit builder](SUIT-BUILDER.md). It has
+The website shows the [quest journal](QUEST-BONUS.md), the [achievements](ACHIEVEMENTS.md), a map, the [market](MARKET.md), the [vault](VAULT.md) and the [suit builder](SUIT-BUILDER.md). It has
 two parts:
 
 | Part | What it does | Where |

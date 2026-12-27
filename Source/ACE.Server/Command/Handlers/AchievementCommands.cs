@@ -30,7 +30,7 @@ namespace ACE.Server.Command.Handlers
 
             Achievements.Check(session.Player);
 
-            if (Achievements.GetProgress(session.Player) is not var (points, all) || Achievements.List is not { } list)
+            if (Achievements.GetProgress(session.Player.Character.AccountId) is not var (points, all) || Achievements.List is not { } list)
             {
                 Tell(session, "Your achievements can't be read at the moment.");
                 return;
@@ -44,7 +44,7 @@ namespace ACE.Server.Command.Handlers
                 return;
             }
 
-            var milestones = Achievements.GetMilestones(session.Player);
+            var milestones = Achievements.GetMilestones(session.Player.Character.AccountId);
 
             if (text.Equals("milestones", StringComparison.OrdinalIgnoreCase))
             {

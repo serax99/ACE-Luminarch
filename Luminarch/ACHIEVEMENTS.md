@@ -12,6 +12,8 @@ achievement points, and those lead to milestones with rewards. What is still pla
 | `/ach milestones` | Shows all milestones, what they take and what they give |
 | `/ach claim` | Pays the rewards of the milestones that were reached into the bank and the vault |
 
+The page **Achievements** on the [website](WEBSITE.md) shows the same, and has a button to claim. It also works while nobody of the account is in the game.
+
 - **Everything counts for the account,** over all its characters.
 - **There are seven ranks:** Lead, Iron, Copper, Silver, Gold, Pyreal and Platinum, like the scarabs.
 - **Higher ranks give more:** the achievement's value times the number of the rank.
@@ -88,7 +90,7 @@ Each milestone has these fields. All but the first two can be left out:
 | `announce` | `true` tells everybody when somebody reaches it |
 
 - **Changed rewards** are for those who haven't claimed that milestone yet. Titles and damage resistance change for everybody, but titles that characters already have stay.
-- **If a rank takes less,** players get it when they next earn something, log in or use `/ach`.
+- **If a rank takes less,** players get it when they next earn something, log in or use `/ach`. Until then, the website tells them that something waits for them in the game.
 - **New ranks go at the end.** Ranks are saved by their number, so one in the middle would change what players have.
 
 `@modifybool achievements_enabled false` turns achievements off. Everything is still counted, and players get what they missed when they are turned on again.
@@ -123,6 +125,7 @@ A portal of our own can ask for a milestone from the start: give it `PropertyStr
 Counts are saved about once a minute while they rise, and when a player logs out. A crash loses at most the last minute.
 
 The money, the items and the note that a milestone was claimed are saved in one transaction (`Bank.Apply` with `AchievementDatabase.SaveClaim`), so a crash can't pay twice or lose something.
+The website claims with `Achievements.ClaimAll`, and the game with `Player.ClaimMilestones`. Both use `Claim`, which pays only once if they run at the same time.
 
 `PropertyBool` 45000 marks loot that has counted, so that it doesn't count again when somebody buys it back. After an ACE update, check that new ways to take
 items from a corpse or a chest call `Achievements.PickedUp`.

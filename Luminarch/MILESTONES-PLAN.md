@@ -1,6 +1,6 @@
 # Achievements and milestones plan
 
-Status: steps 1 to 3 are done, see [ACHIEVEMENTS.md](ACHIEVEMENTS.md). Steps 4 and 5 aren't built yet, and the areas themselves aren't designed yet.
+Status: steps 1 to 4 are done, see [ACHIEVEMENTS.md](ACHIEVEMENTS.md). Step 5 isn't built yet, and the areas themselves aren't designed yet.
 
 ## Goal
 

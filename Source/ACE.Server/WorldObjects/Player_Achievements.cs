@@ -27,7 +27,7 @@ namespace ACE.Server.WorldObjects
         /// <param name="tell">Shows a text to the player</param>
         public void ClaimMilestones(Action<string> tell)
         {
-            var waiting = Achievements.GetMilestones(this)?.Where(m => m.Waiting).Select(m => m.Milestone).ToLookup(m => m.Items is { Count: > 0 });
+            var waiting = Achievements.GetMilestones(Character.AccountId)?.Where(m => m.Waiting).Select(m => m.Milestone).ToLookup(m => m.Items is { Count: > 0 });
 
             if (waiting == null)
             {
@@ -48,14 +48,14 @@ namespace ACE.Server.WorldObjects
             }
 
             foreach (var milestone in waiting[false])
-                tell(Achievements.Claim(this, milestone, null));
+                tell(Achievements.Claim(Character.AccountId, Name, milestone, null).Text);
 
             if (waiting[true].Any())
             {
                 UseVault(vault =>
                 {
                     foreach (var milestone in waiting[true])
-                        tell(Achievements.Claim(this, milestone, vault));
+                        tell(Achievements.Claim(Character.AccountId, Name, milestone, vault).Text);
                 }, () => tell("The rewards with items still wait for you."));
             }
         }

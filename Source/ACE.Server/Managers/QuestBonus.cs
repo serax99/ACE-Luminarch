@@ -190,13 +190,20 @@ namespace ACE.Server.Managers
         /// </summary>
         public static void Refresh(Player player)
         {
-            var quests = GetQuests(player.Character.AccountId);
+            if (GetPoints(player.Character.AccountId) is { } points)
+                player.QuestBonusPoints = points;
+        }
+
+        /// <returns>The points of an account, also if nobody of it is in the game. null if they can't be read</returns>
+        public static long? GetPoints(uint accountId)
+        {
+            var quests = GetQuests(accountId);
 
             if (quests == null)
-                return;
+                return null;
 
             lock (quests)
-                player.QuestBonusPoints = List?.Count(quests.ContainsKey, q => IsExcluded(q, excluded)) ?? CountPoints(quests, excluded);
+                return List?.Count(quests.ContainsKey, q => IsExcluded(q, excluded)) ?? CountPoints(quests, excluded);
         }
 
         /// <summary>
@@ -224,10 +231,10 @@ namespace ACE.Server.Managers
                 return (quest.Count(quests.ContainsKey, q => IsExcluded(q, excluded)), quest.IsFinished(quests.ContainsKey), quest.Steps.Where(s => quests.ContainsKey(s.Id)).ToHashSet());
         }
 
-        /// <returns>The quests that the player's account has finished. Those that give no points don't count, and neither do groups of steps that aren't a quest</returns>
-        public static int CountFinished(Player player)
+        /// <returns>The quests that the account has finished. Those that give no points don't count, and neither do groups of steps that aren't a quest</returns>
+        public static int CountFinished(uint accountId)
         {
-            if (List is not { } list || GetQuests(player.Character.AccountId) is not { } quests)
+            if (List is not { } list || GetQuests(accountId) is not { } quests)
                 return 0;
 
             lock (quests)

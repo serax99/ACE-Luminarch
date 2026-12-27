@@ -273,6 +273,33 @@ namespace ACE.Server.Web
                 return Task.FromResult(Results.Json(new { ok = true, character = user.Character, points = journal.Points, total = journal.Total, bonus = QuestBonus.Percent(modifier), characters = Suits.GetCharacters(user.AccountId).Select(c => new { name = c.Name, level = c.Level ?? 1 }), quests = journal.Quests }));
             })));
 
+            site.MapGet("/api/achievements", (Delegate)((HttpContext context) => ForUser(context, user =>
+            {
+                if (!Achievements.IsEnabled)
+                    return Task.FromResult(Results.Json(new { ok = false, text = "There are no achievements on this server." }));
+                if (Achievements.List is not { } list || Achievements.GetProgress(user.AccountId) is not var (points, all) || Achievements.GetMilestones(user.AccountId) is not { } milestones)
+                    return Task.FromResult(Results.Json(new { ok = false, text = "Your achievements can't be read at the moment." }));
+
+                return Task.FromResult(Results.Json(new
+                {
+                    ok = true,
+                    points,
+                    total = list.Total,
+                    achievements = all.Select(p => new
+                    {
+                        id = p.Achievement.Id,
+                        name = p.Achievement.Name,
+                        amount = p.Amount,
+                        rank = p.Rank,
+                        points = p.Points,
+                        ranks = list.Ranks.Select((name, i) => new { name, level = p.Achievement.Levels[i], points = p.Achievement.GetPoints(i + 1) }),
+                    }),
+                    milestones = milestones.Select(m => new { number = m.Milestone.Number, points = m.Milestone.Points, rewards = Achievements.DescribeRewards(m.Milestone), reached = m.Reached, waiting = m.Waiting }),
+                }));
+            })));
+
+            site.MapPost("/api/claim", (Delegate)((HttpContext context) => ForUser(context, async user => Answer(await Achievements.ClaimAll(user.AccountId, user.Character)), true)));
+
             // where the steps of a quest are. The same for everybody
             site.MapGet("/api/places", async (string quest) =>
             {
