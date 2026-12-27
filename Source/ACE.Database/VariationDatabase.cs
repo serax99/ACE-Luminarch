@@ -58,6 +58,7 @@ namespace ACE.Database
                 AnglesZ = i.AnglesZ,
                 IsLinkChild = i.IsLinkChild,
                 PortalVariation = i.PortalVariation,
+                PortalMilestone = i.PortalMilestone,
                 LandblockInstanceLink = links[i.Guid].Select(l => new LandblockInstanceLink { ParentGuid = l.ParentGuid, ChildGuid = l.ChildGuid }).ToList(),
             }).ToList();
 
@@ -94,6 +95,7 @@ namespace ACE.Database
                     AnglesZ = i.AnglesZ,
                     IsLinkChild = i.IsLinkChild,
                     PortalVariation = i.PortalVariation,
+                    PortalMilestone = i.PortalMilestone,
                 }));
 
                 context.VariationLandblockInstanceLink.AddRange(instances
@@ -150,6 +152,16 @@ namespace ACE.Database
             using var context = new ShardDbContext();
 
             return context.VariationPortal.AsNoTracking().ToList();
+        }
+
+        /// <summary>
+        /// The portals in variations that ask for a milestone
+        /// </summary>
+        public static List<VariationLandblockInstance> GetPortalsWithMilestone()
+        {
+            using var context = new ShardDbContext();
+
+            return context.VariationLandblockInstance.AsNoTracking().Where(i => i.PortalMilestone != null).OrderBy(i => i.Variation).ThenBy(i => i.Guid).ToList();
         }
 
         /// <summary>

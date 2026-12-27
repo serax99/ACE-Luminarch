@@ -185,6 +185,10 @@ namespace ACE.Server.Network.Structure
             {
                 if (PropertiesInt.ContainsKey(PropertyInt.EncumbranceVal))
                     PropertiesInt.Remove(PropertyInt.EncumbranceVal);
+
+                // Luminarch: achievements
+                if (((Portal)wo).DescribeMilestone() is { } milestone)
+                    PropertiesString[PropertyString.LongDesc] = PropertiesString.TryGetValue(PropertyString.LongDesc, out var text) ? $"{text}\n\n{milestone}" : milestone;
             }
 
             if (wo is SlumLord slumLord)

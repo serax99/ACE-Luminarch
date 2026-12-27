@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ACE.Database.Models.Shard;
 
-// Luminarch: achievements. The tables are added by Database/Updates/Shard/2026-12-26-10-Luminarch-Achievements.sql and 2026-12-26-11-Luminarch-Milestones.sql
+// Luminarch: achievements. The tables are added by Database/Updates/Shard/2026-12-26-10 to 12
 
 /// <summary>
 /// How much of something an account has earned
@@ -45,6 +45,18 @@ public class AccountMilestone
     public DateTime? Claimed { get; set; }
 }
 
+/// <summary>
+/// A portal of the normal world that asks for a milestone
+/// </summary>
+public class PortalMilestone
+{
+    public uint Guid { get; set; }
+
+    public uint WeenieClassId { get; set; }
+
+    public string Milestone { get; set; }
+}
+
 public partial class ShardDbContext
 {
     public virtual DbSet<AchievementCount> AchievementCount { get; set; }
@@ -52,6 +64,8 @@ public partial class ShardDbContext
     public virtual DbSet<AchievementRank> AchievementRank { get; set; }
 
     public virtual DbSet<AccountMilestone> Milestone { get; set; }
+
+    public virtual DbSet<PortalMilestone> PortalMilestone { get; set; }
 
     private static void CreateAchievementModels(ModelBuilder modelBuilder)
     {
@@ -80,6 +94,15 @@ public partial class ShardDbContext
             entity.Property(e => e.AccountId).HasColumnName("account_id");
             entity.Property(e => e.Id).HasColumnName("milestone");
             entity.Property(e => e.Claimed).HasColumnName("claimed");
+        });
+
+        modelBuilder.Entity<PortalMilestone>(entity =>
+        {
+            entity.ToTable("portal_milestone");
+            entity.HasKey(e => e.Guid);
+            entity.Property(e => e.Guid).HasColumnName("guid").ValueGeneratedNever();
+            entity.Property(e => e.WeenieClassId).HasColumnName("weenie_class_id");
+            entity.Property(e => e.Milestone).HasColumnName("milestone");
         });
     }
 }

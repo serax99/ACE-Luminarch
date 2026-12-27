@@ -34,7 +34,8 @@ namespace ACE.Server.Factories
             var own = source > 0 ? VariationDatabase.Get(landblock.Id.Landblock, source) : null;
 
             // Every challenge of the Proving Grounds is a fresh copy, so its chests would be full each time
-            var instances = Copy(own?.Instances ?? normal, i => DatabaseManager.World.GetCachedWeenie(i.WeenieClassId)?.WeenieType is var type && !IsHousing(type) && !(run?.IsTrial == true && type == WeenieType.Chest));
+            var instances = Copy(own?.Instances ?? normal, i => DatabaseManager.World.GetCachedWeenie(i.WeenieClassId)?.WeenieType is var type && !IsHousing(type) && !(run?.IsTrial == true && type == WeenieType.Chest),
+                own == null ? i => PortalMilestones.Find(i.Guid, i.WeenieClassId) : null);   // a copy of the normal world must not be a way around its milestones
 
             landblock.SetInstances(instances, own != null, own?.Encounters ?? true);
 
@@ -50,8 +51,11 @@ namespace ACE.Server.Factories
             return Copy(instances, i => !IsHousing(DatabaseManager.World.GetCachedWeenie(i.WeenieClassId)?.WeenieType));
         }
 
-        public static List<LandblockInstance> Copy(List<LandblockInstance> instances, Func<LandblockInstance, bool> include)
+        /// <param name="milestone">The milestone that a portal asks for. By default, the one in its list</param>
+        public static List<LandblockInstance> Copy(List<LandblockInstance> instances, Func<LandblockInstance, bool> include, Func<LandblockInstance, string> milestone = null)
         {
+            milestone ??= i => i.PortalMilestone;
+
             var included = instances.Where(include).ToList();
             var guids = included.ToDictionary(i => i.Guid, _ => VariationGuids.Next().Full);
 
@@ -71,6 +75,7 @@ namespace ACE.Server.Factories
                 AnglesZ = i.AnglesZ,
                 IsLinkChild = i.IsLinkChild,
                 PortalVariation = i.PortalVariation,
+                PortalMilestone = milestone(i),
                 LastModified = i.LastModified,
                 LandblockInstanceLink = i.LandblockInstanceLink.Where(l => guids.ContainsKey(l.ChildGuid)).Select(l => new LandblockInstanceLink
                 {

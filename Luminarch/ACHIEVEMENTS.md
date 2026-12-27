@@ -93,10 +93,32 @@ Each milestone has these fields. All but the first two can be left out:
 
 `@modifybool achievements_enabled false` turns achievements off. Everything is still counted, and players get what they missed when they are turned on again.
 
+## Portals that ask for a milestone
+
+An admin can lock a placed portal, so that only accounts that have reached a milestone can use it:
+
+| Command | What it does |
+|---|---|
+| `/achadmin portal 4` | The last appraised portal asks for milestone 4 |
+| `/achadmin portal off` | It is open to everybody again |
+| `/achadmin portals` | Lists the locked portals |
+
+- **Players read what they need** when they examine the portal, and when it refuses them.
+- **It asks for the milestone, not for points.** As milestones are never lost, nobody is locked out later. `QuestBonusRequired` does the opposite: it checks the present quest points.
+- **A locked portal can't be tied to or recalled,** as those only save which kind of portal it was. A tie or recall made before the lock still works. So does
+  one to another portal of the same kind that isn't locked: give an area portals of its own.
+- **In a variation,** the lock belongs to the portal there, and that landblock gets its own list of objects. Variations and private runs that still follow
+  the normal world have its locks too, from when they next load.
+- **Only the portal is locked.** Check that nothing else leads into the area.
+- **Admins are asked too.** `/portal_bypass` turns that off for them, and the same command turns it on again. It is saved with the character.
+- **If a milestone is taken out of the list,** its portals are closed to accounts that never reached it. Lock them with another one, or open them.
+
+A portal of our own can ask for a milestone from the start: give it `PropertyString` 45002 with the id, such as `milestone-4`. Then its summoned copies ask too.
+
 ## Code
 
-`Achievements` counts and gives ranks, `AchievementList` is the file, and `AchievementDatabase` uses the shard tables `achievement_count`, `achievement_rank` and `milestone`. They,
-`Player_Achievements`, `AchievementCommands` and `AchievementTests` are ours. The edits to ACE's files are marked `// Luminarch: achievements`.
+`Achievements` counts and gives ranks, `AchievementList` is the file, and `AchievementDatabase` uses the shard tables `achievement_count`, `achievement_rank`, `milestone` and `portal_milestone`. They,
+`Player_Achievements`, `PortalMilestones`, `Portal_Milestone`, `AchievementCommands` and `AchievementTests` are ours. The edits to ACE's files are marked `// Luminarch: achievements`.
 
 Counts are saved about once a minute while they rise, and when a player logs out. A crash loses at most the last minute.
 

@@ -1020,7 +1020,7 @@ namespace ACE.Server.WorldObjects
                     if (!result.Success && result.Message != null)
                         player.Session.Network.EnqueueSend(result.Message);
 
-                    if (tiePortal.NoTie || targetPortal.DestinationVariation != null || !result.Success) // Luminarch: variations
+                    if (tiePortal.NoTie || targetPortal.DestinationVariation != null || targetPortal.MilestoneRequired != null || !result.Success) // Luminarch: variations, achievements
                     {
                         player.Session.Network.EnqueueSend(new GameEventWeenieError(player.Session, WeenieError.YouCannotLinkToThatPortal));
                         break;
@@ -1314,6 +1314,7 @@ namespace ACE.Server.WorldObjects
             gateway.Quest = portal.Quest;
             gateway.QuestRestriction = portal.QuestRestriction;
             gateway.QuestBonusRequired = portal.QuestBonusRequired; // Luminarch: quest bonus
+            gateway.MilestoneRequired = portal.MilestoneRequired; // Luminarch: achievements
 
             gateway.Biota.PropertiesEmote = portal.Biota.PropertiesEmote;
 

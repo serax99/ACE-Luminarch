@@ -178,21 +178,8 @@ namespace ACE.Server.Command.Handlers
 
             if (portal.Location.VariationOrNormal == Position.NormalWorld)
                 VariationPortals.Set(portal, variation);
-            else
-            {
-                var landblock = VariationEditing.LandblockOf(portal);
-                var instances = VariationEditing.GetInstances(portal, landblock);
-                var instance = instances.FirstOrDefault(i => i.Guid == portal.Guid.Full);
-
-                if (instance == null)
-                {
-                    VariationEditing.Tell(session, $"Couldn't find {portal.Name} among the objects placed here.");
-                    return;
-                }
-
-                instance.PortalVariation = variation;
-                VariationEditing.Save(session, landblock, instances);
-            }
+            else if (!VariationEditing.ChangePortal(session, portal, i => i.PortalVariation = variation))
+                return;
 
             portal.SetDestinationVariation(variation);
 

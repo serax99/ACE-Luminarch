@@ -43,6 +43,8 @@ public class VariationLandblockInstance
     public bool IsLinkChild { get; set; }
 
     public int? PortalVariation { get; set; }
+
+    public string PortalMilestone { get; set; }
 }
 
 public class VariationLandblockInstanceLink
@@ -104,6 +106,7 @@ public partial class ShardDbContext
             entity.Property(e => e.AnglesZ).HasColumnName("angles_z");
             entity.Property(e => e.IsLinkChild).HasColumnName("is_link_child");
             entity.Property(e => e.PortalVariation).HasColumnName("portal_variation");
+            entity.Property(e => e.PortalMilestone).HasColumnName("portal_milestone");
         });
 
         modelBuilder.Entity<VariationLandblockInstanceLink>(entity =>

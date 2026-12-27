@@ -91,7 +91,10 @@ namespace ACE.Server.Entity
             KeepInVariation(wo);
 
             if (wo is Portal portal)
+            {
                 VariationPortals.Apply(portal, this);
+                PortalMilestones.Apply(portal, this);
+            }
         }
 
         /// <summary>

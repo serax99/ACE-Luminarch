@@ -97,6 +97,7 @@ namespace ACE.Server.Command.Handlers
 
             if (variation == Position.NormalWorld)
             {
+                PortalMilestones.RemoveMissing(landblockId, instances);
                 VariationPortals.RemoveMissing(landblockId, instances);
                 return false;
             }
@@ -118,6 +119,27 @@ namespace ACE.Server.Command.Handlers
                 Tell(session, $"0x{landblockId:X4} now has its own {instances.Count} objects in variation {variation}, and no longer follows the normal world. @variation reset undoes that.");
             }
 
+            return true;
+        }
+
+        /// <summary>
+        /// Changes and saves a portal in the list of its variation
+        /// </summary>
+        /// <returns>false if it isn't in that list. The player has been told</returns>
+        public static bool ChangePortal(Session session, Portal portal, Action<LandblockInstance> change)
+        {
+            var landblock = LandblockOf(portal);
+            var instances = GetInstances(portal, landblock);
+            var instance = instances.Find(i => i.Guid == portal.Guid.Full);
+
+            if (instance == null)
+            {
+                Tell(session, $"Couldn't find {portal.Name} among the objects placed here.");
+                return false;
+            }
+
+            change(instance);
+            Save(session, landblock, instances);
             return true;
         }
 

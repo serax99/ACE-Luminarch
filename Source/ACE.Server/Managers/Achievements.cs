@@ -277,6 +277,26 @@ namespace ACE.Server.Managers
         }
 
         /// <summary>
+        /// Has the account reached this milestone? It still counts if it takes more points now, or is no longer in the list.
+        /// </summary>
+        public static bool HasReached(Player player, string milestone)
+        {
+            if (GetAccount(player.Character.AccountId) is not { } account)
+                return false;
+
+            lock (account)
+            {
+                if (account.Milestones.ContainsKey(milestone))
+                    return true;
+            }
+
+            Check(player);  // the points may be enough by now
+
+            lock (account)
+                return account.Milestones.ContainsKey(milestone);
+        }
+
+        /// <summary>
         /// Pays the rewards of a milestone into the bank and the vault. The money, the items and the note that they were paid are saved in one transaction.
         /// </summary>
         /// <param name="vault">Locked by the caller. Only needed if there are items</param>

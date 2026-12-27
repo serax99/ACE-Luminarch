@@ -55,6 +55,26 @@ namespace ACE.Database
             context.Database.ExecuteSql($"INSERT IGNORE INTO milestone (account_id, milestone) VALUES ({accountId}, {milestone})");
         }
 
+        public static List<PortalMilestone> GetPortals()
+        {
+            using var context = new ShardDbContext();
+
+            return context.PortalMilestone.AsNoTracking().ToList();
+        }
+
+        /// <summary>
+        /// Saves the milestone that a portal of the normal world asks for. null removes it.
+        /// </summary>
+        public static void SetPortal(uint guid, uint weenieClassId, string milestone)
+        {
+            using var context = new ShardDbContext();
+
+            if (milestone == null)
+                context.Database.ExecuteSql($"DELETE FROM portal_milestone WHERE guid = {guid}");
+            else
+                context.Database.ExecuteSql($"REPLACE INTO portal_milestone (guid, weenie_class_id, milestone) VALUES ({guid}, {weenieClassId}, {milestone})");
+        }
+
         /// <summary>
         /// Notes that the rewards were paid, and saves the items among them. This belongs in the transaction that pays the money.
         /// </summary>

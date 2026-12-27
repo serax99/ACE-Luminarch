@@ -10,6 +10,7 @@ namespace ACE.Entity.Enum.Properties
         Undef                          = 0,
         FullExperience                 = 45000, // Luminarch: level cap. All experience of a player, once TotalExperience can't count further
         ExperienceReserve              = 45001, // Luminarch: level cap. Unspent experience that AvailableExperience can't hold
+        MilestoneRequired              = 45002, // Luminarch: achievements. The id of the milestone that an account needs for a portal
         [SendOnLogin]
         Name                           = 1,
         /// <summary>

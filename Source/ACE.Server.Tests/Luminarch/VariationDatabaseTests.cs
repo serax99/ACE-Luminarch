@@ -361,6 +361,62 @@ namespace ACE.Server.Tests.Luminarch
         }
 
         [TestMethod]
+        public void APortalAsksForItsMilestone()
+        {
+            const int variation = 71;
+
+            var portal = Placed(Load(Town, 0)).OfType<Portal>().First(p => !p.NoRecall && p is not HousePortal);
+            Portal In(int v) => Placed(Load(Town, v)).OfType<Portal>().Single(p => p.WeenieClassId == portal.WeenieClassId);
+
+            try
+            {
+                PortalMilestones.Set(portal, "milestone-4");
+                PortalMilestones.Apply(portal, portal.CurrentLandblock);
+                Assert.AreEqual("milestone-4", portal.MilestoneRequired);
+                Assert.IsTrue(portal.NoRecall);
+
+                // it stays locked when only its destination changes
+                portal.SetDestinationVariation(null);
+                Assert.IsTrue(portal.NoRecall);
+
+                // a copy that follows the normal world asks for it too, and so does a private run
+                Assert.AreEqual("milestone-4", In(variation).MilestoneRequired);
+                Assert.IsTrue(In(variation).NoRecall);
+                var run = VariationRuns.Create(portal.Location, portal.Location);
+                Assert.AreEqual("milestone-4", In(run.Variation).MilestoneRequired);
+                WaitUntilClosed(run);
+
+                // one with its own objects has its own milestones. Its guids can be the same as in the normal world
+                var instances = VariationInstances.Copy(DatabaseManager.World.GetCachedInstancesByLandblock(Town));
+                VariationDatabase.Save(Town, variation + 1, instances, false);
+                Assert.IsNull(In(variation + 1).MilestoneRequired);
+                Assert.IsFalse(In(variation + 1).NoRecall);
+
+                instances.Single(i => i.WeenieClassId == portal.WeenieClassId).PortalMilestone = "milestone-6";
+                VariationDatabase.Save(Town, variation + 2, instances, false);
+                Assert.AreEqual("milestone-6", In(variation + 2).MilestoneRequired);
+                Assert.AreEqual((variation + 2, "milestone-6"), VariationDatabase.GetPortalsWithMilestone().Where(p => p.Variation >= variation).Select(p => (p.Variation, p.PortalMilestone)).Single());
+
+                // still placed: kept. No longer placed: forgotten
+                PortalMilestones.RemoveMissing(Town, DatabaseManager.World.GetCachedInstancesByLandblock(Town));
+                Assert.IsNotNull(PortalMilestones.Find(portal.Guid.Full, portal.WeenieClassId));
+                Assert.IsNull(PortalMilestones.Find(portal.Guid.Full, 1));
+                PortalMilestones.RemoveMissing(Town, []);
+                Assert.IsNull(PortalMilestones.Find(portal.Guid.Full, portal.WeenieClassId));
+                Assert.IsFalse(AchievementDatabase.GetPortals().Any(p => p.Guid == portal.Guid.Full));
+            }
+            finally
+            {
+                PortalMilestones.Set(portal, null);
+                portal.SetMilestoneRequired(null);
+                VariationDatabase.Remove(Town, variation + 1);
+                VariationDatabase.Remove(Town, variation + 2);
+            }
+
+            Assert.IsFalse(portal.NoRecall);
+        }
+
+        [TestMethod]
         public void APortalOfTheNormalWorldLeadsToItsVariation()
         {
             var portal = Placed(Load(Town, 0)).OfType<Portal>().First(p => !p.NoRecall && p is not HousePortal);

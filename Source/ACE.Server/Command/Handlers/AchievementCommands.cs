@@ -1,9 +1,14 @@
 using System;
 using System.Linq;
 
+using ACE.Database;
+using ACE.Entity;
 using ACE.Entity.Enum;
+using ACE.Entity.Enum.Properties;
+using ACE.Entity.Models;
 using ACE.Server.Managers;
 using ACE.Server.Network;
+using ACE.Server.WorldObjects;
 
 namespace ACE.Server.Command.Handlers
 {
@@ -89,18 +94,79 @@ namespace ACE.Server.Command.Handlers
 
         [CommandHandler("achadmin", AccessLevel.Admin, CommandHandlerFlag.None, 1,
             "Manages the achievements.",
-            "reload\nReads the list of achievements again.")]
+            "reload | portal <milestone> | portal off | portals\n" +
+            "reload: reads the list of achievements again.\n" +
+            "portal: only accounts that have reached this milestone, such as 4, can use the last appraised portal. off opens it to everybody.\n" +
+            "portals: lists the portals that ask for a milestone.")]
         public static void HandleAchAdmin(Session session, params string[] parameters)
         {
-            if (!parameters[0].Equals("reload", StringComparison.OrdinalIgnoreCase))
+            switch (parameters[0].ToLower())
             {
-                Tell(session, "Use /achadmin reload");
-                return;
+                case "reload" when parameters.Length == 1:
+                    break;
+                case "portal" when parameters.Length == 2 && session?.Player != null:
+                    LockPortal(session, parameters[1]);
+                    return;
+                case "portals" when parameters.Length == 1:
+                    ListPortals(session);
+                    return;
+                default:
+                    Tell(session, "Use /achadmin reload, portal <milestone>, portal off, or portals. The first two for portals only work in game.");
+                    return;
             }
 
             Tell(session, Achievements.LoadList() is { } error
                 ? $"The list has a mistake, so the old one is still used. {error}"
                 : $"Loaded {Achievements.List.All.Count:N0} achievements with {Achievements.List.Ranks.Count:N0} ranks, worth {Achievements.List.Total:N0} points, for {Achievements.List.Milestones.Count:N0} milestones.");
+        }
+
+        private static void LockPortal(Session session, string parameter)
+        {
+            AchievementList.Milestone milestone = null;
+
+            if (!parameter.Equals("off", StringComparison.OrdinalIgnoreCase))
+            {
+                milestone = Achievements.List?.Milestones.FirstOrDefault(m => m.Number.ToString() == parameter || m.Id.Equals(parameter, StringComparison.OrdinalIgnoreCase));
+
+                if (milestone == null)
+                {
+                    Tell(session, $"There is no milestone {parameter}. Use a number from 1 to {Achievements.List?.Milestones.Count ?? 0}, or off.");
+                    return;
+                }
+            }
+
+            if (CommandHandlerHelper.GetLastAppraisedObject(session) is not Portal portal || portal is HousePortal || !portal.Guid.IsStatic())
+            {
+                Tell(session, "Appraise a placed portal first. Summoned portals, and those of houses, can't ask for a milestone.");
+                return;
+            }
+
+            if (portal.Location.VariationOrNormal < Position.NormalWorld)
+            {
+                Tell(session, "This is a private run. Change the portal in the place it was copied from.");
+                return;
+            }
+
+            if (portal.Location.VariationOrNormal == Position.NormalWorld)
+                PortalMilestones.Set(portal, milestone?.Id);
+            else if (!VariationEditing.ChangePortal(session, portal, i => i.PortalMilestone = milestone?.Id))
+                return;
+
+            portal.SetMilestoneRequired(milestone?.Id ?? portal.Weenie.GetProperty(PropertyString.MilestoneRequired));
+
+            Tell(session, milestone != null ? $"{portal.Name} now asks for milestone {milestone.Number}. It can't be tied to or recalled."
+                : portal.MilestoneRequired == null ? $"{portal.Name} is open to everybody again."
+                : $"{portal.Name} still asks for {portal.MilestoneRequired}, because every portal of this kind does.");
+        }
+
+        private static void ListPortals(Session session)
+        {
+            var portals = AchievementDatabase.GetPortals().Select(p => (Variation: Position.NormalWorld, p.Guid, p.WeenieClassId, p.Milestone))
+                .Concat(VariationDatabase.GetPortalsWithMilestone().Select(p => (p.Variation, p.Guid, p.WeenieClassId, Milestone: p.PortalMilestone))).ToList();
+
+            Tell(session, portals.Count == 0 ? "No portal asks for a milestone." : string.Join('\n', portals.Select(p =>
+                $"{(Achievements.List?.Milestones.FirstOrDefault(m => m.Id == p.Milestone) is { } m ? $"Milestone {m.Number}" : $"{p.Milestone}, which is not in the list")}: " +
+                $"{DatabaseManager.World.GetCachedWeenie(p.WeenieClassId)?.GetName() ?? $"portal {p.WeenieClassId}"}, landblock 0x{p.Guid >> 12 & 0xFFFF:X4}, {(p.Variation == Position.NormalWorld ? "normal world" : $"variation {p.Variation}")}")));
         }
 
         private static void Tell(Session session, string text) => CommandHandlerHelper.WriteOutputInfo(session, text, ChatMessageType.Broadcast);

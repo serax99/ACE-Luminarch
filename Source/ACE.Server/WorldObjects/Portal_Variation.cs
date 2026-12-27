@@ -21,11 +21,15 @@ namespace ACE.Server.WorldObjects
         public void SetDestinationVariation(int? variation)
         {
             DestinationVariation = variation;
+            UpdateRestrictions();
+        }
 
+        private void UpdateRestrictions()
+        {
             var restrictions = Weenie.GetProperty(PropertyInt.PortalBitmask) ?? (int)PortalBitmask.Unrestricted;
 
             // 0 closes a portal to everybody, so it must stay 0
-            if (variation != null && restrictions != 0)
+            if ((DestinationVariation != null || MilestoneRequired != null) && restrictions != 0)
                 restrictions |= (int)PortalBitmask.NoRecall;
 
             SetProperty(PropertyInt.PortalBitmask, restrictions);

@@ -245,6 +245,9 @@ namespace ACE.Server.WorldObjects
 
                 if (!HasQuestBonus(player)) // Luminarch: quest bonus
                     return new ActivationResult(false);
+
+                if (!HasMilestone(player)) // Luminarch: achievements
+                    return new ActivationResult(false);
             }
 
             if (QuestRestriction != null && !player.IgnorePortalRestrictions)
