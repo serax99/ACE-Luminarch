@@ -8,9 +8,12 @@ using Microsoft.Extensions.Logging;
 
 using ACE.Common.Logging;
 using ACE.Database;
+using ACE.Database.Adapter;
 using ACE.Entity.Enum;
 using ACE.Entity.Enum.Properties;
+using ACE.Entity.Models;
 using ACE.Server.Entity;
+using ACE.Server.Factories;
 using ACE.Server.Network.GameMessages.Messages;
 using ACE.Server.WorldObjects;
 
@@ -44,6 +47,11 @@ namespace ACE.Server.Managers
             public readonly Dictionary<string, decimal> Counts = new();
             public readonly HashSet<(string Achievement, int Rank)> Ranks = new();
             public readonly HashSet<string> Unsaved = new();
+
+            /// <summary>
+            /// Those that were reached, and if their rewards were paid
+            /// </summary>
+            public readonly Dictionary<string, bool> Milestones = new();
             public DateTime Saved = DateTime.UtcNow;
         }
 
@@ -79,7 +87,7 @@ namespace ACE.Server.Managers
             if (LoadList() is { } error)
                 log.LogError("Achievements: nobody can reach any until the list is corrected and loaded with /achadmin reload. {Error}", error);
             else
-                log.LogInformation("Achievements: {Count:N0} with {Ranks:N0} ranks, worth {Points:N0} points.", List.All.Count, List.Ranks.Count, List.Total);
+                log.LogInformation("Achievements: {Count:N0} with {Ranks:N0} ranks, worth {Points:N0} points, for {Milestones:N0} milestones.", List.All.Count, List.Ranks.Count, List.Total, List.Milestones.Count);
         }
 
         /// <summary>
@@ -90,7 +98,9 @@ namespace ACE.Server.Managers
         {
             try
             {
-                List = AchievementList.Parse(File.ReadAllText(listFile));
+                var list = AchievementList.Parse(File.ReadAllText(listFile));
+                CheckRewards(list);
+                List = list;
             }
             catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException)
             {
@@ -101,6 +111,19 @@ namespace ACE.Server.Managers
                 Check(player);
 
             return null;
+        }
+
+        private static void CheckRewards(AchievementList list)
+        {
+            var currencies = Bank.GetCurrencies();
+
+            foreach (var milestone in list.Milestones)
+            {
+                if (milestone.Bank?.Keys.FirstOrDefault(c => !currencies.Contains(c)) is { } unknown)
+                    throw new InvalidDataException($"The milestone {milestone.Id} pays {unknown}, which the bank doesn't know. It can be: {string.Join(", ", currencies)}.");
+                if (milestone.Items?.FirstOrDefault(i => DatabaseManager.World.GetCachedWeenie(i.Item) == null) is { } missing)
+                    throw new InvalidDataException($"The milestone {milestone.Id} gives the item {missing.Item}, which isn't in the world database.");
+            }
         }
 
         /// <summary>
@@ -158,6 +181,8 @@ namespace ACE.Server.Managers
             if (List is not { } list || !IsEnabled || GetAccount(player.Character.AccountId) is not { } account)
                 return;
 
+            var changed = kind == null;
+
             foreach (var achievement in list.All.Where(a => kind == null || a.Counts == kind))
             {
                 var rank = achievement.GetRank(GetAmount(player, account, achievement.Counts));
@@ -174,6 +199,8 @@ namespace ACE.Server.Managers
                     points = list.Count((id, r) => account.Ranks.Contains((id, r)));
                 }
 
+                changed = true;
+
                 foreach (var r in reached)
                     DatabaseManager.Shard.GetCurrentQueueWaitTime(_ => AchievementDatabase.AddRank(player.Character.AccountId, achievement.Id, r));
 
@@ -181,6 +208,169 @@ namespace ACE.Server.Managers
                     $"Achievement: {achievement.Name}, {list.GetRankName(reached[^1])}. You gain {reached.Sum(achievement.GetPoints):N0} achievement points, and your account now has {points:N0}. Type /ach to see what comes next.",
                     ChatMessageType.Advancement));
             }
+
+            if (changed)
+                CheckMilestones(player, list, account);
+        }
+
+        /// <summary>
+        /// Gives the account the milestones that it has the points for, and the player what they give to every character
+        /// </summary>
+        private static void CheckMilestones(Player player, AchievementList list, Account account)
+        {
+            List<AchievementList.Milestone> reached, all;
+
+            lock (account)
+            {
+                var points = list.Count((id, rank) => account.Ranks.Contains((id, rank)));
+
+                reached = list.Milestones.Where(m => points >= m.Points && account.Milestones.TryAdd(m.Id, false)).ToList();
+                all = list.Milestones.Where(m => account.Milestones.ContainsKey(m.Id)).ToList();
+            }
+
+            player.MilestoneDamageResist = all.Sum(m => m.DamageResist);
+
+            foreach (var milestone in reached)
+            {
+                DatabaseManager.Shard.GetCurrentQueueWaitTime(_ => AchievementDatabase.AddMilestone(player.Character.AccountId, milestone.Id));
+
+                player.Session?.Network.EnqueueSend(new GameMessageSystemChat(
+                    $"You have reached milestone {milestone.Number}! It gives {DescribeRewards(milestone)}.{(milestone.HasClaim ? " Type /ach claim to get what is for your bank and vault." : "")}", ChatMessageType.Advancement));
+            }
+
+            foreach (var milestone in all.Where(m => m.Title != null))
+                player.AddTitle(Enum.Parse<CharacterTitle>(milestone.Title));
+
+            if (reached.LastOrDefault(m => m.Announce) is { } announced)
+                PlayerManager.BroadcastToAll(new GameMessageSystemChat($"{player.Name} has reached milestone {announced.Number} of {list.Milestones.Count}!", ChatMessageType.WorldBroadcast));
+        }
+
+        public static string DescribeRewards(AchievementList.Milestone milestone)
+        {
+            var rewards = (milestone.Bank ?? []).Select(b => $"{b.Value:N0} {b.Key}")
+                .Concat((milestone.Items ?? []).Select(i => $"{(i.Amount > 1 ? $"{i.Amount:N0} " : "")}{DatabaseManager.World.GetCachedWeenie(i.Item)?.GetName() ?? $"item {i.Item}"}"))
+                .ToList();
+
+            if (milestone.Title != null)
+                rewards.Add($"the title {milestone.TitleName ?? milestone.Title}");
+            if (milestone.DamageResist > 0)
+                rewards.Add($"{milestone.DamageResist:N0} damage resistance");
+
+            return rewards.Count == 0 ? "nothing yet" : string.Join(", ", rewards);
+        }
+
+        /// <returns>All milestones, if the player's account has reached them, and if their rewards wait to be claimed. null if they can't be read</returns>
+        public static List<(AchievementList.Milestone Milestone, bool Reached, bool Waiting)> GetMilestones(Player player)
+        {
+            if (List is not { } list || GetAccount(player.Character.AccountId) is not { } account)
+                return null;
+
+            lock (account)
+            {
+                return list.Milestones.Select(m =>
+                {
+                    var reached = account.Milestones.TryGetValue(m.Id, out var claimed);
+
+                    return (m, reached, reached && !claimed && m.HasClaim);
+                }).ToList();
+            }
+        }
+
+        /// <summary>
+        /// Pays the rewards of a milestone into the bank and the vault. The money, the items and the note that they were paid are saved in one transaction.
+        /// </summary>
+        /// <param name="vault">Locked by the caller. Only needed if there are items</param>
+        /// <returns>What to tell the player</returns>
+        public static string Claim(Player player, AchievementList.Milestone milestone, Vault vault)
+        {
+            var accountId = player.Character.AccountId;
+
+            if (GetAccount(accountId) is not { } account)
+                return "Your achievements can't be read at the moment.";
+
+            lock (account)
+            {
+                if (!account.Milestones.TryGetValue(milestone.Id, out var claimed) || claimed)
+                    return $"There is nothing to claim for milestone {milestone.Number}.";
+
+                account.Milestones[milestone.Id] = true;
+            }
+
+            var items = new List<WorldObject>();
+            string problem;
+
+            try
+            {
+                problem = Pay(player, milestone, vault, items);
+            }
+            catch (Exception ex)
+            {
+                log.LogError(ex, "Could not pay the milestone {Milestone} to account {AccountId}", milestone.Id, accountId);
+                problem = "something went wrong. Please tell an admin";
+            }
+
+            if (problem == null)
+                return $"Milestone {milestone.Number}: {string.Join(" and ", new[] { milestone.Bank is { Count: > 0 } ? $"{string.Join(", ", milestone.Bank.Select(b => $"{b.Value:N0} {b.Key}"))} are in your bank" : null, items.Count > 0 ? $"{string.Join(", ", items.Select(i => Player.DescribeForVault(i)))} in your vault" : null }.Where(t => t != null))}.";
+
+            foreach (var item in items)
+                item.Destroy();
+
+            lock (account)
+                account.Milestones[milestone.Id] = false;
+
+            return $"The rewards of milestone {milestone.Number} still wait for you: {problem}.";
+        }
+
+        /// <returns>Why nothing was paid, or null</returns>
+        private static string Pay(Player player, AchievementList.Milestone milestone, Vault vault, List<WorldObject> items)
+        {
+            var accountId = player.Character.AccountId;
+
+            foreach (var reward in milestone.Items ?? [])
+            {
+                for (var left = reward.Amount; left > 0;)
+                {
+                    var item = WorldObjectFactory.CreateNewWorldObject(reward.Item);
+
+                    if (item == null)
+                        return "one of the items doesn't exist. Please tell an admin";
+
+                    items.Add(item);
+
+                    var size = item is Stackable ? Math.Min(left, item.MaxStackSize ?? 1) : 1;
+
+                    if (item is Stackable)
+                        item.SetStackSize(size);
+
+                    left -= size;
+                    item.SetProperty(PropertyInstanceId.VaultAccount, accountId);
+
+                    if (vault.Items.Count + items.Count > vault.Slots)
+                        return "your vault is full";
+                }
+            }
+
+            var biotas = items.Select(i => BiotaConverter.ConvertFromEntityBiota(i.Biota)).ToList();
+            var changes = (milestone.Bank ?? []).Select(b => new BankChange(accountId, b.Key, b.Value, milestone.Id)).ToArray();
+
+            switch (Bank.Apply("milestone", player.Name, context => AchievementDatabase.SaveClaim(context, accountId, milestone.Id, biotas), changes))
+            {
+                case BankResult.Ok:
+                    break;
+                case BankResult.Locked:
+                    return "your bank is locked";
+                case BankResult.TooMuch:
+                    return "your bank has no room for so much";
+                default:
+                    return "the bank is closed at the moment";
+            }
+
+            foreach (var item in items)
+                vault.Items.Add(item.Guid.Full, item);
+
+            Vaults.AddLog(items.Select(i => new VaultLogEntry(accountId, player.Name, "milestone", i.Guid.Full, i.WeenieClassId, i.NameWithMaterial, i.StackSize ?? 1)).ToList());
+
+            return null;
         }
 
         private static decimal GetAmount(Player player, Account account, string kind)
@@ -232,6 +422,9 @@ namespace ACE.Server.Managers
                     account.Counts[kind] = amount;
 
                 account.Ranks.UnionWith(AchievementDatabase.GetRanks(accountId));
+
+                foreach (var (milestone, claimed) in AchievementDatabase.GetMilestones(accountId))
+                    account.Milestones[milestone] = claimed;
 
                 return accounts.GetOrAdd(accountId, account);
             }

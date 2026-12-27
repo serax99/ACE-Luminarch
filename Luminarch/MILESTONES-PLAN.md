@@ -1,6 +1,6 @@
 # Achievements and milestones plan
 
-Status: step 1 is done, see [ACHIEVEMENTS.md](ACHIEVEMENTS.md). Only simulated players have tried it. Steps 2 to 5 aren't built yet.
+Status: steps 1 and 2 are done, see [ACHIEVEMENTS.md](ACHIEVEMENTS.md). Steps 3 to 5 aren't built yet.
 
 ## Goal
 

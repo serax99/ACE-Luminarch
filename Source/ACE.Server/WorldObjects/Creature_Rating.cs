@@ -249,7 +249,7 @@ namespace ACE.Server.WorldObjects
             if (this is Player player)
             {
                 augBonus = player.AugmentationDamageReduction * 3;
-                lumAugBonus = player.LumAugDamageReductionRating;
+                lumAugBonus = player.LumAugDamageReductionRating + player.GetMilestoneDamageResist(); // Luminarch: achievements
                 specBonus = GetSpecDefenseBonus(combatType);
             }
 

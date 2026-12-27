@@ -16,6 +16,9 @@ namespace ACE.Server.Tests.Luminarch
             { "ranks": ["Lead", "Iron", "Copper"], "achievements": [
               {"id": "a", "name": "Finish quests", "counts": "quests", "value": 10, "levels": [10, 40, 100]},
               {"id": "b", "name": "Kill creatures", "counts": "kills", "value": 3, "levels": [100, 1000, 5000]}
+            ], "milestones": [
+              {"id": "m1", "points": 20, "bank": {"pyreals": 500}, "damageResist": 1},
+              {"id": "m2", "points": 78, "items": [{"item": 273, "amount": 10}], "title": "BeaconofHope", "titleName": "Beacon of Hope"},
             ] }
             """;
 
@@ -56,6 +59,14 @@ namespace ACE.Server.Tests.Luminarch
         [DataRow("\"value\": 3", "\"value\": -3", "less than 0")]
         [DataRow("\"value\": 3", "\"valeu\": 3", "valeu")]
         [DataRow("\"Iron\"", "\"lead\"", "same name")]
+        [DataRow("\"m2\"", "\"M1\"", "twice")]
+        [DataRow("\"points\": 78", "\"points\": 20", "more points")]
+        [DataRow("\"points\": 78", "\"points\": 79", "only 78")]
+        [DataRow("\"pyreals\": 500", "\"pyreals\": -500", "good amount")]
+        [DataRow("\"amount\": 10", "\"amount\": 0", "good amount")]
+        [DataRow("\"BeaconofHope\"", "\"Beacon\"", "doesn't know")]
+        [DataRow("\"BeaconofHope\"", "\"573\"", "doesn't know")]
+        [DataRow("\"damageResist\": 1", "\"damageResist\": 101", "0 to 100")]
         public void AMistakeIsNamed(string from, string to, string message)
         {
             Assert.Contains(message, Assert.ThrowsExactly<InvalidDataException>(() => AchievementList.Parse(Example.Replace(from, to))).Message);
@@ -69,6 +80,9 @@ namespace ACE.Server.Tests.Luminarch
 
             CollectionAssert.AreEqual(new[] { "Lead", "Iron", "Copper", "Silver", "Gold", "Pyreal", "Platinum" }, list.Ranks.ToArray());
             Assert.AreEqual(756, list.Total);
+            Assert.HasCount(10, list.Milestones);
+            Assert.AreEqual(10, list.Milestones.Sum(m => m.DamageResist));
+            Assert.IsTrue(list.Milestones.All(m => m.HasClaim && m.Items == null && m.Title == null == (m.TitleName == null)));
             CollectionAssert.AreEquivalent(Achievements.Kinds.ToArray(), list.All.Select(a => a.Counts).ToArray());
 
             Assert.IsLessThan(points.CountFinished(_ => true, _ => false), list.All.Single(a => a.Counts == Achievements.Quests).Levels[^1]);

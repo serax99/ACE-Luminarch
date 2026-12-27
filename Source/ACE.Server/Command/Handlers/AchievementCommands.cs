@@ -14,7 +14,7 @@ namespace ACE.Server.Command.Handlers
     {
         [CommandHandler("ach", AccessLevel.Player, CommandHandlerFlag.RequiresWorld, 0,
             "Shows the achievements of your account.",
-            "[name]\nWith a part of a name, such as /ach quests, it shows all ranks of that achievement.")]
+            "[name | milestones | claim]\nname: shows all ranks of an achievement. A part of its name is enough, such as /ach quests.\nmilestones: shows all milestones and their rewards.\nclaim: pays the rewards of the milestones you have reached into your bank and vault.")]
         public static void HandleAch(Session session, params string[] parameters)
         {
             if (!Achievements.IsEnabled)
@@ -33,6 +33,20 @@ namespace ACE.Server.Command.Handlers
 
             var text = string.Join(' ', parameters).Trim();
 
+            if (text.Equals("claim", StringComparison.OrdinalIgnoreCase))
+            {
+                session.Player.ClaimMilestones(t => Tell(session, t));
+                return;
+            }
+
+            var milestones = Achievements.GetMilestones(session.Player);
+
+            if (text.Equals("milestones", StringComparison.OrdinalIgnoreCase))
+            {
+                Tell(session, $"Your account has {points:N0} achievement points.\n{string.Join('\n', milestones.Select(m => $"{(m.Reached ? "[x]" : "[  ]")} Milestone {m.Milestone.Number}, {m.Milestone.Points:N0} points: {Achievements.DescribeRewards(m.Milestone)}{(m.Waiting ? " - type /ach claim" : "")}"))}");
+                return;
+            }
+
             if (text != "")
             {
                 var found = all.Where(p => p.Achievement.Id.Equals(text, StringComparison.OrdinalIgnoreCase)).ToList();
@@ -45,6 +59,14 @@ namespace ACE.Server.Command.Handlers
             }
 
             Tell(session, $"Your account has {points:N0} of {list.Total:N0} achievement points.\n{string.Join('\n', all.Select(p => Describe(list, p)))}");
+
+            if (milestones.FirstOrDefault(m => !m.Reached).Milestone is { } next)
+                Tell(session, $"Milestone {next.Number} of {milestones.Count} needs {next.Points - points:N0} more points. It gives {Achievements.DescribeRewards(next)}.");
+            else if (milestones.Count > 0)
+                Tell(session, "Your account has reached all milestones.");
+
+            if (milestones.Any(m => m.Waiting))
+                Tell(session, "Rewards wait for you. Type /ach claim to get them.");
         }
 
         public static string Describe(AchievementList list, Achievements.Progress progress)
@@ -78,7 +100,7 @@ namespace ACE.Server.Command.Handlers
 
             Tell(session, Achievements.LoadList() is { } error
                 ? $"The list has a mistake, so the old one is still used. {error}"
-                : $"Loaded {Achievements.List.All.Count:N0} achievements with {Achievements.List.Ranks.Count:N0} ranks, worth {Achievements.List.Total:N0} points.");
+                : $"Loaded {Achievements.List.All.Count:N0} achievements with {Achievements.List.Ranks.Count:N0} ranks, worth {Achievements.List.Total:N0} points, for {Achievements.List.Milestones.Count:N0} milestones.");
         }
 
         private static void Tell(Session session, string text) => CommandHandlerHelper.WriteOutputInfo(session, text, ChatMessageType.Broadcast);

@@ -5,10 +5,12 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
+using ACE.Entity.Enum;
+
 namespace ACE.Server.Managers
 {
     /// <summary>
-    /// Luminarch: achievements. The list in achievements.json. See Luminarch/ACHIEVEMENTS.md
+    /// Luminarch: achievements. The achievements and milestones in achievements.json. See Luminarch/ACHIEVEMENTS.md
     /// </summary>
     public class AchievementList
     {
@@ -42,10 +44,73 @@ namespace ACE.Server.Managers
             public int GetPoints(int rank) => Value * rank;
         }
 
+        public class Milestone
+        {
+            /// <summary>
+            /// Milestones are saved with this, so it must never change
+            /// </summary>
+            public string Id { get; set; }
+
+            /// <summary>
+            /// The achievement points it takes
+            /// </summary>
+            public int Points { get; set; }
+
+            /// <summary>
+            /// What the account can claim into its bank: how much of each currency
+            /// </summary>
+            public Dictionary<string, long> Bank { get; set; }
+
+            /// <summary>
+            /// What the account can claim into its vault
+            /// </summary>
+            public List<RewardItem> Items { get; set; }
+
+            /// <summary>
+            /// A title for all characters, by its name in <see cref="CharacterTitle"/>
+            /// </summary>
+            public string Title { get; set; }
+
+            /// <summary>
+            /// The title as players read it
+            /// </summary>
+            public string TitleName { get; set; }
+
+            /// <summary>
+            /// Damage resistance rating for all characters. That of all milestones adds up
+            /// </summary>
+            public int DamageResist { get; set; }
+
+            /// <summary>
+            /// If everybody is told when somebody reaches it
+            /// </summary>
+            public bool Announce { get; set; }
+
+            /// <summary>
+            /// Its place in the list, from 1
+            /// </summary>
+            [JsonIgnore]
+            public int Number { get; internal set; }
+
+            [JsonIgnore]
+            public bool HasClaim => Bank is { Count: > 0 } || Items is { Count: > 0 };
+        }
+
+        public class RewardItem
+        {
+            /// <summary>
+            /// The weenie class id
+            /// </summary>
+            public uint Item { get; set; }
+
+            public int Amount { get; set; } = 1;
+        }
+
         private class File
         {
             public List<string> Ranks { get; set; }
             public List<Achievement> Achievements { get; set; }
+            public List<Milestone> Milestones { get; set; }
         }
 
         public const string FileName = "achievements.json";
@@ -64,6 +129,11 @@ namespace ACE.Server.Managers
         public IReadOnlyList<string> Ranks { get; private init; }
 
         public IReadOnlyList<Achievement> All { get; private init; }
+
+        /// <summary>
+        /// From the first to the last
+        /// </summary>
+        public IReadOnlyList<Milestone> Milestones { get; private init; }
 
         /// <summary>
         /// The points of all ranks together
@@ -118,7 +188,34 @@ namespace ACE.Server.Managers
                     throw new InvalidDataException($"The levels of the achievement {achievement.Id} must rise, and start at 1 or more.");
             }
 
-            return new AchievementList { Ranks = file.Ranks, All = file.Achievements };
+            var list = new AchievementList { Ranks = file.Ranks, All = file.Achievements, Milestones = file.Milestones ?? [] };
+
+            for (var i = 0; i < list.Milestones.Count; i++)
+                Check(list, i);
+
+            return list;
+        }
+
+        private static void Check(AchievementList list, int index)
+        {
+            var milestone = list.Milestones[index];
+
+            if (string.IsNullOrWhiteSpace(milestone?.Id) || milestone.Id.Length > 60)
+                throw new InvalidDataException("A milestone has no id, or one that is too long.");
+            if (list.Milestones.Take(index).Any(m => m.Id.Equals(milestone.Id, StringComparison.OrdinalIgnoreCase)))
+                throw new InvalidDataException($"The milestone {milestone.Id} is in the list twice.");
+            if (milestone.Points <= (index == 0 ? 0 : list.Milestones[index - 1].Points))
+                throw new InvalidDataException($"The milestone {milestone.Id} must take more points than the one before it.");
+            if (milestone.Points > list.Total)
+                throw new InvalidDataException($"The milestone {milestone.Id} takes {milestone.Points:N0} points, but all achievements together give only {list.Total:N0}.");
+            if (milestone.Bank?.Any(b => string.IsNullOrWhiteSpace(b.Key) || b.Value <= 0) == true || milestone.Items?.Any(i => i == null || i.Item == 0 || i.Amount is < 1 or > 10_000) == true)
+                throw new InvalidDataException($"The milestone {milestone.Id} has a reward without a name or a good amount.");
+            if (milestone.DamageResist is < 0 or > 100)
+                throw new InvalidDataException($"The damage resistance of the milestone {milestone.Id} must be from 0 to 100.");
+            if (milestone.Title != null && (!Enum.TryParse<CharacterTitle>(milestone.Title, out var title) || !Enum.IsDefined(title) || uint.TryParse(milestone.Title, out _)))
+                throw new InvalidDataException($"The milestone {milestone.Id} has the title {milestone.Title}, which the game doesn't know.");
+
+            milestone.Number = index + 1;
         }
     }
 }

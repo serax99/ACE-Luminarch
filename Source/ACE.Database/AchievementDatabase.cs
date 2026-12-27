@@ -40,5 +40,33 @@ namespace ACE.Database
 
             context.Database.ExecuteSql($"INSERT IGNORE INTO achievement_rank (account_id, achievement, `rank`) VALUES ({accountId}, {achievement}, {rank})");
         }
+
+        public static List<(string Milestone, bool Claimed)> GetMilestones(uint accountId)
+        {
+            using var context = new ShardDbContext();
+
+            return context.Milestone.AsNoTracking().Where(m => m.AccountId == accountId).ToList().Select(m => (m.Id, m.Claimed.HasValue)).ToList();
+        }
+
+        public static void AddMilestone(uint accountId, string milestone)
+        {
+            using var context = new ShardDbContext();
+
+            context.Database.ExecuteSql($"INSERT IGNORE INTO milestone (account_id, milestone) VALUES ({accountId}, {milestone})");
+        }
+
+        /// <summary>
+        /// Notes that the rewards were paid, and saves the items among them. This belongs in the transaction that pays the money.
+        /// </summary>
+        public static void SaveClaim(ShardDbContext context, uint accountId, string milestone, IReadOnlyCollection<Biota> items)
+        {
+            context.Database.ExecuteSql($"INSERT INTO milestone (account_id, milestone, claimed) VALUES ({accountId}, {milestone}, UTC_TIMESTAMP()) ON DUPLICATE KEY UPDATE claimed = UTC_TIMESTAMP()");
+
+            foreach (var item in items)
+                ShardDatabase.SetBiotaPopulatedCollections(item);
+
+            context.Biota.AddRange(items);
+            context.SaveChanges();
+        }
     }
 }

@@ -6,7 +6,7 @@ its own documents and scripts. Everything outside it follows upstream unless lis
 - [VARIATIONS-PLAN.md](VARIATIONS-PLAN.md): the design for alternate versions of dungeons and areas
 - [FELLOWSHIPS.md](FELLOWSHIPS.md): larger fellowships and `/fship`
 - [QUEST-BONUS.md](QUEST-BONUS.md): more experience for doing many different quests
-- [ACHIEVEMENTS.md](ACHIEVEMENTS.md): ranks from Lead to Platinum for quests, experience, kills and money, with `/ach`
+- [ACHIEVEMENTS.md](ACHIEVEMENTS.md): ranks from Lead to Platinum for quests, experience, kills and money, and milestones with rewards, with `/ach`
 - [BANK.md](BANK.md): one bank for all characters of an account
 - [LEVELS.md](LEVELS.md): levels above 275
 - [ENLIGHTENMENT.md](ENLIGHTENMENT.md): giving up the level for lasting bonuses with `/enl`

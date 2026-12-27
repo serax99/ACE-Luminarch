@@ -1,7 +1,7 @@
 # Achievements
 
 Accounts reach ranks for finishing quests, collecting quest points, earning experience, luminance and pyreals, and killing creatures. Each rank gives
-achievement points. Those will lead to milestones with rewards: see [MILESTONES-PLAN.md](MILESTONES-PLAN.md). So far the points give nothing.
+achievement points, and those lead to milestones with rewards. What is still planned is in [MILESTONES-PLAN.md](MILESTONES-PLAN.md).
 
 ## For players
 
@@ -9,11 +9,34 @@ achievement points. Those will lead to milestones with rewards: see [MILESTONES-
 |---|---|
 | `/ach` | Shows the points of the account, and for each achievement the rank, the count and what the next rank takes |
 | `/ach quests` | Shows all ranks of one achievement. A part of its name is enough |
+| `/ach milestones` | Shows all milestones, what they take and what they give |
+| `/ach claim` | Pays the rewards of the milestones that were reached into the bank and the vault |
 
 - **Everything counts for the account,** over all its characters.
 - **There are seven ranks:** Lead, Iron, Copper, Silver, Gold, Pyreal and Platinum, like the scarabs.
 - **Higher ranks give more:** the achievement's value times the number of the rank.
 - **Ranks are never lost,** not even when quest points are taken away or a rank takes more later.
+
+## Milestones
+
+| # | Points | To claim, once for each account | For all characters of the account |
+|---|---|---|---|
+| 1 | 20 | 50,000 pyreals | |
+| 2 | 50 | 100,000 pyreals | The title Jack O' All Trades |
+| 3 | 90 | 250,000 pyreals | |
+| 4 | 140 | 500,000 pyreals | |
+| 5 | 200 | 1 million pyreals | The title Brought to Light |
+| 6 | 260 | 2 million pyreals | |
+| 7 | 330 | 500,000 luminance | The title Auberean's Sentinel |
+| 8 | 410 | 1 million luminance | |
+| 9 | 500 | 2 million luminance | The title Beacon of Hope |
+| 10 | 600 | 5 million luminance | |
+
+- **Each milestone also gives 1 damage resistance** to all characters of the account. With all 10, they take about 9% less damage. It works against other players too.
+- **Rewards wait** until they are claimed, also when the bank is locked or the vault is full.
+- **From milestone 5 on, everybody is told** when somebody reaches one.
+- **Milestones are never lost.**
+- Claimed rewards don't count for the achievements.
 
 ## What counts
 
@@ -39,7 +62,7 @@ what they earned in luminance and pyreals, so those start at 0. Levels that were
 
 ## Changing them
 
-[achievements.json](Content/achievements.json) has the names of the ranks and the achievements. Edit it, then use `/achadmin reload` in game. If the file has a
+[achievements.json](Content/achievements.json) has the names of the ranks, the achievements and the milestones. Edit it, then use `/achadmin reload` in game. If the file has a
 mistake, the message names it and the old list stays in use. If the server starts with a mistake in it, everything is still counted, but nobody reaches a rank until it
 is corrected.
 
@@ -51,6 +74,20 @@ is corrected.
 | `value` | The points for the first rank. The second one gives twice as many, and so on |
 | `levels` | What each rank takes. As many numbers as there are ranks |
 
+Each milestone has these fields. All but the first two can be left out:
+
+| Field | Meaning |
+|---|---|
+| `id` | What milestones are saved with. **Never change it later**: accounts would get the rewards again |
+| `points` | The achievement points it takes. They must rise from one milestone to the next |
+| `bank` | What can be claimed into the bank, such as `{"pyreals": 50000}`. Every currency of the bank works |
+| `items` | What can be claimed into the vault: `[{"item": 20630, "amount": 300}]`, with the class ID of the item |
+| `title` | A name from ACE's `CharacterTitle`. The game client can't show titles of our own |
+| `titleName` | The title as `/ach` shows it |
+| `damageResist` | Damage resistance rating for all characters |
+| `announce` | `true` tells everybody when somebody reaches it |
+
+- **Changed rewards** are for those who haven't claimed that milestone yet. Titles and damage resistance change for everybody, but titles that characters already have stay.
 - **If a rank takes less,** players get it when they next earn something, log in or use `/ach`.
 - **New ranks go at the end.** Ranks are saved by their number, so one in the middle would change what players have.
 
@@ -58,10 +95,12 @@ is corrected.
 
 ## Code
 
-`Achievements` counts and gives ranks, `AchievementList` is the file, and `AchievementDatabase` uses the shard tables `achievement_count` and `achievement_rank`. They,
+`Achievements` counts and gives ranks, `AchievementList` is the file, and `AchievementDatabase` uses the shard tables `achievement_count`, `achievement_rank` and `milestone`. They,
 `Player_Achievements`, `AchievementCommands` and `AchievementTests` are ours. The edits to ACE's files are marked `// Luminarch: achievements`.
 
 Counts are saved about once a minute while they rise, and when a player logs out. A crash loses at most the last minute.
+
+The money, the items and the note that a milestone was claimed are saved in one transaction (`Bank.Apply` with `AchievementDatabase.SaveClaim`), so a crash can't pay twice or lose something.
 
 `PropertyBool` 45000 marks loot that has counted, so that it doesn't count again when somebody buys it back. After an ACE update, check that new ways to take
 items from a corpse or a chest call `Achievements.PickedUp`.

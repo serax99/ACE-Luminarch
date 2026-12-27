@@ -7,5 +7,17 @@
     {"id": "kills", "name": "Kill creatures", "counts": "kills", "value": 3, "levels": [100, 1000, 5000, 20000, 50000, 100000, 250000]},
     {"id": "luminance", "name": "Earn luminance", "counts": "luminance", "value": 3, "levels": [100000, 1000000, 10000000, 100000000, 500000000, 2000000000, 10000000000]},
     {"id": "pyreals", "name": "Earn pyreals", "counts": "pyreals", "value": 2, "levels": [50000, 250000, 1000000, 10000000, 50000000, 250000000, 1000000000]}
+  ],
+  "milestones": [
+    {"id": "milestone-1", "points": 20, "bank": {"pyreals": 50000}, "damageResist": 1},
+    {"id": "milestone-2", "points": 50, "bank": {"pyreals": 100000}, "damageResist": 1, "title": "JackOAllTrades", "titleName": "Jack O' All Trades"},
+    {"id": "milestone-3", "points": 90, "bank": {"pyreals": 250000}, "damageResist": 1},
+    {"id": "milestone-4", "points": 140, "bank": {"pyreals": 500000}, "damageResist": 1},
+    {"id": "milestone-5", "points": 200, "bank": {"pyreals": 1000000}, "damageResist": 1, "title": "BroughttoLight", "titleName": "Brought to Light", "announce": true},
+    {"id": "milestone-6", "points": 260, "bank": {"pyreals": 2000000}, "damageResist": 1, "announce": true},
+    {"id": "milestone-7", "points": 330, "bank": {"luminance": 500000}, "damageResist": 1, "title": "AubereansSentinel", "titleName": "Auberean's Sentinel", "announce": true},
+    {"id": "milestone-8", "points": 410, "bank": {"luminance": 1000000}, "damageResist": 1, "announce": true},
+    {"id": "milestone-9", "points": 500, "bank": {"luminance": 2000000}, "damageResist": 1, "title": "BeaconofHope", "titleName": "Beacon of Hope", "announce": true},
+    {"id": "milestone-10", "points": 600, "bank": {"luminance": 5000000}, "damageResist": 1, "announce": true}
   ]
 }
