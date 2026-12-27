@@ -106,6 +106,7 @@ namespace ACE.Server.WorldObjects
             if (topDamager != null)
             {
                 KillerId = topDamager.Guid.Full;
+                if (!InTrial) Achievements.Killed(this, topDamager); // Luminarch: achievements
 
                 if (topDamager.IsPlayer)
                 {

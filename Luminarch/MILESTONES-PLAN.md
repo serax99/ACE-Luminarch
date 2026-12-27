@@ -1,6 +1,6 @@
 # Achievements and milestones plan
 
-Status: a proposal. Nothing is built yet.
+Status: step 1 is done, see [ACHIEVEMENTS.md](ACHIEVEMENTS.md). Only simulated players have tried it. Steps 2 to 5 aren't built yet.
 
 ## Goal
 
@@ -66,15 +66,16 @@ Everything counts for the account, over all its characters.
 | Experience | A new count of all that is earned, because enlightenment sets a character's own total back. What followers in an allegiance pass up doesn't count | The present total of each character |
 | Luminance | A new count of what characters really receive. What is lost because they can't carry more doesn't count | 0. ACE never counted it |
 | Pyreals | A new count, see below | 0. ACE never counted them |
-| Kills | ACE counts them for whoever does the most damage. Kills in Proving Grounds don't count | The kills of each character |
+| Kills | For whoever does the most damage. Summoned creatures kill for their owner. Kills in Proving Grounds don't count | The kills of each character |
 
 **Pyreals need care,** because the same coins can go around in circles: into the bank and out again, between two accounts, or by buying from a vendor and
 selling again. So only new money counts:
 
-- coins from corpses, chests and quests
-- loot sold to a vendor, each item once
+- coins and trade notes from corpses, chests and the ground where the world has put them
+- coins and trade notes from NPCs, unless the player gave that NPC money within the last minute
+- loot with a workmanship sold to a vendor, each item once. Salvage doesn't count, because it can be made of things that were bought
 
-Trade notes, the bank, trades, the market, and goods from a vendor's own stock don't count.
+The bank, changing coins into trade notes, trades, the market, and goods from a vendor's own stock don't count.
 
 The rewards of milestones count for nothing here either.
 

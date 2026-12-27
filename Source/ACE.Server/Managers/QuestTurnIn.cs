@@ -36,6 +36,8 @@ namespace ACE.Server.Managers
         /// <param name="taken">False if the NPC only looks at the item. It may take it as a part of its answer.</param>
         public static void Start(WorldObject npc, Player player, WorldObject item, bool taken = true)
         {
+            Achievements.Gave(player, npc, item);
+
             var step = QuestBonus.List?.FindTurnIn(npc.WeenieClassId, item.WeenieClassId);
 
             npc.EmoteManager.QuestTurnIn = step != null ? new QuestTurnIn(player, step, item.WeenieClassId, taken) : null;

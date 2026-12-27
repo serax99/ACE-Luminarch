@@ -8,6 +8,7 @@ namespace ACE.Entity.Enum.Properties
     public enum PropertyBool : ushort
     {
         Undef                            = 0,
+        SoldForAchievement               = 45000, // Luminarch: achievements. A piece of loot that has counted when it was sold
         [Ephemeral]
         Stuck                            = 1,
         [AssessmentProperty][Ephemeral]

@@ -533,6 +533,7 @@ namespace ACE.Server.WorldObjects
             IsLoggingOut = true;
 
             PlayerManager.AddPlayerToFinalLogoffQueue(this);
+            Achievements.Save(this); // Luminarch: achievements
 
             if (Fellowship != null)
                 FellowshipQuit(false);

@@ -88,6 +88,8 @@ namespace ACE.Server.WorldObjects
         /// </summary>
         private void UpdateXpAndLevel(long amount, XpType xpType)
         {
+            if (xpType is not (XpType.Allegiance or XpType.Admin)) Achievements.Add(this, Achievements.Experience, amount); // Luminarch: achievements
+
             // until we are max level we must make sure that we send
             var xpTable = DatManager.PortalDat.XpTable;
 

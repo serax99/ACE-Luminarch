@@ -264,5 +264,11 @@ namespace ACE.Server.Managers
         {
             return Quests.Sum(q => (long)q.Count(has, isExcluded));
         }
+
+        /// <returns>How many quests are finished. Those that give nothing don't count, and neither do groups of steps, which have no ending</returns>
+        public int CountFinished(Func<string, bool> has, Func<string, bool> isExcluded)
+        {
+            return Quests.Count(q => q.Name != "" && q.IsFinished(has) && q.Count(has, isExcluded) > 0);
+        }
     }
 }

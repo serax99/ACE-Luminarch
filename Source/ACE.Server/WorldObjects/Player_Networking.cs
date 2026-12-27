@@ -37,6 +37,7 @@ namespace ACE.Server.WorldObjects
             CharacterChangesDetected = true;
 
             QuestBonus.Refresh(this); // Luminarch: quest bonus
+            CheckAchievementsAfterLogin(); // Luminarch: achievements
 
             Sequences.SetSequence(SequenceType.ObjectInstance, new UShortSequence((ushort)Character.TotalLogins));
 

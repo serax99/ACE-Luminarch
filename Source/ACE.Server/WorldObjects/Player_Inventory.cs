@@ -2413,6 +2413,8 @@ namespace ACE.Server.WorldObjects
 
                         if (DoHandleActionStackableSplitToContainer(stack, stackFoundInContainer, stackRootOwner, container, containerRootOwner, newStack, placementPosition, amount))
                         {
+                            if (stackRootOwner != this && QuestBonus.IsFromItsPlace(stack, stackRootOwner)) Achievements.PickedUp(this, newStack, amount); // Luminarch: achievements
+
                             Session.Network.EnqueueSend(new GameMessagePrivateUpdatePropertyInt(this, PropertyInt.EncumbranceVal, EncumbranceVal ?? 0));
 
                             if (stack.WeenieType == WeenieType.Coin)
@@ -3059,8 +3061,13 @@ namespace ACE.Server.WorldObjects
                             return;
                         }
 
+                        var isFromItsPlace = sourceStackRootOwner != this && QuestBonus.IsFromItsPlace(sourceStack, sourceStackRootOwner); // Luminarch: achievements
+
                         if (DoHandleActionStackableMerge(sourceStack, targetStack, amount))
                         {
+                            if (isFromItsPlace) Achievements.PickedUp(this, targetStack, amount); // Luminarch: achievements
+                            else if (targetStackRootOwner != this && Achievements.GetMoney(targetStack, 1) > 0) targetStack.GeneratorId = null; // Luminarch: achievements. Own coins must not count again
+
                             // If the client used the R key to merge a partial stack from the landscape, it also tries to add the "ghosted" item of the picked up stack to the inventory as well.
                             if (sourceStackRootOwner != this && sourceStack.StackSize > 0)
                                 Session.Network.EnqueueSend(new GameMessageCreateObject(sourceStack));
@@ -3840,6 +3847,8 @@ namespace ACE.Server.WorldObjects
                 Session.Network.EnqueueSend(msg);
                 return false;
             }
+
+            Achievements.Received(this, giver, itemBeingGiven); // Luminarch: achievements
 
             if (!(giver.GetProperty(PropertyBool.NpcInteractsSilently) ?? false))
             {

@@ -105,7 +105,10 @@ namespace ACE.Server.Managers
             }
 
             foreach (var player in PlayerManager.GetAllOnline())
+            {
                 Refresh(player);
+                Achievements.Check(player);
+            }
 
             return null;
         }
@@ -142,6 +145,8 @@ namespace ACE.Server.Managers
             if (List?.FindPickup(item.WeenieClassId) is { } step)
                 Record(player, step);
 
+            Achievements.PickedUp(player, item, item.StackSize ?? 1);
+
             // ACE leaves this on items from the fixed contents of a chest. With it, the item would count again for whomever it is dropped for.
             item.GeneratorId = null;
         }
@@ -175,6 +180,9 @@ namespace ACE.Server.Managers
                     $"Quest bonus +{gained} for {Describe(player, name)}. Your account now has {player.QuestBonusPoints:N0}, for {Percent(player.GetQuestBonusModifier())} more experience and luminance.",
                     ChatMessageType.Advancement));
             }
+
+            Achievements.Check(player, Achievements.QuestPoints);
+            Achievements.Check(player, Achievements.Quests);
         }
 
         /// <summary>
@@ -214,6 +222,16 @@ namespace ACE.Server.Managers
 
             lock (quests)
                 return (quest.Count(quests.ContainsKey, q => IsExcluded(q, excluded)), quest.IsFinished(quests.ContainsKey), quest.Steps.Where(s => quests.ContainsKey(s.Id)).ToHashSet());
+        }
+
+        /// <returns>The quests that the player's account has finished. Those that give no points don't count, and neither do groups of steps that aren't a quest</returns>
+        public static int CountFinished(Player player)
+        {
+            if (List is not { } list || GetQuests(player.Character.AccountId) is not { } quests)
+                return 0;
+
+            lock (quests)
+                return list.CountFinished(quests.ContainsKey, q => IsExcluded(q, excluded));
         }
 
         public static long CountPoints(IReadOnlyDictionary<string, bool> quests, IReadOnlyCollection<string> excluded)

@@ -64,6 +64,7 @@ namespace ACE.Server.WorldObjects
             var addAmount = Math.Min(amount, remaining);
 
             AvailableLuminance = available + addAmount;
+            if (xpType != XpType.Admin) Achievements.Add(this, Achievements.Luminance, addAmount); // Luminarch: achievements
 
             if (xpType == XpType.Quest)
                 Session.Network.EnqueueSend(new GameMessageSystemChat($"You've earned {amount:N0} Luminance.", ChatMessageType.Broadcast));

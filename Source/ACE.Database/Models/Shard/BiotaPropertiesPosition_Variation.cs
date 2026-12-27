@@ -19,5 +19,6 @@ public partial class ShardDbContext
         CreateVariationModels(modelBuilder);
         CreateVariationRunModel(modelBuilder);
         CreateQuestBonusModels(modelBuilder);
+        CreateAchievementModels(modelBuilder);
     }
 }

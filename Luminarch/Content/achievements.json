@@ -1,0 +1,11 @@
+{
+  "ranks": ["Lead", "Iron", "Copper", "Silver", "Gold", "Pyreal", "Platinum"],
+  "achievements": [
+    {"id": "quests", "name": "Finish quests", "counts": "quests", "value": 10, "levels": [10, 40, 100, 170, 300, 420, 560]},
+    {"id": "quest-points", "name": "Collect quest points", "counts": "quest-points", "value": 5, "levels": [100, 400, 950, 1600, 3000, 4700, 7000]},
+    {"id": "experience", "name": "Earn experience", "counts": "experience", "value": 4, "levels": [1000000, 50000000, 1000000000, 100000000000, 1000000000000, 50000000000000, 1000000000000000]},
+    {"id": "kills", "name": "Kill creatures", "counts": "kills", "value": 3, "levels": [100, 1000, 5000, 20000, 50000, 100000, 250000]},
+    {"id": "luminance", "name": "Earn luminance", "counts": "luminance", "value": 3, "levels": [100000, 1000000, 10000000, 100000000, 500000000, 2000000000, 10000000000]},
+    {"id": "pyreals", "name": "Earn pyreals", "counts": "pyreals", "value": 2, "levels": [50000, 250000, 1000000, 10000000, 50000000, 250000000, 1000000000]}
+  ]
+}

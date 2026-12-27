@@ -80,6 +80,8 @@ namespace ACE.Server.WorldObjects
 
                 if (!service)
                 {
+                    if (item.ItemWorkmanship != null) item.SetProperty(PropertyBool.SoldForAchievement, true); // Luminarch: achievements. It isn't loot
+
                     // errors shouldn't be possible here, since the items were pre-validated, but just in case...
                     if (!TryCreateInInventoryWithNetworking(item))
                     {
@@ -213,7 +215,10 @@ namespace ACE.Server.WorldObjects
             foreach (var item in sellList.Values)
             {
                 if (TryRemoveFromInventoryWithNetworking(item.Guid, out _, RemoveFromInventoryAction.SellItem) || TryDequipObjectWithNetworking(item.Guid, out _, DequipObjectAction.SellItem))
+                {
                     Session.Network.EnqueueSend(new GameEventItemServerSaysContainId(Session, item, vendor));
+                    Achievements.Sold(this, item, vendor.GetBuyCost(item)); // Luminarch: achievements
+                }
                 else
                     log.LogWarning("[VENDOR] Item 0x{Guid:X8}:{ItemName} for player {Name} not found in HandleActionSellItem.", item.Guid.Full, item.Name, Name); // This shouldn't happen
             }
