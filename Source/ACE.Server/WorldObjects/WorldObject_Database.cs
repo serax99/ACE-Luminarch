@@ -147,6 +147,9 @@ namespace ACE.Server.WorldObjects
             if (!Guid.IsDynamic())
                 return false;
 
+            if (this is VaultKeeper) // Luminarch: vault. It would come back as a vendor for everybody
+                return false;
+
             if (BiotaOriginatedFromOrHasBeenSavedToDatabase())
                 return true;
 
