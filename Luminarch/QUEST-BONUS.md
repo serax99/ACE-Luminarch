@@ -37,7 +37,9 @@ Without the file, every quest flag gives 1 point when first received and 1 more 
 
 ## Changing the list
 
-Edit the file, then use `/questbonus reload` in game. Everybody's points are counted again. If the file has a mistake, the message names it and
+The easiest way is the page **Quest points** on the website, which only admins see (see [WEBSITE.md](WEBSITE.md)). It changes the same file.
+
+By hand: edit the file, then use `/questbonus reload` in game. Everybody's points are counted again. If the file has a mistake, the message names it and
 the old list stays in use. If the server starts with a mistake in it, nobody has a bonus until it is corrected; no progress is lost.
 
 ```json

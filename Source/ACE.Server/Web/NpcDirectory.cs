@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json.Serialization;
 
 using ACE.Entity.Enum;
 
@@ -31,7 +32,20 @@ namespace ACE.Server.Web
 
         public record Role(string Title, Shop Shop, IReadOnlyList<Trade> Trades, IReadOnlyList<ItemCatalog.Need> Quests);
 
-        public record Variant(string At, Role Role, WorldPlaces.Homes Homes);
+        public record Variant(string At, Role Role, WorldPlaces.Homes Homes)
+        {
+            /// <summary>
+            /// Their weenies. Only for admins
+            /// </summary>
+            [JsonIgnore]
+            public IReadOnlyList<uint> Ids { get; init; } = [];
+
+            /// <summary>
+            /// The weenies of the items that all of them take
+            /// </summary>
+            [JsonIgnore]
+            public IReadOnlyList<uint> Takes { get; init; } = [];
+        }
 
         public record Npc(string Name, IReadOnlyList<Variant> Variants);
 
@@ -44,10 +58,10 @@ namespace ACE.Server.Web
 
         /// <param name="all">Those with the same name can be different ones</param>
         /// <param name="place">Where one of them is, in words</param>
-        public NpcDirectory(IEnumerable<(uint Id, string Name, Role Role)> all, Func<IEnumerable<uint>, WorldPlaces.Homes> find, Func<uint, string> place)
+        public NpcDirectory(IEnumerable<(uint Id, string Name, Role Role)> all, Func<IEnumerable<uint>, WorldPlaces.Homes> find, Func<uint, string> place, Func<uint, IEnumerable<uint>> takes = null)
         {
-            Npcs = all.GroupBy(n => n.Name, StringComparer.OrdinalIgnoreCase).Select(same => new Npc(same.First().Name, same.GroupBy(n => KeyOf(n.Role)).Select(g => (g.First().Id, g.First().Role, Homes: find(g.Select(n => n.Id)))).Where(v => v.Homes != null)
-                .Select(v => new Variant(place(v.Id), v.Role, v.Homes)).OrderByDescending(v => GetDoes(v.Role).Count).ThenBy(v => v.At, StringComparer.Ordinal).ToList())).Where(n => n.Variants.Count > 0).ToDictionary(n => n.Name, StringComparer.OrdinalIgnoreCase);
+            Npcs = all.GroupBy(n => n.Name, StringComparer.OrdinalIgnoreCase).Select(same => new Npc(same.First().Name, same.GroupBy(n => KeyOf(n.Role)).Select(g => (Ids: g.Select(n => n.Id).ToList(), g.First().Role, Homes: find(g.Select(n => n.Id)))).Where(v => v.Homes != null)
+                .Select(v => new Variant(place(v.Ids[0]), v.Role, v.Homes) { Ids = v.Ids, Takes = v.Ids.Select(id => takes?.Invoke(id) ?? []).Aggregate((a, b) => a.Intersect(b)).Distinct().ToList() }).OrderByDescending(v => GetDoes(v.Role).Count).ThenBy(v => v.At, StringComparer.Ordinal).ToList())).Where(n => n.Variants.Count > 0).ToDictionary(n => n.Name, StringComparer.OrdinalIgnoreCase);
 
             Rows = Npcs.Values.OrderBy(n => n.Name, StringComparer.OrdinalIgnoreCase).SelectMany(n => n.Variants.Select((v, i) => new Row(n.Name, v.Role.Title, GetDoes(v.Role), v.At, v.Homes.Count - 1, i))).ToList();
         }

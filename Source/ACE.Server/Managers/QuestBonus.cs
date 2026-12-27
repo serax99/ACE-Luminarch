@@ -43,6 +43,11 @@ namespace ACE.Server.Managers
         private static string listFile;
 
         /// <summary>
+        /// Changes the list for the website
+        /// </summary>
+        public static QuestPointsEditor Editor { get; private set; }
+
+        /// <summary>
         /// Flags that players received since the server started and that aren't on the list
         /// </summary>
         private static readonly ConcurrentDictionary<string, byte> unlisted = new(StringComparer.OrdinalIgnoreCase);
@@ -55,6 +60,7 @@ namespace ACE.Server.Managers
         public static void Initialize(string contentFolder)
         {
             listFile = Path.Combine(CustomContent.GetFullPath(contentFolder), QuestPoints.FileName);
+            Editor = new(listFile, LoadList);
 
             if (LoadList() is { } error)
             {

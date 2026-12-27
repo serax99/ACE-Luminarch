@@ -44,6 +44,10 @@ namespace ACE.Server.Web
             var give = (uint)EmoteCategory.Give;
             var taken = context.WeeniePropertiesEmote.Where(e => e.Category == give && e.WeenieClassId > 0).Select(e => new { e.ObjectId, Item = e.WeenieClassId.Value }).Distinct().AsEnumerable().ToLookup(e => e.ObjectId, e => e.Item);
 
+            // some only look at an item first, and take it then
+            var refuse = (uint)EmoteCategory.Refuse;
+            var wanted = context.WeeniePropertiesEmote.Where(e => (e.Category == give || e.Category == refuse) && e.WeenieClassId > 0).Select(e => new { e.ObjectId, Item = e.WeenieClassId.Value }).Distinct().AsEnumerable().ToLookup(e => e.ObjectId, e => e.Item);
+
             var quests = (list?.Quests ?? []).SelectMany(quest => quest.Steps.Where(s => s.Worth > 0).SelectMany(step => (step.Npcs ?? world.GetTalks(step.Id)).Distinct().Select(npc => (npc, Need: new ItemCatalog.Need(quest.Name, step.Name ?? "")))))
                 .ToLookup(n => n.npc, n => n.Need);
 
@@ -70,7 +74,7 @@ namespace ACE.Server.Web
             var all = types.Keys.Where(id => !unseen.Contains(id) && !world.Levels.ContainsKey(id) && !string.IsNullOrWhiteSpace(world.Names.GetValueOrDefault(id)) && world.CanReach(id)).Select(id => (Id: id, Name: world.Names[id].Trim(), Role: GetRole(id)))
                 .Where(n => n.Role.Shop != null || n.Role.Trades.Count > 0 || n.Role.Quests.Count > 0 || n.Role.Title != "" && talkers.Contains(n.Id)); // without a title it is a sign or a bell
 
-            return new NpcDirectory(all.ToList(), world.GetHomes, world.GetPlace);
+            return new NpcDirectory(all.ToList(), world.GetHomes, world.GetPlace, id => wanted[id]);
         }
     }
 }

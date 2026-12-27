@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -139,6 +141,11 @@ namespace ACE.Server.Managers
         private readonly Dictionary<uint, Step> pickups = new();
 
         public IReadOnlyList<Quest> Quests { get; private init; }
+
+        /// <summary>
+        /// What each type of step is worth
+        /// </summary>
+        public IReadOnlyDictionary<string, int> Points { get; private init; }
         public IReadOnlyCollection<Step> Steps => steps.Values;
         public int Total => Quests.Sum(q => q.Worth);
 
@@ -168,7 +175,7 @@ namespace ACE.Server.Managers
             if (file.Points.FirstOrDefault(p => p.Value < 0) is { Key: not null } negative)
                 throw new InvalidDataException($"The type {negative.Key} has less than 0 points.");
 
-            var list = new QuestPoints { Quests = file.Quests };
+            var list = new QuestPoints { Quests = file.Quests, Points = file.Points };
 
             foreach (var quest in file.Quests)
             {
@@ -196,6 +203,28 @@ namespace ACE.Server.Managers
             }
 
             return list;
+        }
+
+        private static readonly JsonSerializerOptions plain = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+
+        /// <summary>
+        /// The list as a file, with a line for each step, so that a change is easy to see in Git
+        /// </summary>
+        public static string Write(IReadOnlyDictionary<string, int> points, IEnumerable<Quest> quests)
+        {
+            static string Value(object value) => value is List<uint> or List<string>
+                ? $"[{string.Join(", ", ((System.Collections.IList)value).Cast<object>().Select(Value))}]"
+                : JsonSerializer.Serialize(value, plain);
+
+            static string Fields(params (string Name, object Value)[] fields) => string.Join(", ", fields.Where(f => f.Value is not (null or false or System.Collections.ICollection { Count: 0 })).Select(f => $"{Value(f.Name)}: {Value(f.Value)}"));
+
+            var text = new StringBuilder();
+
+            text.Append($"{{\n  \"points\": {{{Fields(points.Select(p => (p.Key, (object)p.Value)).ToArray())}}},\n  \"quests\": [\n");
+            text.AppendJoin(",\n", quests.Select(q => $"    {{ {Fields(("name", q.Name), ("completion", q.Completion))}, \"steps\": [\n{string.Join(",\n", q.Steps.Select(s => $"      {{{Fields(("id", s.Id), ("name", s.Name), ("type", s.Type), ("points", s.Points), ("with", s.With), ("required", s.Required), ("choice", s.Choice), ("pickup", s.Pickup), ("npcs", s.Npcs), ("item", s.Item), ("sameItems", s.SameItems), ("also", s.Also))}}}"))}\n    ] }}"));
+            text.Append("\n  ]\n}\n");
+
+            return text.ToString();
         }
 
         private void Add(Quest quest, Step step, Dictionary<string, int> points)

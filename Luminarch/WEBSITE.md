@@ -108,6 +108,20 @@ it, and the quests they are part of (`NpcDirectory.cs`, `NpcLoader.cs`). **Our o
 - **What it takes and gives** comes from the reactions in the world database. An NPC may ask for a quest or a level first, and may give one thing,
   several, or let the player choose. The page doesn't tell these apart.
 
+## Quest points
+
+A page for **admins only** to change the quest points: what each type of step is worth, and the quests with their steps. It shows what a change does to
+the total before it is saved. The server asks for the access level of the account with every request (`PointsApi.cs`, `QuestPointsEditor.cs`).
+
+- A change goes straight into `quest-points.json`, works at once, and everybody's points are counted again. **In our setup that is the file in the
+  Git folder, so commit it afterwards.** Each step has a line of its own there, so Git shows exactly what has changed.
+- A list with a mistake is never saved. If the file has changed since the page was opened, for example by hand, the page has to be loaded again first.
+- **Undo** takes back the last changes, one by one, until the server restarts.
+- What a step looks for can't be changed, as accounts have it recorded that way. Remove the step and add another one instead. Accounts lose the points of
+  a removed step, and get them back if the same step is added again.
+- A new step is found by the name of an NPC, an item or a flag. For our own content, restart the server first, so that the website knows it.
+- After a change, the places of the steps in the journal take about 15 seconds to follow.
+
 ## Where the steps of a quest are
 
 The journal shows for each step who or what it needs, with coordinates, the nearest town, and the way into a dungeon. The server finds this out

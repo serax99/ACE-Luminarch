@@ -33,7 +33,8 @@ namespace ACE.Server.Web
         /// <param name="Creatures">Null if they couldn't be read</param>
         /// <param name="Items">The same</param>
         /// <param name="Npcs">The same</param>
-        public record Places(Dictionary<string, Dictionary<string, StepPlace>> Steps, WorldPlaces.WorldMap Map, Bestiary Creatures, ItemCatalog Items, NpcDirectory Npcs);
+        /// <param name="Flags">All flags that the world gives, and a way to get each</param>
+        public record Places(Dictionary<string, Dictionary<string, StepPlace>> Steps, WorldPlaces.WorldMap Map, Bestiary Creatures, ItemCatalog Items, NpcDirectory Npcs, IReadOnlyDictionary<string, string> Flags);
 
         private static readonly ILogger log = LogManager.GetLogger(typeof(WorldPlacesLoader));
 
@@ -41,7 +42,7 @@ namespace ACE.Server.Web
 
         private static readonly object sync = new();
         private static QuestPoints loadedFor;
-        private static Task<Places> loading;
+        private static Task<Places> loading, next;
 
         private static readonly uint[] stamps = [(uint)EmoteType.UpdateQuest, (uint)EmoteType.StampQuest, (uint)EmoteType.IncrementQuest, (uint)EmoteType.UpdateFellowQuest,
             (uint)EmoteType.StampFellowQuest, (uint)EmoteType.SetQuestCompletions, (uint)EmoteType.SetQuestBitsOn];
@@ -85,7 +86,7 @@ namespace ACE.Server.Web
         }
 
         /// <summary>
-        /// Begins to load, if that hasn't been done for the current list of quests
+        /// Begins to load, if that hasn't been done for the current list of quests. After a change of the list, the old one is used until the new one is there
         /// </summary>
         public static Task<Places> Start()
         {
@@ -93,10 +94,24 @@ namespace ACE.Server.Web
             {
                 var list = QuestBonus.List;
 
-                if (loading == null || loading.IsFaulted || loadedFor != list)
+                if (loading == null || loading.IsFaulted)
                 {
                     loadedFor = list;
                     loading = Task.Run(() => LoadAll(list));
+                }
+                else if (loadedFor != list && loading.IsCompleted && next == null)
+                {
+                    next = Task.Run(() => LoadAll(list));
+                    next.ContinueWith(done =>
+                    {
+                        lock (sync)
+                        {
+                            (loadedFor, next) = (list, null);
+
+                            if (done.IsCompletedSuccessfully)
+                                loading = done;
+                        }
+                    }, TaskScheduler.Default);
                 }
 
                 return loading;
@@ -113,7 +128,7 @@ namespace ACE.Server.Web
                 var steps = GetSteps(list, world);
                 var creatures = LoadCreatures(world, steps);
                 var items = LoadItems(world, creatures, list);
-                var places = new Places(steps, world.GetMap(), creatures, items, items == null ? null : LoadNpcs(world, items, list));
+                var places = new Places(steps, world.GetMap(), creatures, items, items == null ? null : LoadNpcs(world, items, list), world.GetFlags());
 
                 log.LogInformation("[WEB] Found the places of {Steps:N0} quest steps in {Seconds:N1} seconds", places.Steps.Values.Sum(q => q.Count), time.Elapsed.TotalSeconds);
 

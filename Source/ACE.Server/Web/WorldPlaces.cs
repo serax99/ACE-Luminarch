@@ -743,6 +743,22 @@ namespace ACE.Server.Web
         /// </summary>
         public IEnumerable<uint> GetTalks(string flag) => (flags.GetValueOrDefault(flag)?.Keys ?? Enumerable.Empty<(uint Id, string How)>()).Where(k => k.How == "at").Select(k => k.Id);
 
+        /// <summary>
+        /// All flags that something in the world gives, each with one way to get it
+        /// </summary>
+        public Dictionary<string, string> GetFlags()
+        {
+            var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (var (flag, ids) in flagItems)
+                result.TryAdd(flag, $"{(ids.All(Chests.Contains) ? "Open" : "Pick up")} {NameOf(ids.First())}");
+
+            foreach (var (flag, by) in flags)
+                result.TryAdd(flag, by.Keys.OrderByDescending(k => CanReach(k.Id)).Select(k => $"{(k.How == "kill" ? "Defeat" : "From")} {NameOf(k.Id)}").First());
+
+            return result;
+        }
+
         public IEnumerable<(uint? Takes, uint Gives)> GetTrades(uint npc) => trades.GetValueOrDefault(npc) ?? [];
 
         public IEnumerable<uint> GetSellers(uint item) => sellers.GetValueOrDefault(item) ?? [];

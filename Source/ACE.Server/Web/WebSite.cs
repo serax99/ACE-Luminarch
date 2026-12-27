@@ -9,12 +9,14 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
 using ACE.Common.Logging;
 using ACE.Database;
+using ACE.Entity.Enum;
 using ACE.Server.Entity;
 using ACE.Server.Managers;
 
@@ -159,6 +161,9 @@ namespace ACE.Server.Web
                 headers["Referrer-Policy"] = "no-referrer";
                 headers["Cache-Control"] = "no-store";
 
+                if (context.Request.Path.StartsWithSegments($"{PointsApi.Path}save") && context.Features.Get<IHttpMaxRequestBodySizeFeature>() is { IsReadOnly: false } size)
+                    size.MaxRequestBodySize = PointsApi.MaxSize;
+
                 try
                 {
                     // another website can't send this header along with the cookie of a player
@@ -174,6 +179,8 @@ namespace ACE.Server.Web
                 }
             });
             site.UseRateLimiter();
+
+            PointsApi.Map(site, ForAdmin);
 
             site.MapGet("/", () => Results.Text($"The website is at {PublicAddress}. Here it only gets its data."));
 
@@ -216,7 +223,7 @@ namespace ACE.Server.Web
                 var vault = await Vaults.Get(user.AccountId);
 
                 lock (vault)
-                    return Results.Json(new { character = user.Character, pyreals = Bank.GetBalance(user.AccountId, Bank.Pyreals) ?? 0, items = vault.Items.Count, slots = vault.Slots, fee = PropertyManager.GetDouble("market_fee").Item });
+                    return Results.Json(new { character = user.Character, pyreals = Bank.GetBalance(user.AccountId, Bank.Pyreals) ?? 0, items = vault.Items.Count, slots = vault.Slots, fee = PropertyManager.GetDouble("market_fee").Item, admin = IsAdmin(user) });
             })));
 
             site.MapGet("/api/vault", (HttpContext context, string q) => ForUser(context, async user =>
@@ -378,6 +385,16 @@ namespace ACE.Server.Web
             }
 
             return user == null ? Results.StatusCode(StatusCodes.Status401Unauthorized) : await action(user);
+        }
+
+        /// <summary>
+        /// Asked each time, so that it ends when somebody isn't an admin any more
+        /// </summary>
+        private static bool IsAdmin(WebUser user) => DatabaseManager.Authentication.GetAccountById(user.AccountId)?.AccessLevel >= (uint)AccessLevel.Admin;
+
+        private static Task<IResult> ForAdmin(HttpContext context, Func<WebUser, Task<IResult>> action)
+        {
+            return ForUser(context, user => IsAdmin(user) ? action(user) : Task.FromResult(Results.Json(new { ok = false, text = "This is only for admins." }, statusCode: StatusCodes.Status403Forbidden)), true);
         }
 
         /// <summary>

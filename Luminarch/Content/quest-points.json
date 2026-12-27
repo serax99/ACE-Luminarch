@@ -35,7 +35,8 @@
     ] },
     { "name": "Acid Axe Quest", "steps": [
       {"id": "AcidAxeTurnedIn", "type": "turn-in"},
-      {"id": "fachubsuntik", "name": "Finish the quest", "type": "completion"}
+      {"id": "fachubsuntik", "name": "Finish the quest", "type": "completion"},
+      {"id": "pickup:1439", "name": "Pick up Acid Axe", "type": "pickup", "pickup": 1439}
     ] },
     { "name": "Adept Test", "steps": [
       {"id": "PickedUpDonnarionKey", "name": "Pick up Donnarion's Key", "type": "pickup"},
