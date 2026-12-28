@@ -8,6 +8,8 @@ using Microsoft.Extensions.Logging;
 using ACE.Common.Logging;
 using ACE.Database;
 using ACE.Database.Models.Shard;
+using ACE.Server.WorldObjects;
+using ACE.Entity.Enum;
 
 namespace ACE.Server.Managers
 {
@@ -224,6 +226,24 @@ namespace ACE.Server.Managers
         }
 
         public static List<string> GetCurrencies() => GetItems().Values.Distinct().Order().Prepend(Radiance).Prepend(Luminance).Prepend(Pyreals).ToList();
+
+        /// <summary>
+        /// What the bank pays for some of a stack of peas. 0 if it doesn't buy the item
+        /// </summary>
+        public static long GetPeaPrice(WorldObject item, int amount)
+        {
+            // other items could be worn, or lose something when they become a number
+            if (item.ItemType != ItemType.SpellComponents || !QuestCoins.Contains(QuestCoins.Parse(PropertyManager.GetString("bank_peas").Item), item.WeenieClassId))
+                return 0;
+
+            return GetPeaPrice((item.StackUnitValue ?? 0) * (long)amount, PropertyManager.GetDouble("bank_pea_rate").Item);
+        }
+
+        /// <summary>
+        /// What a stack of peas is worth, rounded as in Vendor.GetBuyCost
+        /// </summary>
+        /// <param name="rate">1 is the full value</param>
+        public static long GetPeaPrice(long value, double rate) => value > 0 && rate > 0 ? (long)Math.Floor(value * Math.Min(rate, 10) + 0.1) : 0;
 
         /// <summary>
         /// Finds a currency by its name, or by the start of it if no other starts the same.

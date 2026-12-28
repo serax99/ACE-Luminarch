@@ -546,6 +546,7 @@ namespace ACE.Server.Managers
                 ("aug_gems", new Property<bool>(true, "if TRUE, augmentations take gems besides luminance. If FALSE, only luminance, and the gems do nothing")), // Luminarch: augmentations
                 ("bank_pays_vendors", new Property<bool>(true, "if TRUE, vendors take the pyreals a player has no coins for from the bank")), // Luminarch: bank
                 ("bank_transfers", new Property<bool>(true, "if TRUE, players can send what they have in the bank to the bank of others")), // Luminarch: bank
+                ("vendors_pay_bank", new Property<bool>(true, "if TRUE, what vendors pay players goes straight into the bank, unless a player turns it off with /bank sales off")), // Luminarch: bank
                 ("challenge_broadcast", new Property<bool>(true, "if TRUE, everybody is told about a new record in the Proving Grounds")), // Luminarch: Proving Grounds
                 ("challenge_command", new Property<bool>(true, "if TRUE, players can start the challenges of the Proving Grounds with /pg start. FALSE leaves only the portals")), // Luminarch: Proving Grounds
                 ("chess_enabled", new Property<bool>(true, "if FALSE then chess will be disabled")),
@@ -703,6 +704,7 @@ namespace ACE.Server.Managers
                 ("coin_drop_tier_8", new Property<double>(0.01, "how many Luminarch Coins a monster with loot of tier 8 drops on average. 0.01 is one in a hundred monsters")), // Luminarch: coin drops
                 ("coin_drop_tier_9", new Property<double>(0.05, "how many Luminarch Coins a monster with loot of tier 9 drops on average. 0.01 is one in a hundred monsters")), // Luminarch: coin drops
                 ("retail_radiance", new Property<double>(0.1, "how much Radiance monsters of the original game give on average. 0.1 is 1 for every tenth kill, 0 is none. Our own monsters set it themselves")), // Luminarch: radiance
+                ("bank_pea_rate", new Property<double>(1, "what the bank pays for bank_peas. 1 is their full value, 0.9 is what most vendors pay")), // Luminarch: bank
                 ("creature_reveal_share", new Property<double>(0.1, "the part of the active accounts that has to assess a creature, with the skill trained, before the website shows what works against it and where it is. 0.1 is 10%, 0 shows everything")), // Luminarch: website
                 ("enlighten_xp_bonus", new Property<double>(0.1, "the XP and luminance each enlightenment adds. 0.1 is 10%")), // Luminarch: enlightenment
                 ("fast_missile_modifier", new Property<double>(1.2, "The speed multiplier applied to fast missiles. Defaults to retail value of 1.2")),
@@ -734,6 +736,7 @@ namespace ACE.Server.Managers
         public static readonly ReadOnlyDictionary<string, Property<string>> DefaultStringProperties =
             DictOf(
                 ("coin_quest_items", new Property<string>(QuestCoins.DefaultItems, "when an NPC gives one of these items, coin_quest_reward Luminarch Coins come with it. Weenie class ids and ranges without spaces, such as 5,10-12")), // Luminarch: quest coins
+                ("bank_peas", new Property<string>("8326-8331", "the peas that /bank deposit sells. Only spell components work. Weenie class ids and ranges without spaces, such as 5,10-12")), // Luminarch: bank
                 ("coin_quest_not_from", new Property<string>(QuestCoins.DefaultNotFrom, "the NPCs who never give Luminarch Coins with their items, in the same way")), // Luminarch: quest coins
                 ("radiance_quest_not_from", new Property<string>(QuestCoins.DefaultNoRadianceFrom, "the NPCs who give Luminarch Coins with their items but no Radiance. Weenie class ids and ranges without spaces, such as 5,10-12")), // Luminarch: radiance
                 ("npc_no_max_level", new Property<string>(LevelLimits.DefaultNpcs, "NPCs and gates that let in players above their highest level. Weenie class ids and ranges without spaces, and with a name only that question, such as 5,10-12,20:MidCheck")), // Luminarch: level limits

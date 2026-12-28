@@ -190,12 +190,14 @@ namespace ACE.Server.WorldObjects
                 return;
             }
 
+            var toBank = SalesGoToBank; // Luminarch: bank
+
             // verify player has enough pack slots / burden to receive these pyreals
             var itemsToReceive = new ItemsToReceive(this);
 
             itemsToReceive.Add((uint)ACE.Entity.Enum.WeenieClassName.W_COINSTACK_CLASS, payoutCoinAmount);
 
-            if (itemsToReceive.PlayerExceedsLimits)
+            if (!toBank && itemsToReceive.PlayerExceedsLimits) // Luminarch: bank
             {
                 if (itemsToReceive.PlayerExceedsAvailableBurden)
                     Session.Network.EnqueueSend(new GameEventCommunicationTransientString(Session, "You are too encumbered to sell that!"));
@@ -206,8 +208,6 @@ namespace ACE.Server.WorldObjects
                 SendUseDoneEvent();     // WeenieError.FullInventoryLocation?
                 return;
             }
-
-            var payoutCoinStacks = CreatePayoutCoinStacks(payoutCoinAmount);
 
             vendor.MoneyOutflow += payoutCoinAmount;
 
@@ -226,6 +226,8 @@ namespace ACE.Server.WorldObjects
             // send the list of items to the vendor
             // for the vendor to determine what to do with each item (resell, destroy)
             vendor.ProcessItemsForPurchase(this, sellList);
+
+            var payoutCoinStacks = toBank && DepositSale(vendor, payoutCoinAmount) ? [] : CreatePayoutCoinStacks(payoutCoinAmount); // Luminarch: bank
 
             // add coins to player inventory
             foreach (var item in payoutCoinStacks)

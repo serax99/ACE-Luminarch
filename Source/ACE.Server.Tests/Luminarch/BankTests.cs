@@ -49,6 +49,20 @@ namespace ACE.Server.Tests.Luminarch
         }
 
         [TestMethod]
+        [DataRow(50000, 1, 50000)]
+        [DataRow(5000000, 0.9, 4500000)]
+        [DataRow(500, 0.95, 475)]
+        [DataRow(1, 0.5, 0)]
+        [DataRow(500, 0, 0)]
+        [DataRow(500, -1, 0)]
+        [DataRow(0, 1, 0)]
+        [DataRow(500, double.NaN, 0)]
+        public void PeasAreWorthTheirValueTimesTheRate(long value, double rate, long expected)
+        {
+            Assert.AreEqual(expected, Bank.GetPeaPrice(value, rate));
+        }
+
+        [TestMethod]
         [DataRow("p", "pyreals")]
         [DataRow("L", "luminance")]
         [DataRow("k", "legendarykeys")]

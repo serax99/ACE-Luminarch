@@ -11,6 +11,7 @@ namespace ACE.Entity.Enum.Properties
         SoldForAchievement               = 45000, // Luminarch: achievements. A piece of loot that has counted when it was sold
         BuffBot                          = 45001, // Luminarch: buff bot. An NPC that casts buffs on players who use it
         Lesson                           = 45002, // Luminarch: lessons. Something in a shop that teaches the spells of its spell book
+        SalesInCoins                     = 45003, // Luminarch: bank. A player who wants coins from vendors, not pyreals in the bank
         [Ephemeral]
         Stuck                            = 1,
         [AssessmentProperty][Ephemeral]

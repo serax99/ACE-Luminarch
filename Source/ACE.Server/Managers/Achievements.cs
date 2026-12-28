@@ -601,9 +601,14 @@ namespace ACE.Server.Managers
         }
 
         /// <summary>
+        /// What money and peas from the world are worth. Peas count here and not when they are sold, as vendors sell them too
+        /// </summary>
+        public static long GetLooted(WorldObject item, int amount) => GetMoney(item, amount) is > 0 and var money ? money : Bank.GetPeaPrice(item, amount);
+
+        /// <summary>
         /// Called when a player takes something from where the world has put it: a monster, a chest or the ground
         /// </summary>
-        public static void PickedUp(Player player, WorldObject item, int amount) => Add(player, Pyreals, GetMoney(item, amount));
+        public static void PickedUp(Player player, WorldObject item, int amount) => Add(player, Pyreals, GetLooted(item, amount));
 
         /// <summary>
         /// Called when a player has sold an item to a vendor. Only loot counts, and each piece once: a vendor sells it on, and somebody could bring it back.

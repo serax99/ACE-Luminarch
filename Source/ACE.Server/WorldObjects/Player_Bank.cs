@@ -128,6 +128,30 @@ namespace ACE.Server.WorldObjects
         }
 
         /// <summary>
+        /// Sells the peas of scarabs to the bank
+        /// </summary>
+        public long DepositPeas()
+        {
+            return DepositItems(Bank.Pyreals, "peas", GetAllPossessions(), i => Bank.GetPeaPrice(i, i.StackSize ?? 1), long.MaxValue);
+        }
+
+        /// <summary>
+        /// Whether what vendors pay goes into the bank. Players can turn it off for their character
+        /// </summary>
+        public bool SalesGoToBank => PropertyManager.GetBool("vendors_pay_bank").Item && GetProperty(PropertyBool.SalesInCoins) != true
+            && !IsOlthoiPlayer && Bank.GetBalance(BankAccountId, Bank.Pyreals) != null && !Bank.IsLocked(BankAccountId);
+
+        /// <returns>False if the player has to get coins instead</returns>
+        private bool DepositSale(Vendor vendor, int amount)
+        {
+            if (amount <= 0 || Bank.Apply("sale", Name, new BankChange(BankAccountId, Bank.Pyreals, amount, vendor.Name)) != BankResult.Ok)
+                return false;
+
+            Session.Network.EnqueueSend(new GameMessageSystemChat($"{amount:N0} {(amount == 1 ? "pyreal" : "pyreals")} went into your bank.", ChatMessageType.Broadcast));
+            return true;
+        }
+
+        /// <summary>
         /// Deposits all items that belong to a currency of the list
         /// </summary>
         public long DepositBankItems(string currency, long max = long.MaxValue)

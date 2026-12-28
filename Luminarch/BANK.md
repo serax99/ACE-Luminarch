@@ -9,9 +9,11 @@ Each account has one bank, which all its characters share. The commands come fro
 | Command | Short | What it does |
 |---|---|---|
 | `/bank` | `/b` | Shows what is in the bank |
-| `/bank deposit` | `/b d` | Puts in all coins, trade notes, luminance and bank items |
+| `/bank deposit` | `/b d` | Puts in all coins, trade notes, scarab peas, luminance and bank items |
 | `/bank deposit pyreals [amount]` | `/b d p` | Coins only. The same for `luminance` (`l`), `legendarykeys` (`k`) and others |
 | `/bank deposit notes` | `/b d n` | Trade notes only. They become pyreals |
+| `/bank deposit peas` | `/b d peas` | Scarab peas only. They become pyreals too |
+| `/bank sales off` | `/b s off` | This character gets coins from vendors. With `on`, it goes into the bank |
 | `/bank withdraw pyreals <amount>` | `/b w p` | Takes out coins, and the same for the others |
 | `/bank withdraw notes <value> [count]` | `/b w n` | Takes out trade notes: `/b w n 250k 4` |
 | `/bank transfer <currency> <amount> <character>` | `/b t` | Sends it to the bank of another player, who can be offline |
@@ -19,6 +21,11 @@ Each account has one bank, which all its characters share. The commands come fro
 - **Vendors** take the pyreals you have no coins for from the bank. The client shows coins and bank together.
 - **Vendors that charge in trade notes**, such as MMDs, take the notes you carry first, then the value of each missing note from the bank. A vendor
   that charges in another item the bank takes does the same, unless the item has several uses.
+- **What vendors pay** goes straight into the bank, so it needs no room in the packs. Players who want coins turn it off with `/b s off`, for each character.
+  They also get coins while their bank is locked.
+- **Scarab peas** (Lead, Iron, Copper, Silver, Gold and Pyreal) are sold to the bank by `/b d`, for their full value. That is what the shaman in our marketplace pays.
+  Most vendors pay 90%. None sells them below their value, so buying them for the bank gains nothing. Peas can't be taken out again, so players who want to split them should do that first.
+  For the achievement, peas count when they are looted, not here.
 - **Death** only takes carried coins, never what is in the bank.
 - **Luminance goes straight into the bank,** without a limit, and is paid from there: by `/aug`, `/enl` and the NPCs of the original game. Characters stay at 0.
   - A character must still unlock luminance as in the original game before it earns any.
@@ -45,9 +52,13 @@ Each account has one bank, which all its characters share. The commands come fro
 |---|---|---|
 | `bank_pays_vendors` | true | Vendors take what is missing from the bank |
 | `bank_transfers` | true | Players can send to each other |
+| `vendors_pay_bank` | true | What vendors pay goes into the bank. With false, always coins |
 | `luminance_to_bank` | true | All luminance goes straight into the bank. With false, characters carry it up to their limit, as in the original game |
 
-Change them with `@modifybool`.
+| `bank_pea_rate` | 1 | What the bank pays for peas. 1 is their full value. Don't go above, or players can buy them from vendors and sell them to the bank |
+| `bank_peas` | `8326-8331` | Which peas `/b d` sells: weenie class ids and ranges, without spaces. Only spell components work |
+
+Change them with `@modifybool`, `@modifydouble` and `@modifystring`.
 
 ## Items
 

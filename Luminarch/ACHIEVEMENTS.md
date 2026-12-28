@@ -73,6 +73,7 @@ gave before, plus the keys.
 New money is:
 
 - coins and trade notes from monsters, chests and the ground where the world has put them
+- scarab peas from the same places, for what the [bank](BANK.md) pays for them. They count when they are picked up, not when they are sold
 - coins and trade notes from NPCs, unless the player gave that NPC money within the last minute, as when betting
 - loot sold to a vendor, each piece once. Loot is what has a workmanship, except salvage
 

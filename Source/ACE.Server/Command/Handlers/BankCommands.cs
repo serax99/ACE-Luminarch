@@ -21,9 +21,10 @@ namespace ACE.Server.Command.Handlers
     public static class BankCommands
     {
         private const string Usage =
-            "[deposit [currency | notes] [amount] | withdraw <currency> <amount> | withdraw notes <value> [count] | transfer <currency> <amount> <character>]\n" +
+            "[deposit [currency | notes | peas] [amount] | sales <on | off> | withdraw <currency> <amount> | withdraw notes <value> [count] | transfer <currency> <amount> <character>]\n" +
             "Without anything, it shows what your account has in the bank. All your characters share it.\n" +
-            "deposit alone puts in all coins, trade notes, luminance and other items the bank takes.\n" +
+            "deposit alone puts in all coins, trade notes, scarab peas, luminance and other items the bank takes.\n" +
+            "sales sets whether what vendors pay this character goes into the bank.\n" +
             "Amounts can be short: 10k, 1.5m, 2b. Short for the rest: /b d, /b w p 10k, /b t p 1m Name.";
 
         private static readonly TimeSpan cooldown = TimeSpan.FromSeconds(1);
@@ -63,6 +64,7 @@ namespace ACE.Server.Command.Handlers
                 "deposit" or "d" => Deposit(player, rest),
                 "withdraw" or "w" => Withdraw(player, rest),
                 "transfer" or "t" => Transfer(player, rest),
+                "sales" or "s" => SetSales(player, rest),
                 _ => $"Use /bank {Usage}",
             });
         }
@@ -73,6 +75,32 @@ namespace ACE.Server.Command.Handlers
         }
 
         private static bool IsNotes(string text) => text.ToLowerInvariant() is "notes" or "n";
+
+        private static bool IsPeas(string text) => text.ToLowerInvariant() is "peas" or "pea";
+
+        private static string SetSales(Player player, string[] parameters)
+        {
+            if (!PropertyManager.GetBool("vendors_pay_bank").Item)
+                return "Vendors only pay in coins on this server.";
+
+            switch (parameters.FirstOrDefault()?.ToLowerInvariant())
+            {
+                case "on":
+                    player.RemoveProperty(PropertyBool.SalesInCoins);
+                    break;
+                case "off":
+                    player.SetProperty(PropertyBool.SalesInCoins, true);
+                    break;
+                case null:
+                    break;
+                default:
+                    return "Use /bank sales on, or /bank sales off.";
+            }
+
+            return player.GetProperty(PropertyBool.SalesInCoins) == true
+                ? "Vendors pay this character in coins. With /bank sales on, it goes into the bank."
+                : "What vendors pay this character goes into the bank. With /bank sales off, you get coins.";
+        }
 
         private static string Deposit(Player player, string[] parameters)
         {
@@ -88,6 +116,7 @@ namespace ACE.Server.Command.Handlers
             {
                 Add(player.DepositCoins(), "pyreals in coins");
                 Add(player.DepositTradeNotes(), "pyreals in trade notes");
+                Add(player.DepositPeas(), "pyreals for peas");
                 Add(player.DepositLuminance(), Bank.Luminance);
 
                 foreach (var other in Bank.GetItems().Values.Distinct().Order())
@@ -95,6 +124,8 @@ namespace ACE.Server.Command.Handlers
             }
             else if (IsNotes(parameters[0]))
                 Add(player.DepositTradeNotes(), "pyreals in trade notes");
+            else if (IsPeas(parameters[0]))
+                Add(player.DepositPeas(), "pyreals for peas");
             else
             {
                 var currencies = Bank.GetCurrencies();
