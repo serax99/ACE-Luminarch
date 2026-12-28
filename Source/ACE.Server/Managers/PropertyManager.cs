@@ -625,7 +625,7 @@ namespace ACE.Server.Managers
                                                                  "if FALSE, players start with mastery of 1 melee and 1 ranged weapon type based on heritage, and can later re-select these 2 masteries")),
                 ("unlimited_sequence_gaps", new Property<bool>(false, "upon startup, allows server to find all unused guids in a range instead of a set hard limit")),
                 ("use_generator_rotation_offset", new Property<bool>(true, "enables or disables using the generator's current rotation when offseting relative positions")),
-                ("use_portal_max_level_requirement", new Property<bool>(true, "disable this to ignore the max level restriction on portals")),
+                ("use_portal_max_level_requirement", new Property<bool>(false, "disable this to ignore the max level restriction on portals")), // Luminarch: level limits. ACE has TRUE
                 ("use_turbine_chat", new Property<bool>(true, "enables or disables global chat channels (General, LFG, Roleplay, Trade, Olthoi, Society, Allegience)")),
                 ("use_wield_requirements", new Property<bool>(true, "disable this to bypass wield requirements. mostly for dev debugging")),
                 ("version_info_enabled", new Property<bool>(false, "toggles the /aceversion player command")),
@@ -733,6 +733,7 @@ namespace ACE.Server.Managers
             DictOf(
                 ("coin_quest_items", new Property<string>(QuestCoins.DefaultItems, "when an NPC gives one of these items, coin_quest_reward Luminarch Coins come with it. Weenie class ids and ranges without spaces, such as 5,10-12")), // Luminarch: quest coins
                 ("coin_quest_not_from", new Property<string>(QuestCoins.DefaultNotFrom, "the NPCs who never give Luminarch Coins with their items, in the same way")), // Luminarch: quest coins
+                ("npc_no_max_level", new Property<string>(LevelLimits.DefaultNpcs, "NPCs and gates that let in players above their highest level. Weenie class ids and ranges without spaces, and with a name only that question, such as 5,10-12,20:MidCheck")), // Luminarch: level limits
                 ("content_folder", new Property<string>("Content", "for content creators to live edit weenies. defaults to Content folder found in same directory as ACE.Server.dll")),
                 ("marketplace_location", new Property<string>("", "where /marketplace leads: a cell, position, rotation and variation. Set it with @setmarketplace. Empty is the marketplace of the original game")), // Luminarch: marketplace
                 ("dat_older_warning_msg", new Property<string>("Your DAT files are incomplete.\nThis server does not support dynamic DAT updating at this time.\nPlease visit https://emulator.ac/how-to-play to download the complete DAT files.", "Warning message displayed (if show_dat_warning is true) to player if client attempts DAT download from server")),

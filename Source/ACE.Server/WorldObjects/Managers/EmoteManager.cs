@@ -569,7 +569,7 @@ namespace ACE.Server.WorldObjects.Managers
                         else
                         {
                             stat ??= 0;
-                            success = stat >= (emote.Min ?? int.MinValue) && stat <= (emote.Stat == (int)PropertyInt.Level ? LevelCap.GetHighestAllowed(emote.Max) : emote.Max ?? int.MaxValue); // Luminarch: level cap
+                            success = stat >= (emote.Min ?? int.MinValue) && stat <= (emote.Stat == (int)PropertyInt.Level ? LevelLimits.GetHighestAllowed(emote.Max, WorldObject.WeenieClassId, emote.Message) : emote.Max ?? int.MaxValue); // Luminarch: level cap, level limits
                             ExecuteEmoteSet(success ? EmoteCategory.TestSuccess : EmoteCategory.TestFailure, emote.Message, targetObject, true);
                         }
                     }

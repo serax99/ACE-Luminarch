@@ -32,6 +32,22 @@ Players keep gaining levels after 275, the last level of the original game. The 
 `/xp` shows players their experience, what they need for the next level, and when they get their next skill credit. The game client only knows
 the levels up to 275, and never shows more than about 9.2 quintillion experience.
 
+## Nobody is too strong for a quest
+
+In the original game, many low dungeons and some NPCs refuse players above a level, which would keep the quest points there out of reach for good. Here nobody is refused:
+
+- **Portals** let in every level from their lowest on. That concerns about 50 kinds of portals, with limits from 19 to 150.
+- **NPCs and gates** that only say "you are too powerful" don't any more, such as the guardian of the Thrungus Hovels, Felscuda, and the gatekeepers of Bitterness and Anger.
+- **NPCs with a version of the quest for each level** still give players the one for theirs. Experience and rewards aren't changed either.
+- **Lowest levels** stay.
+
+| Setting | Default | What it does |
+|---|---|---|
+| `use_portal_max_level_requirement` | false | `@modifybool`. With true, portals refuse high levels, as in ACE |
+| `npc_no_max_level` | a list | `@modifystring`. The NPCs that let in everybody above their lowest level: weenie class ids and ranges without spaces, and with a name only that question, such as `5,10-12,20:MidCheck`. `0` is as in ACE |
+
+Both work at once. The map on the website shows a change after a restart.
+
 ## Settings
 
 An admin changes them in game, and they are used **after the server restarts**. For example: `@modifylong max_level 500`.
@@ -58,7 +74,7 @@ ACE keeps a character's total experience in `TotalExperience`, a number that end
 is the exact total. When it goes past that end, `TotalExperience` stays there, and the exact number is saved as text in `PropertyString` 45000. Always use
 `FullExperience` and `LevelCap.GetExperience` in new code. Setting `TotalExperience` lower also works, as ACE does for enlightenment and god mode.
 
-`LevelCap`, `Player_Level`, `LevelCommands` and `LevelCapTests` are ours. The edits to ACE's files are marked `// Luminarch: level cap`.
+`LevelCap`, `LevelLimits`, `Player_Level`, `LevelCommands`, `LevelCapTests` and `LevelLimitTests` are ours. The edits to ACE's files are marked `// Luminarch: level cap`.
 
 Unspent experience works alike: `AvailableExperience` stops at 9.2 quintillion, and `Player.ExperienceReserve` is saved in `PropertyString` 45001.
 

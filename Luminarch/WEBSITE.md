@@ -164,7 +164,7 @@ The journal suggests quests for each character of the account, from what is know
 |---|---|
 | The level a step needs | The portals on the way in, the level or skill an NPC or a recipe asks for, and the other flags that a portal or an NPC asks for: whatever it takes to get those |
 | The danger | What has to be defeated for it, also for the parts of something that is made. In a dungeon also the creatures there: a quarter of them is stronger than this. In the open, outside of towns, the creatures closest to it |
-| The highest level | Portals that refuse high levels. 275 and more count as no limit, and `use_portal_max_level_requirement` turns it off |
+| The highest level | Portals that refuse high levels. 275 and more count as no limit, and nothing is shown while `use_portal_max_level_requirement` is off, which is our default |
 
 The easiest way to do a step counts, and the hardest step that is left decides for the quest. Creatures may be about 10% + 5 levels above the
 character. It is an estimate for one player alone: it knows nothing about equipment, traps, groups or how nasty a boss is. "No known danger" means
