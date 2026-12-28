@@ -3,6 +3,7 @@ using System.Collections.Generic;
 
 using ACE.Common;
 using ACE.Entity.Enum;
+using ACE.Entity.Models;
 using ACE.Server.Managers;
 using ACE.Server.Network.GameMessages.Messages;
 
@@ -26,6 +27,14 @@ namespace ACE.Server.WorldObjects
 
             foreach (var player in sharers)
                 player.AddRadiance(GetWhole(amount / sharers.Count, ThreadSafeRandom.Next(0.0f, 1.0f)));
+        }
+
+        /// <summary>
+        /// The Radiance that comes with a quest's reward. It isn't shared, as everybody gets their own reward
+        /// </summary>
+        public void GiveQuestRadiance(WorldObject giver, PropertiesEmote set, PropertiesEmoteAction reward)
+        {
+            AddRadiance(QuestCoins.GetRadiance(giver.WeenieClassId, Level ?? 1, set, reward));
         }
 
         private void AddRadiance(long amount)

@@ -8,7 +8,7 @@ using ACE.Entity.Models;
 namespace ACE.Server.Managers
 {
     /// <summary>
-    /// Luminarch: quest coins. Which rewards of NPCs come with Luminarch Coins. See Luminarch/AUGMENTATIONS.md
+    /// Luminarch: quest coins. Which rewards of NPCs come with Luminarch Coins and Radiance. See Luminarch/AUGMENTATIONS.md and Luminarch/RADIANCE.md
     /// </summary>
     public static class QuestCoins
     {
@@ -22,7 +22,12 @@ namespace ACE.Server.Managers
         /// </summary>
         public const string DefaultNotFrom = "38231-38233,38547-38573,80102";
 
-        private static Tuple<string, List<(uint From, uint To)>> items, notFrom;
+        /// <summary>
+        /// The egg hunt and the gift boxes for new characters, which give coins but aren't for high levels
+        /// </summary>
+        public const string DefaultNoRadianceFrom = "42977,87237-87248";
+
+        private static Tuple<string, List<(uint From, uint To)>> items, notFrom, noRadianceFrom;
 
         /// <summary>
         /// The coins that come with something an NPC gives. If it gives several of the items at once, only the first counts
@@ -34,10 +39,25 @@ namespace ACE.Server.Managers
             if (coins <= 0)
                 return 0;
 
-            var wanted = GetRanges(ref items, PropertyManager.GetString("coin_quest_items").Item);
-            var refused = GetRanges(ref notFrom, PropertyManager.GetString("coin_quest_not_from").Item);
+            return IsRewarded(npc, set, give) ? (int)Math.Min(coins, 1000) : 0;
+        }
 
-            return IsRewarded(npc, set, give, wanted, refused) ? (int)Math.Min(coins, 1000) : 0;
+        /// <summary>
+        /// The Radiance that comes with something an NPC gives: with the same rewards as the coins, but only for high levels
+        /// </summary>
+        public static long GetRadiance(uint npc, int level, PropertiesEmote set, PropertiesEmoteAction give)
+        {
+            var radiance = PropertyManager.GetLong("radiance_quest_reward").Item;
+
+            if (radiance <= 0 || level < PropertyManager.GetLong("radiance_quest_min_level").Item || !IsRewarded(npc, set, give))
+                return 0;
+
+            return Contains(GetRanges(ref noRadianceFrom, PropertyManager.GetString("radiance_quest_not_from").Item), npc) ? 0 : radiance;
+        }
+
+        private static bool IsRewarded(uint npc, PropertiesEmote set, PropertiesEmoteAction give)
+        {
+            return IsRewarded(npc, set, give, GetRanges(ref items, PropertyManager.GetString("coin_quest_items").Item), GetRanges(ref notFrom, PropertyManager.GetString("coin_quest_not_from").Item));
         }
 
         public static bool IsRewarded(uint npc, PropertiesEmote set, PropertiesEmoteAction give, List<(uint From, uint To)> items, List<(uint From, uint To)> notFrom)

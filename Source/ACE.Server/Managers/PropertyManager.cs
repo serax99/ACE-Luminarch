@@ -646,6 +646,8 @@ namespace ACE.Server.Managers
                 ("coin_quest_reward", new Property<long>(1, "how many Luminarch Coins come with a reward from coin_quest_items. 0 is none")), // Luminarch: quest coins
                 ("retail_radiance_max_level", new Property<long>(0, "the highest level at which monsters of the original game give retail_radiance. 0 is no limit")), // Luminarch: radiance
                 ("retail_radiance_min_level", new Property<long>(150, "the level from which monsters of the original game give retail_radiance")), // Luminarch: radiance
+                ("radiance_quest_min_level", new Property<long>(150, "the level a player needs for radiance_quest_reward")), // Luminarch: radiance
+                ("radiance_quest_reward", new Property<long>(10, "how much Radiance comes with a reward from coin_quest_items. 0 is none")), // Luminarch: radiance
                 ("chat_requires_player_level", new Property<long>(0, "the level a player is required to have for global chat privileges")),
                 ("corpse_spam_limit", new Property<long>(15, "the number of corpses a player is allowed to leave on a landblock at one time")),
                 ("default_subscription_level", new Property<long>(1, "retail defaults to 1, 1 = standard subscription (same as 2 and 3), 4 grants ToD pre-order bonus item Asheron's Benediction")),
@@ -733,6 +735,7 @@ namespace ACE.Server.Managers
             DictOf(
                 ("coin_quest_items", new Property<string>(QuestCoins.DefaultItems, "when an NPC gives one of these items, coin_quest_reward Luminarch Coins come with it. Weenie class ids and ranges without spaces, such as 5,10-12")), // Luminarch: quest coins
                 ("coin_quest_not_from", new Property<string>(QuestCoins.DefaultNotFrom, "the NPCs who never give Luminarch Coins with their items, in the same way")), // Luminarch: quest coins
+                ("radiance_quest_not_from", new Property<string>(QuestCoins.DefaultNoRadianceFrom, "the NPCs who give Luminarch Coins with their items but no Radiance. Weenie class ids and ranges without spaces, such as 5,10-12")), // Luminarch: radiance
                 ("npc_no_max_level", new Property<string>(LevelLimits.DefaultNpcs, "NPCs and gates that let in players above their highest level. Weenie class ids and ranges without spaces, and with a name only that question, such as 5,10-12,20:MidCheck")), // Luminarch: level limits
                 ("content_folder", new Property<string>("Content", "for content creators to live edit weenies. defaults to Content folder found in same directory as ACE.Server.dll")),
                 ("marketplace_location", new Property<string>("", "where /marketplace leads: a cell, position, rotation and variation. Set it with @setmarketplace. Empty is the marketplace of the original game")), // Luminarch: marketplace

@@ -23,6 +23,19 @@ An admin changes them in game, and they work at once: `@modifydouble retail_radi
 Give the monster's weenie `PropertyFloat` 45001 (`RadianceAward`), for example 10. Without it, monsters with a weenie class id from 4500000 on give none. It also works for
 monsters of the original game, and then counts instead of the settings.
 
+## Quests
+
+The quests that give [Luminarch Coins](AUGMENTATIONS.md#coins-from-quests) also give **10 Radiance** to players **from level 150 on**. That is what about 100 kills give. The egg
+hunt and the gift boxes for new characters give coins but no Radiance. Each player gets their own, so a fellowship doesn't share it.
+
+| Setting | Default | What it does |
+|---|---|---|
+| `radiance_quest_reward` | 10 | How much. 0 is none |
+| `radiance_quest_min_level` | 150 | The level a player needs |
+| `radiance_quest_not_from` | `42977,87237-87248` | NPCs who give coins but no Radiance. Ranges work, but no spaces |
+
+`coin_quest_items` and `coin_quest_not_from` count for both. `radiance_quest_reward` works even if `coin_quest_reward` is 0.
+
 ## Rules
 
 - **Nothing raises it:** no quest bonus, enlightenment or equipment.
@@ -31,8 +44,8 @@ monsters of the original game, and then counts instead of the settings.
 - **Parts of 1** become a chance, so it is right on average.
 - **Nobody has to unlock it,** unlike luminance.
 
-Quests don't give any yet. An admin can give some with `/bankadmin give radiance 1000 <character>`.
+An admin can give some with `/bankadmin give radiance 1000 <character>`.
 
 ## Code
 
-`Creature_Radiance`, `Player_Radiance` and `RadianceTests` are ours. The edits to ACE's files are marked `// Luminarch: radiance`.
+`Creature_Radiance`, `Player_Radiance` and `RadianceTests` are ours. `QuestCoins` decides which quests give some. The edits to ACE's files are marked `// Luminarch: radiance`.

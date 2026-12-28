@@ -39,6 +39,14 @@ namespace ACE.Server.Tests.Luminarch
         public void TradesGiveNone(uint npc) => Assert.IsFalse(Rewarded(npc, Give(38234))[0]);
 
         [TestMethod]
+        [DataRow(42977u, true)]
+        [DataRow(87237u, true)]
+        [DataRow(87248u, true)]
+        [DataRow(38319u, false)]
+        [DataRow(44104u, false)]
+        public void LowLevelRewardsGiveNoRadiance(uint npc, bool expected) => Assert.AreEqual(expected, QuestCoins.Contains(QuestCoins.Parse(QuestCoins.DefaultNoRadianceFrom), npc));
+
+        [TestMethod]
         [DataRow("5,10-12", "5-5 10-12")]
         [DataRow(" 5 , x, 3-1, -4, 1-2-3, 7-,8", "5-5 8-8")]
         [DataRow("", "")]
