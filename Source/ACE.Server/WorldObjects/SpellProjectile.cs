@@ -557,6 +557,9 @@ namespace ACE.Server.WorldObjects
                 finalDamage = baseDamage + critDamageBonus + skillBonus;
 
                 finalDamage *= elementalDamageMod * slayerMod * resistanceMod * absorbMod;
+
+                if (sourcePlayer != null && !IsWeaponSpell) // Luminarch: spell damage
+                    finalDamage *= target.GetSpellWeaknessMod(Spell.DamageType);
             }
 
             // show debug info
