@@ -10,7 +10,7 @@ namespace ACE.Server.WorldObjects
     // Luminarch: coin drops. See Luminarch/AUGMENTATIONS.md
     partial class Creature
     {
-        private const uint CoinClassId = 4_500_100;
+        protected const uint CoinClassId = 4_500_100;
 
         /// <summary>
         /// The tiers with a setting of their own. ACE's loot ends at 8, and 9 is for content of our own

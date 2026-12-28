@@ -643,6 +643,7 @@ namespace ACE.Server.Managers
                 ("chat_requires_player_age", new Property<long>(0, "the amount of time in seconds a player is required to have played for global chat privileges")),
                 ("retail_luminance_level", new Property<long>(200, "the level from which monsters of the original game give at least the luminance of retail_luminance_min")), // Luminarch: luminance
                 ("retail_luminance_min", new Property<long>(500, "the least luminance that monsters of the original game give from retail_luminance_level on, before bonuses. 0 is none. Our own monsters, from weenie class id 4500000 on, are never changed")), // Luminarch: luminance
+                ("coin_quest_reward", new Property<long>(1, "how many Luminarch Coins come with a reward from coin_quest_items. 0 is none")), // Luminarch: quest coins
                 ("retail_radiance_max_level", new Property<long>(0, "the highest level at which monsters of the original game give retail_radiance. 0 is no limit")), // Luminarch: radiance
                 ("retail_radiance_min_level", new Property<long>(150, "the level from which monsters of the original game give retail_radiance")), // Luminarch: radiance
                 ("chat_requires_player_level", new Property<long>(0, "the level a player is required to have for global chat privileges")),
@@ -730,6 +731,8 @@ namespace ACE.Server.Managers
 
         public static readonly ReadOnlyDictionary<string, Property<string>> DefaultStringProperties =
             DictOf(
+                ("coin_quest_items", new Property<string>(QuestCoins.DefaultItems, "when an NPC gives one of these items, coin_quest_reward Luminarch Coins come with it. Weenie class ids and ranges without spaces, such as 5,10-12")), // Luminarch: quest coins
+                ("coin_quest_not_from", new Property<string>(QuestCoins.DefaultNotFrom, "the NPCs who never give Luminarch Coins with their items, in the same way")), // Luminarch: quest coins
                 ("content_folder", new Property<string>("Content", "for content creators to live edit weenies. defaults to Content folder found in same directory as ACE.Server.dll")),
                 ("marketplace_location", new Property<string>("", "where /marketplace leads: a cell, position, rotation and variation. Set it with @setmarketplace. Empty is the marketplace of the original game")), // Luminarch: marketplace
                 ("dat_older_warning_msg", new Property<string>("Your DAT files are incomplete.\nThis server does not support dynamic DAT updating at this time.\nPlease visit https://emulator.ac/how-to-play to download the complete DAT files.", "Warning message displayed (if show_dat_warning is true) to player if client attempts DAT download from server")),

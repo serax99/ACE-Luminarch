@@ -393,6 +393,7 @@ namespace ACE.Server.WorldObjects.Managers
                             motionChain.AddDelaySeconds(delay);
                         }
                         motionChain.AddAction(WorldObject, () => player.GiveFromEmote(WorldObject, emote.WeenieClassId ?? 0, stackSize > 0 ? stackSize : 1, emote.Palette ?? 0, emote.Shade ?? 0));
+                        motionChain.AddAction(WorldObject, () => player.GiveQuestCoins(WorldObject, emoteSet, emote)); // Luminarch: quest coins
                         motionChain.EnqueueChain();
                     }
 

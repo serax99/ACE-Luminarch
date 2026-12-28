@@ -98,7 +98,7 @@ changes all of them:
 - The value (int 19) is the price: MMDs for the coin, coins for a gem. Change `StackUnitValue` (int 15) along with it.
 - Both can be traded and stay with a character that dies. No vendor buys them back.
 - The bank keeps coins under the name `coins`.
-- The coin can also be a quest reward or a reward for achievements, like any other item. A vendor takes it with did 57 (`AlternateCurrency`) = 4500100.
+- The coin can also be a reward for achievements, like any other item. A vendor takes it with did 57 (`AlternateCurrency`) = 4500100.
 
 ## Coins from monsters
 
@@ -123,6 +123,32 @@ Monsters can drop a coin on their corpse. The chance depends on the tier of thei
 - **One for each kill,** not for each player. No bonus raises the chance.
 - **Tier 9 is only a number so far.** ACE has no loot for it, so monsters of our own need either loot tables for it or the chance above.
 
+## Coins from quests
+
+When an NPC gives one of these, **1 coin** comes with it:
+
+- A'nekshay Token
+- Legendary Key, Aged Legendary Key and Durable Legendary Key
+- Ancient Mhoire Coin
+- Celestial Hand, Eldrytch Web and Radiant Blood Trade Token
+
+That covers about 200 rewards which players can earn every 20 hours or less often, and some others. No quest had to be changed, so ACE's updates can't undo it, and new quests of ours with
+such a reward give coins as well.
+
+| Setting | Default | What it does |
+|---|---|---|
+| `coin_quest_reward` | 1 | How many coins. 0 is none |
+| `coin_quest_items` | the items above | Their weenie class ids. Ranges work too, but no spaces: `5,10-12` |
+| `coin_quest_not_from` | `38231-38233,38547-38573,80102` | NPCs who never give any |
+
+- **One reward for each turn-in,** even if the NPC gives several of the items at once.
+- **Left out** are the society armorsmiths, who give tokens back for armor that players can buy again, the officers who trade ribbons, and the Statue of Death, which pays for
+  killed players.
+- **With full packs,** the coins go into the bank.
+- **Chests and monsters** that hold these items give no coins with them.
+
+An admin changes the settings in game, and they work at once: `@modifylong coin_quest_reward 2`, or `@modifystring coin_quest_not_from 38231-38233,80102`. The last one replaces the whole list.
+
 ACE doesn't limit damage or defense, so many augmentations make characters much stronger than its content expects.
 
 ## Differences from Leaftide
@@ -135,7 +161,8 @@ ACE doesn't limit damage or defense, so many augmentations make characters much 
 ## Code
 
 `Augments` has the costs and what they do to enchantments, `AugmentDatabase` the shard table `augment`, `Player_Augments` and `Creature_Augments` the
-effects, and `AugmentCommands` the commands. `Creature_Coins` has the drops. They, `AugmentTests` and `CoinDropTests` are ours. The edits to ACE's files are marked `// Luminarch: augmentations`.
+effects, and `AugmentCommands` the commands. `Creature_Coins` has the drops,
+and `QuestCoins` and `Player_QuestCoins` the coins from quests. They, `AugmentTests`, `CoinDropTests` and `QuestCoinTests` are ours. The edits to ACE's files are marked `// Luminarch: augmentations`.
 
 The numbers are kept in `PropertyInt64` 45001 to 45013, in the order of the enum `Augment`. New ones go at the end of both.
 
