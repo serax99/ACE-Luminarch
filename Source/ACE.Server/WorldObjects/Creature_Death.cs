@@ -199,6 +199,8 @@ namespace ACE.Server.WorldObjects
 
                 playerDamager.EarnXP((long)Math.Round(totalXP), XpType.Kill);
 
+                playerDamager.EarnRadiance(GetRadianceForKill() * damagePercent); // Luminarch: radiance
+
                 // handle luminance
                 var luminanceForKill = GetLuminanceForKill(); // Luminarch: luminance
                 if (luminanceForKill != null) // Luminarch: luminance

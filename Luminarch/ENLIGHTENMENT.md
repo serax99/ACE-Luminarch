@@ -36,8 +36,8 @@ the 300th.
 
 These are first values, see [the plan for the numbers](NUMBERS-PLAN.md#enlightenment). Auras and the society aren't needed any more, but can be turned on again.
 
-**Radiance** (`radiance`) only exists in the bank, like a currency of its own. Players see it with `/bank` once they have some. Nothing gives it yet
-but `/bankadmin give radiance 1000 <character>`. The name is in `Bank.Radiance`, and in the table `bank_balance` for those that have some.
+**Radiance** (`radiance`) only exists in the bank, like a currency of its own. Players see it with `/bank` once they have some. [RADIANCE.md](RADIANCE.md)
+says which monsters give it. The name is in `Bank.Radiance`, and in the table `bank_balance` for those that have some.
 
 Admins change stages in game, and it works at once:
 

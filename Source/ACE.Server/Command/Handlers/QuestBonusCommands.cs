@@ -5,6 +5,7 @@ using ACE.Entity.Enum;
 using ACE.Server.Managers;
 using ACE.Server.Network;
 using ACE.Server.Network.GameMessages.Messages;
+using ACE.Server.Web;
 
 namespace ACE.Server.Command.Handlers
 {
@@ -17,7 +18,7 @@ namespace ACE.Server.Command.Handlers
 
         [CommandHandler("qb", AccessLevel.Player, CommandHandlerFlag.RequiresWorld, 0,
             "Shows the quest bonus of your account.",
-            "[list [text] | quest <text>]\nlist: shows the quests you started, or only those with the text in their name.\nquest: shows the steps of a quest, and which of them you have.")]
+            "[list [text] | quest <text> | loc]\nlist: shows the quests you started, or only those with the text in their name.\nquest: shows the steps of a quest, and which of them you have.\nloc: shows the steps in the dungeon you are in, or around you.")]
         public static void HandleQb(Session session, params string[] parameters)
         {
             var player = session.Player;
@@ -84,6 +85,12 @@ namespace ACE.Server.Command.Handlers
                 return;
             }
 
+            if (action is "loc" or "here" or "dungeon")
+            {
+                ShowHere(session, points);
+                return;
+            }
+
             var started = named.Select(q => (Quest: q, Progress: QuestBonus.GetProgress(player, q))).Where(q => q.Progress is { Points: > 0 } or { Finished: true }).ToList();
 
             if (action == "list")
@@ -102,6 +109,49 @@ namespace ACE.Server.Command.Handlers
             Tell(session, PropertyManager.GetBool("quest_bonus_enabled").Item
                 ? $"All your characters earn {QuestBonus.Percent(player.GetQuestBonusModifier())} more experience and luminance."
                 : "The quest bonus is turned off on this server.");
+        }
+
+        /// <summary>
+        /// The steps of all quests in the dungeon that the player is in, or around the player
+        /// </summary>
+        private static void ShowHere(Session session, QuestPoints points)
+        {
+            var player = session.Player;
+            var loading = WorldPlacesLoader.Start();
+
+            if (!loading.IsCompletedSuccessfully)
+            {
+                Tell(session, "The server is still finding out where everything is. Try again in a minute.");
+                return;
+            }
+
+            if (player.CurrentLandblock?.HasOwnInstances == true)
+            {
+                Tell(session, "This is a changed copy of the place, and only the original is known.");
+                return;
+            }
+
+            var places = loading.Result.ByPlace;
+            var (block, indoors) = ((ushort)(player.Location.Cell >> 16), (player.Location.Cell & 0xFFFF) >= 0x100);
+            var isDungeon = places.IsDungeon(block, indoors);
+            var where = isDungeon ? $"in {places.GetDungeonName(block) ?? "this dungeon"}" : "around you";
+
+            // the list can have changed since the places were found
+            var quests = places.Get(block, indoors).Select(h => (h.Hint, Step: points.Find(h.Id))).Where(h => h.Step is { Worth: > 0 } && h.Step.Quest.Name != "").GroupBy(h => h.Step.Quest)
+                .Select(g => (Quest: g.Key, Here: g.ToList(), Progress: QuestBonus.GetProgress(player, g.Key))).Where(q => q.Progress.HasValue)
+                .Select(q => (q.Quest, q.Here, Progress: q.Progress.Value, Open: q.Here.Where(h => !q.Progress.Value.Done.Contains(h.Step)).Sum(h => h.Step.Worth))).OrderBy(q => q.Open == 0).ThenBy(q => q.Quest.Name).ToList();
+
+            if (quests.Count == 0)
+            {
+                Tell(session, $"There are no known quest points {where}.");
+                return;
+            }
+
+            var lines = quests.SelectMany(q => q.Here.Select(h => $"   {(q.Progress.Done.Contains(h.Step) ? "[x]" : "[  ]")} {h.Step.Title}: {h.Step.Worth}{(h.Hint == "" ? "" : $" ({h.Hint})")}")
+                .Prepend($"{q.Quest.Name}: {q.Progress.Points} of {q.Quest.Worth} points{(q.Progress.Finished ? ", finished" : "")}")).ToList();
+
+            Tell(session, $"Quest points {where}: {quests.Sum(q => q.Open):N0} of {quests.Sum(q => q.Here.Sum(h => h.Step.Worth)):N0} left, in {quests.Count:N0} {(quests.Count == 1 ? "quest" : "quests")}\n{string.Join('\n', lines.Take(MaxListed))}"
+                + (lines.Count > MaxListed ? $"\nOnly the first {MaxListed} lines are shown. Use /qb quest <name> to see all of a quest." : ""));
         }
 
         [CommandHandler("questbonus", AccessLevel.Admin, CommandHandlerFlag.None, 1,

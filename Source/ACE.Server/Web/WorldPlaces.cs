@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 
 namespace ACE.Server.Web
@@ -46,7 +47,17 @@ namespace ACE.Server.Web
         /// <param name="Part">Only what something else is made from</param>
         /// <param name="Known">If the levels are known</param>
         /// <param name="Points">Where those places are on the map, for a dungeon its entrance. Null for a place that isn't on the map</param>
-        public record Source(string How, string Who, string Item, IReadOnlyList<string> At, int More, int Needs = 0, int Danger = 0, int UpTo = int.MaxValue, bool Part = false, bool Known = true, IReadOnlyList<Point?> Points = null);
+        public record Source(string How, string Who, string Item, IReadOnlyList<string> At, int More, int Needs = 0, int Danger = 0, int UpTo = int.MaxValue, bool Part = false, bool Known = true, IReadOnlyList<Point?> Points = null)
+        {
+            /// <summary>
+            /// All areas it is in, not only the best
+            /// </summary>
+            [JsonIgnore]
+            public IReadOnlyCollection<Area> Areas { get; init; } = [];
+        }
+
+        /// <param name="Cave">Below normal land, which has the same landblock</param>
+        public record struct Area(ushort Block, bool Cave);
 
         /// <summary>
         /// How strong a character should be. Not known if nobody knows how to get it
@@ -550,6 +561,13 @@ namespace ACE.Server.Web
             return distance <= NearTown ? $"{text} ({(distance < InTown ? "in" : "near")} {name})" : text;
         }
 
+        private Area GetArea(Spot spot) => new(spot.Block, IsCave(spot.Block, spot.Indoors));
+
+        public bool IsCave(ushort block, bool indoors) => indoors && !IsDungeon(block) && HasCave(block);
+
+        /// <returns>What players call the dungeon, after the portal into it. Null for anything else</returns>
+        public string GetDungeonName(ushort block) => IsDungeon(block) && GetEntrances().TryGetValue(block, out var way) && way.IsPortal ? Name(way) : null;
+
         private Source ToSource(string how, string who, string item, IEnumerable<(Spot Spot, int Level, int Needs)> all)
         {
             // one for each landblock, those with the most of it first, and the surface before dungeons
@@ -575,7 +593,7 @@ namespace ACE.Server.Web
                 .Select(s => (Needs: Math.Max(s.Needs, GetLimits(s.Spot.Block).Needs), Danger: Math.Max(how is "kill" or "drop" ? s.Level : 0, IsDungeon(s.Spot.Block) ? GetDanger(s.Spot.Block) : how is "kill" or "drop" && s.Level > 0 ? 0 : Remember(dangersAround, ToCell(s.Spot), GetDangerAround))))
                 .MinBy(l => (Math.Max(l.Needs, l.Danger), l.Needs + l.Danger));
 
-            return new Source(how, who, item, texts.Take(MaxPlaces).Select(t => t.Text).ToList(), Math.Max(0, texts.Count - MaxPlaces), needs, danger, kept.Select(b => GetLimits(b).UpTo).DefaultIfEmpty(int.MaxValue).Max(), Points: texts.Take(MaxPlaces).Select(t => GetPoint(t.Spot)).ToList());
+            return new Source(how, who, item, texts.Take(MaxPlaces).Select(t => t.Text).ToList(), Math.Max(0, texts.Count - MaxPlaces), needs, danger, kept.Select(b => GetLimits(b).UpTo).DefaultIfEmpty(int.MaxValue).Max(), Points: texts.Take(MaxPlaces).Select(t => GetPoint(t.Spot)).ToList()) { Areas = reachable.Select(s => GetArea(s.Spot)).ToHashSet() };
         }
 
         private IEnumerable<(string How, uint Who, uint Item, List<Spot> Spots)> FindItem(uint item)
@@ -599,10 +617,10 @@ namespace ACE.Server.Web
         /// <summary>
         /// Where to get an item, best first
         /// </summary>
-        public List<Source> GetItem(IEnumerable<uint> items)
+        public List<Source> GetItem(IEnumerable<uint> items, int max = MaxSources)
         {
             var ids = items.Distinct().ToList();
-            var sources = Combine(ids.SelectMany(FindItem));
+            var sources = Combine(ids.SelectMany(FindItem), max: max);
 
             // only if there is no other way, as most things can be made into others
             if (sources.Count > 0)
@@ -703,22 +721,22 @@ namespace ACE.Server.Web
         /// <summary>
         /// Who gives a flag, and where to get the items that give it
         /// </summary>
-        public List<Source> GetFlag(string flag)
+        public List<Source> GetFlag(string flag, int max = MaxSources)
         {
             var by = flags.GetValueOrDefault(flag) ?? [];
             // it appears when a creature dies, or it is something that creatures carry, and gives the flag when it is used
             var spawned = by.Keys.Where(k => k.How == "at" && !placed.ContainsKey(k.Id) && generators.TryGetValue(k.Id, out var from) && from.All(Levels.ContainsKey)).ToHashSet();
             var used = by.Keys.Where(k => k.How == "at" && carriers.ContainsKey(k.Id) && !Fixed.Contains(k.Id) && !Chests.Contains(k.Id)).Select(k => k.Id).ToHashSet();
-            var sources = Combine(by.Keys.Where(k => !used.Contains(k.Id)).SelectMany(k => spawned.Contains(k) ? generators[k.Id].Select(g => ("kill", g, 0u, Find(g))) : [(k.How, k.Id, 0u, Find(k.Id))]), key => !by.TryGetValue(key, out var asked) ? 0 : asked.Min(w => w.After.Where(f => !f.Equals(flag, StringComparison.OrdinalIgnoreCase)).Select(f => GetFlagLevel(f).Character).Append(w.Needs).Max()));
+            var sources = Combine(by.Keys.Where(k => !used.Contains(k.Id)).SelectMany(k => spawned.Contains(k) ? generators[k.Id].Select(g => ("kill", g, 0u, Find(g))) : [(k.How, k.Id, 0u, Find(k.Id))]), key => !by.TryGetValue(key, out var asked) ? 0 : asked.Min(w => w.After.Where(f => !f.Equals(flag, StringComparison.OrdinalIgnoreCase)).Select(f => GetFlagLevel(f).Character).Append(w.Needs).Max()), max);
             var items = (flagItems.GetValueOrDefault(flag) ?? []).Concat(used).ToHashSet();
 
-            sources.AddRange(Combine(items.Where(i => Chests.Contains(i) || Fixed.Contains(i)).Select(i => ("at", i, 0u, Find(i)))));
-            sources.AddRange(GetItem(items.Where(i => !Chests.Contains(i) && !Fixed.Contains(i))));
+            sources.AddRange(Combine(items.Where(i => Chests.Contains(i) || Fixed.Contains(i)).Select(i => ("at", i, 0u, Find(i))), max: max));
+            sources.AddRange(GetItem(items.Where(i => !Chests.Contains(i) && !Fixed.Contains(i)), max));
 
-            return sources.Take(MaxSources).ToList();
+            return sources.Take(max).ToList();
         }
 
-        public List<Source> GetNpcs(IEnumerable<uint> npcs) => Combine(npcs.Select(n => ("at", n, 0u, Find(n))));
+        public List<Source> GetNpcs(IEnumerable<uint> npcs, int max = MaxSources) => Combine(npcs.Select(n => ("at", n, 0u, Find(n))), max: max);
 
         /// <summary>
         /// If it stands or appears somewhere that players can get to

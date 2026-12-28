@@ -11,6 +11,7 @@ its own documents and scripts. Everything outside it follows upstream unless lis
 - [BUFF-BOT.md](BUFF-BOT.md): an NPC that casts buffs for the character's level
 - [LESSONS.md](LESSONS.md): the Professors of Magic sell whole levels of spells
 - [LUMINANCE.md](LUMINANCE.md): what monsters of the original game give
+- [RADIANCE.md](RADIANCE.md): which monsters give Radiance, the currency above luminance
 - [LEVELS.md](LEVELS.md): levels above 275
 - [ENLIGHTENMENT.md](ENLIGHTENMENT.md): giving up the level for lasting bonuses with `/enl`
 - [ATTRIBUTES.md](ATTRIBUTES.md): attributes, health, stamina and mana above their limit with `/attr`

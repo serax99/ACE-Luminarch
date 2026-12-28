@@ -88,6 +88,7 @@ A server that already has its own value for a setting keeps it when the default 
 | `/qb` | Players | Shows the account's points and bonus |
 | `/qb list [text]` | Players | Shows the quests the account started, and how far it is, or those with the text in their name |
 | `/qb quest <text>` | Players | Shows the steps of a quest, and which of them are done |
+| `/qb loc`, `/qb here` or `/qb dungeon` | Players | Shows the steps of all quests in the dungeon the player is in, see [below](#what-is-in-a-dungeon) |
 | `/questbonus reload` | Admins | Reads the list again |
 | `/questbonus check` | Admins | Compares the list with the world, for example after an ACE update |
 | `/questbonus unlisted` | Admins | Shows flags that players received since the server started and that aren't on the list |
@@ -100,6 +101,17 @@ A server that already has its own value for a setting keeps it when the default 
 - **Portals:** give the portal's weenie `PropertyInt` 45000 (`QuestBonusRequired`) with the points a player needs. Portals summoned from it
   need them too.
 - **NPCs:** use ACE's emote `InqInt64Stat` (114) with stat 45000 (`QuestBonus`) and `min_64` and `max_64`.
+
+## What is in a dungeon
+
+`/qb loc` lists the steps that can be done where the player is, by quest, with those that are already done marked. In the open, it covers the landblock and those next to it.
+
+- **Items for somebody elsewhere** count too, with a hint such as "Stone of Rez'arel is here".
+- **Items in more than 20 places** are left out, such as hides that all beasts of a kind carry. So are those from shops.
+- **Variations** show the same as the original dungeon. In one with content of its own, the command says that it doesn't know the place.
+- **After the server starts,** it takes about half a minute until the places are known. Changes to the list of quests also take that long.
+
+The places are found in the same way as for the [website](WEBSITE.md), so new content of ours in the normal world shows as well. `QuestPlaces` has the code.
 
 ## Code
 

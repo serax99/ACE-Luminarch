@@ -224,5 +224,6 @@ namespace ACE.Entity.Enum.Properties
 
         // Luminarch: our own properties are 45000 to 45999
         CoinDropChance                 = 45000, // Luminarch: coin drops
+        RadianceAward                  = 45001, // Luminarch: radiance. How much a creature gives on average
     }
 }

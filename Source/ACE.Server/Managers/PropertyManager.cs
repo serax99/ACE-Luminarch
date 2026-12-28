@@ -643,6 +643,8 @@ namespace ACE.Server.Managers
                 ("chat_requires_player_age", new Property<long>(0, "the amount of time in seconds a player is required to have played for global chat privileges")),
                 ("retail_luminance_level", new Property<long>(200, "the level from which monsters of the original game give at least the luminance of retail_luminance_min")), // Luminarch: luminance
                 ("retail_luminance_min", new Property<long>(500, "the least luminance that monsters of the original game give from retail_luminance_level on, before bonuses. 0 is none. Our own monsters, from weenie class id 4500000 on, are never changed")), // Luminarch: luminance
+                ("retail_radiance_max_level", new Property<long>(0, "the highest level at which monsters of the original game give retail_radiance. 0 is no limit")), // Luminarch: radiance
+                ("retail_radiance_min_level", new Property<long>(150, "the level from which monsters of the original game give retail_radiance")), // Luminarch: radiance
                 ("chat_requires_player_level", new Property<long>(0, "the level a player is required to have for global chat privileges")),
                 ("corpse_spam_limit", new Property<long>(15, "the number of corpses a player is allowed to leave on a landblock at one time")),
                 ("default_subscription_level", new Property<long>(1, "retail defaults to 1, 1 = standard subscription (same as 2 and 3), 4 grants ToD pre-order bonus item Asheron's Benediction")),
@@ -697,6 +699,7 @@ namespace ACE.Server.Managers
                 ("coin_drop_tier_7", new Property<double>(0.005, "how many Luminarch Coins a monster with loot of tier 7 drops on average. 0.01 is one in a hundred monsters")), // Luminarch: coin drops
                 ("coin_drop_tier_8", new Property<double>(0.01, "how many Luminarch Coins a monster with loot of tier 8 drops on average. 0.01 is one in a hundred monsters")), // Luminarch: coin drops
                 ("coin_drop_tier_9", new Property<double>(0.05, "how many Luminarch Coins a monster with loot of tier 9 drops on average. 0.01 is one in a hundred monsters")), // Luminarch: coin drops
+                ("retail_radiance", new Property<double>(0.1, "how much Radiance monsters of the original game give on average. 0.1 is 1 for every tenth kill, 0 is none. Our own monsters set it themselves")), // Luminarch: radiance
                 ("creature_reveal_share", new Property<double>(0.1, "the part of the active accounts that has to assess a creature, with the skill trained, before the website shows what works against it and where it is. 0.1 is 10%, 0 shows everything")), // Luminarch: website
                 ("enlighten_xp_bonus", new Property<double>(0.1, "the XP and luminance each enlightenment adds. 0.1 is 10%")), // Luminarch: enlightenment
                 ("fast_missile_modifier", new Property<double>(1.2, "The speed multiplier applied to fast missiles. Defaults to retail value of 1.2")),

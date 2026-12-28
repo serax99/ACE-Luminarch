@@ -34,7 +34,8 @@ namespace ACE.Server.Web
         /// <param name="Items">The same</param>
         /// <param name="Npcs">The same</param>
         /// <param name="Flags">All flags that the world gives, and a way to get each</param>
-        public record Places(Dictionary<string, Dictionary<string, StepPlace>> Steps, WorldPlaces.WorldMap Map, Bestiary Creatures, ItemCatalog Items, NpcDirectory Npcs, IReadOnlyDictionary<string, string> Flags);
+        /// <param name="ByPlace">The steps in each dungeon and landblock</param>
+        public record Places(Dictionary<string, Dictionary<string, StepPlace>> Steps, WorldPlaces.WorldMap Map, Bestiary Creatures, ItemCatalog Items, NpcDirectory Npcs, IReadOnlyDictionary<string, string> Flags, QuestPlaces ByPlace);
 
         private static readonly ILogger log = LogManager.GetLogger(typeof(WorldPlacesLoader));
 
@@ -128,7 +129,7 @@ namespace ACE.Server.Web
                 var steps = GetSteps(list, world);
                 var creatures = LoadCreatures(world, steps);
                 var items = LoadItems(world, creatures, list);
-                var places = new Places(steps, world.GetMap(), creatures, items, items == null ? null : LoadNpcs(world, items, list), world.GetFlags());
+                var places = new Places(steps, world.GetMap(), creatures, items, items == null ? null : LoadNpcs(world, items, list), world.GetFlags(), QuestPlaces.From(list, world));
 
                 log.LogInformation("[WEB] Found the places of {Steps:N0} quest steps in {Seconds:N1} seconds", places.Steps.Values.Sum(q => q.Count), time.Elapsed.TotalSeconds);
 
@@ -381,6 +382,10 @@ namespace ACE.Server.Web
             var portal = (int)WeenieType.Portal;
 
             world.Chests.UnionWith(context.Weenie.Where(w => w.Type == chest).Select(w => w.ClassId));
+
+            // wheelbarrows, bookshelves and corpses that something appears in. Without a generator, it is a pack for players
+            var container = (int)WeenieType.Container;
+            world.Chests.UnionWith(context.Weenie.Where(w => w.Type == container && w.WeeniePropertiesGenerator.Any()).Select(w => w.ClassId));
             world.Fixed.UnionWith(context.Weenie.Where(w => unmovable.Contains(w.Type)).Select(w => w.ClassId));
             var portals = context.Weenie.Where(w => w.Type == portal).Select(w => w.ClassId).ToHashSet();
 
