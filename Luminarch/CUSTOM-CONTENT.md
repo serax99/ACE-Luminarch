@@ -73,6 +73,14 @@ At every start the server compares the files with its database:
 **Errors:** a file with an error is not loaded at all, and the others still are. The server's log then has a line with `Custom content` and the reason.
 `start.sh` of the play-test server shows it too.
 
+## Larger stacks
+
+Our files `273 Pyreal.sql` and `20631 Prismatic Taper.sql` set how many fit in a stack: 65,000 pyreals and 10,000 tapers. A taper weighs 1, not 6. The game can't have more than
+65,535 in a stack.
+
+An item keeps the limit it was made with. For these two, the server gives the numbers from the files to everything that players already have, when it is loaded (`StackLimits`).
+Another item needs its number there too.
+
 ## Updating ACE's world
 
 `update-world.sh` in the play-test folder does this, with `world_update.py` from here:

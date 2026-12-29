@@ -133,7 +133,7 @@ namespace ACE.Server.WorldObjects
             SetProperty(PropertyFloat.RegenerationTimestamp, currentUnixTime);
 
             if (cachedRegenerationInterval > 0)
-                NextGeneratorRegenerationTime = currentUnixTime + cachedRegenerationInterval;
+                NextGeneratorRegenerationTime = currentUnixTime + cachedRegenerationInterval / DungeonSpawns.GetSpeed(this); // Luminarch: dungeon spawns
 
             //Console.WriteLine($"{Name}.NextGeneratorRegenerationTime({NextGeneratorRegenerationTime})");
         }

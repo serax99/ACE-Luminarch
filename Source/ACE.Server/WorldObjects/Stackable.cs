@@ -2,6 +2,7 @@ using System;
 
 using ACE.Entity;
 using ACE.Entity.Models;
+using ACE.Server.Managers;
 
 namespace ACE.Server.WorldObjects
 {
@@ -20,6 +21,8 @@ namespace ACE.Server.WorldObjects
         /// </summary>
         public Stackable(Biota biota) : base(biota)
         {
+            StackLimits.Update(this); // Luminarch: stack limits
+
             SetEphemeralValues();
         }
 

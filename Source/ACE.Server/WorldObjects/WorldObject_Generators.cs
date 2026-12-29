@@ -637,6 +637,9 @@ namespace ACE.Server.WorldObjects
             if (!FirstEnterWorldDone)
                 FirstEnterWorldDone = true;
 
+            if (!GeneratorEnteredWorld)
+                DungeonSpawns.AddMonsters(this); // Luminarch: dungeon spawns
+
             CheckGeneratorStatus();
 
             if (!GeneratorEnteredWorld)

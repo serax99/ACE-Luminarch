@@ -83,12 +83,22 @@ namespace ACE.Server.Entity
         /// <summary>
         /// Returns the InitCreate for this generator profile
         /// </summary>
-        public int InitCreate { get => Biota.InitCreate; }
+        public int InitCreate { get => Biota.InitCreate > 0 ? Biota.InitCreate * Times : Biota.InitCreate; } // Luminarch: dungeon spawns
 
         /// <summary>
         /// Returns the MaxCreate for this generator profile
         /// </summary>
-        public int MaxCreate { get => Biota.MaxCreate; }
+        public int MaxCreate { get => Biota.MaxCreate > 0 ? Biota.MaxCreate * Times : Biota.MaxCreate; } // Luminarch: dungeon spawns
+
+        /// <summary>
+        /// How many times as much this profile makes
+        /// </summary>
+        public int Times { get; set; } = 1; // Luminarch: dungeon spawns
+
+        /// <summary>
+        /// TRUE if this profile makes one more of what another makes at the same spot
+        /// </summary>
+        public bool IsExtra { get; set; } // Luminarch: dungeon spawns
 
         /// <summary>
         /// Returns the WeenieClassId for this generator profile
@@ -349,7 +359,14 @@ namespace ACE.Server.Entity
             if (!VerifyLandblock(obj) || !VerifyWalkableSlope(obj))
                 return false;
 
-            return obj.EnterWorld();
+            if (IsExtra) // Luminarch: dungeon spawns
+                obj.ScatterPos = new SetPosition(new Physics.Common.Position(obj.Location), SetPositionFlags.RandomScatter, DungeonSpawns.Radius);
+
+            var success = obj.EnterWorld();
+
+            obj.ScatterPos = null; // Luminarch: dungeon spawns
+
+            return success;
         }
 
         public bool Spawn_Scatter(WorldObject obj)
@@ -563,7 +580,7 @@ namespace ACE.Server.Entity
 
             Spawned.Remove(woi.Guid.Full);
 
-            NextAvailable = DateTime.UtcNow.AddSeconds(Delay);
+            NextAvailable = DateTime.UtcNow.AddSeconds(Delay / DungeonSpawns.GetSpeed(Generator, WeenieClassId)); // Luminarch: dungeon spawns
         }
 
         public void Reset()
