@@ -57,11 +57,11 @@
     ]}
   ],
   "milestones": [
-    {"id": "milestone-1", "points": 20, "damageResist": 1},
+    {"id": "milestone-1", "points": 20, "items": [{"item": 4500121, "amount": 1}, {"item": 4500122, "amount": 1}], "damageResist": 1},
     {"id": "milestone-2", "points": 50, "damageResist": 1, "title": "JackOAllTrades", "titleName": "Jack O' All Trades"},
-    {"id": "milestone-3", "points": 90, "damageResist": 1},
+    {"id": "milestone-3", "points": 90, "items": [{"item": 4500123, "amount": 1}, {"item": 4500124, "amount": 1}], "damageResist": 1},
     {"id": "milestone-4", "points": 140, "damageResist": 1},
-    {"id": "milestone-5", "points": 200, "damageResist": 1, "title": "BroughttoLight", "titleName": "Brought to Light", "announce": true},
+    {"id": "milestone-5", "points": 200, "items": [{"item": 4500125, "amount": 1}, {"item": 4500126, "amount": 1}], "damageResist": 1, "title": "BroughttoLight", "titleName": "Brought to Light", "announce": true},
     {"id": "milestone-6", "points": 260, "damageResist": 1, "announce": true},
     {"id": "milestone-7", "points": 330, "damageResist": 1, "title": "AubereansSentinel", "titleName": "Auberean's Sentinel", "announce": true},
     {"id": "milestone-8", "points": 410, "damageResist": 1, "announce": true},

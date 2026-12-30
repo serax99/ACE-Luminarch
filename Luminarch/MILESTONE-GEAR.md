@@ -2,8 +2,8 @@
 
 Three robes with gloves, for the time between the starter equipment and loot of tier 8. They follow the Pathwarden Robe from the chests of the starting towns.
 
-**They aren't rewards yet.** To give them out, add `"items": [{"item": 4500121}, {"item": 4500122}]` to a milestone in [achievements.json](Content/achievements.json), or use
-**Edit** on the website's page Achievements.
+**They are the rewards of milestones 1, 3 and 5,** once per account, claimed into the vault with `/ach claim`. Accounts that already reached one can claim its set too.
+To change that, edit `items` in [achievements.json](Content/achievements.json), or use **Edit** on the website's page Achievements.
 
 | Weenie | Name | For milestone | Level to wear | Armor | Armor with its own spells: weapons / elements |
 |---|---|---|---|---|---|
