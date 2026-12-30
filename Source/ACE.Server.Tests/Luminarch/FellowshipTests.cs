@@ -1,5 +1,6 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
+using ACE.Entity.Enum;
 using ACE.Server.Entity;
 
 namespace ACE.Server.Tests.Luminarch
@@ -7,6 +8,16 @@ namespace ACE.Server.Tests.Luminarch
     [TestClass]
     public class FellowshipTests
     {
+        [TestMethod]
+        [DataRow(XpType.Quest, ShareType.All, false, ShareType.Allegiance)]
+        [DataRow(XpType.Quest, ShareType.All, true, ShareType.All)]
+        [DataRow(XpType.Quest, ShareType.None, true, ShareType.None)]
+        [DataRow(XpType.Kill, ShareType.All, false, ShareType.All)]
+        public void QuestExperienceIsOnlySharedIfTheSettingSaysSo(XpType xpType, ShareType shareType, bool shareQuests, ShareType expected)
+        {
+            Assert.AreEqual(expected, FellowshipRules.GetShareType(xpType, shareType, shareQuests));
+        }
+
         [TestMethod]
         [DataRow(1, 1.0)]
         [DataRow(2, 0.75)]

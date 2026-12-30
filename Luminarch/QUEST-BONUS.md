@@ -31,7 +31,7 @@ time, the whole account gets its points.
 - **Captain K'rank** marks his seven errands when somebody takes them, not when they are done. So taking the first one gives the point for the start, and each errand that is brought back gives 2. The 5 points come when all seven are done. He gives each errand once, in random order, before any comes back (`Content/sql/quests/LumKrankErrands.sql`).
 - **Quests that characters did before** count too, as far as ACE has flags for them. Turn-ins and pickups without a flag count from now on.
 - Each point adds **0.25%** to the experience and luminance from kills and quests. All 8,297 points together make it about 22 times as much.
-- The bonus is applied before a fellowship shares what was earned, so members profit from each other's bonus.
+- In a [fellowship](FELLOWSHIPS.md#how-experience-is-shared), each member's bonus raises only their own share.
 
 Without the file, every quest flag gives 1 point when first received and 1 more when first completed.
 

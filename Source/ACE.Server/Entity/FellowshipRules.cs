@@ -52,6 +52,20 @@ namespace ACE.Server.Entity
         }
 
         /// <summary>
+        /// The experience for a quest belongs to whoever turns it in. The allegiance still gets its part on top
+        /// </summary>
+        public static ShareType GetShareType(XpType xpType, ShareType shareType) => GetShareType(xpType, shareType, xpType == XpType.Quest && PropertyManager.GetBool("fellowship_share_quests").Item);
+
+        public static ShareType GetShareType(XpType xpType, ShareType shareType, bool shareQuests) => xpType == XpType.Quest && !shareQuests ? shareType & ~ShareType.Fellowship : shareType;
+
+        /// <summary>
+        /// Adds what a member's own bonuses give to their share
+        /// </summary>
+        /// <param name="xpType">Where it came from, as the one who earned it sees it</param>
+        /// <param name="addBonuses">False if the bonuses of the one who earned it are in the share already</param>
+        public static long AddBonuses(Player member, long share, XpType xpType, bool addBonuses) => addBonuses ? (long)Math.Round(share * member.GetOwnBonuses(xpType)) : share;
+
+        /// <summary>
         /// The members that luminance is divided among. ACE then gives it only to those in range.
         /// </summary>
         public static List<Player> GetLuminanceSharers(Fellowship fellowship, Player earner)

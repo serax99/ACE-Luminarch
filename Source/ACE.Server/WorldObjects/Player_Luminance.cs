@@ -23,6 +23,9 @@ namespace ACE.Server.WorldObjects
             if (xpType == XpType.Quest)
                 modifier *= questModifier;
 
+            if (TryShareBeforeBonuses(amount * modifier, xpType, shareType, true)) // Luminarch: fellowships
+                return;
+
             // should this be passed upstream to fellowship?
             var enchantment = GetXPAndLuminanceModifier(xpType);
 

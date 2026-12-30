@@ -502,7 +502,7 @@ namespace ACE.Server.Entity
         /// <param name="amount">The input amount of XP</param>
         /// <param name="xpType">The type of XP (quest XP is handled differently)</param>
         /// <param name="player">The fellowship member who originated the XP</param>
-        public void SplitXp(ulong amount, XpType xpType, ShareType shareType, Player player)
+        public void SplitXp(ulong amount, XpType xpType, ShareType shareType, Player player, bool addBonuses = false) // Luminarch: fellowships
         {
             // https://asheron.fandom.com/wiki/Announcements_-_2002/02_-_Fever_Dreams#Letter_to_the_Players_1
 
@@ -519,7 +519,7 @@ namespace ACE.Server.Entity
                 {
                     var fellowXpType = player == member ? XpType.Quest : XpType.Fellowship;
 
-                    member.GrantXP(perAmount, fellowXpType, shareType);
+                    member.GrantXP(FellowshipRules.AddBonuses(member, perAmount, xpType, addBonuses), fellowXpType, shareType); // Luminarch: fellowships
                 }
             }
 
@@ -535,7 +535,7 @@ namespace ACE.Server.Entity
 
                     var fellowXpType = player == member ? xpType : XpType.Fellowship;
 
-                    member.GrantXP((long)shareAmount, fellowXpType, shareType);
+                    member.GrantXP(FellowshipRules.AddBonuses(member, (long)shareAmount, xpType, addBonuses), fellowXpType, shareType); // Luminarch: fellowships
                 }
 
                 return;
@@ -555,7 +555,7 @@ namespace ACE.Server.Entity
 
                     var fellowXpType = player == member ? xpType : XpType.Fellowship;
 
-                    member.GrantXP((long)playerTotal, fellowXpType, shareType);
+                    member.GrantXP(FellowshipRules.AddBonuses(member, (long)playerTotal, xpType, addBonuses), fellowXpType, shareType); // Luminarch: fellowships
                 }
             }
         }
@@ -566,7 +566,7 @@ namespace ACE.Server.Entity
         /// <param name="amount">The input amount of luminance</param>
         /// <param name="xpType">The type of lumaniance (quest luminance is handled differently)</param>
         /// <param name="player">The fellowship member who originated the luminance</param>
-        public void SplitLuminance(ulong amount, XpType xpType, ShareType shareType, Player player)
+        public void SplitLuminance(ulong amount, XpType xpType, ShareType shareType, Player player, bool addBonuses = false) // Luminarch: fellowships
         {
             // https://asheron.fandom.com/wiki/Announcements_-_2002/02_-_Fever_Dreams#Letter_to_the_Players_1
 
@@ -575,7 +575,7 @@ namespace ACE.Server.Entity
             if (xpType == XpType.Quest)
             {
                 // quest luminance is not shared
-                player.GrantLuminance((long)amount, XpType.Quest, shareType);
+                player.GrantLuminance(FellowshipRules.AddBonuses(player, (long)amount, xpType, addBonuses), XpType.Quest, shareType); // Luminarch: fellowships
             }
             else
             {
@@ -599,7 +599,7 @@ namespace ACE.Server.Entity
 
                     var fellowXpType = player == member ? xpType : XpType.Fellowship;
 
-                    member.GrantLuminance(perAmount, fellowXpType, shareType);
+                    member.GrantLuminance(FellowshipRules.AddBonuses(member, perAmount, xpType, addBonuses), fellowXpType, shareType); // Luminarch: fellowships
                 }
             }
         }
