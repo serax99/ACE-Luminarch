@@ -1838,6 +1838,7 @@
       {"id": "fachubmountainsewer", "type": "turn-in"},
       {"id": "fachubskeletonfort", "type": "turn-in"},
       {"id": "fachubtrothyrsrest", "type": "turn-in"},
+      {"id": "pickup:1435", "name": "Loot the Ice Tachi", "type": "pickup", "pickup": 1435},
       {"id": "IceTachiTurnedIn", "type": "turn-in"},
       {"id": "fachubblackmire", "name": "Finish the quest", "type": "completion"}
     ] },
