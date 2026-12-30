@@ -1539,7 +1539,12 @@ namespace ACE.Server.WorldObjects
 
             var velocity = CalculateProjectileVelocity(spell, target, spellType, origins[0]);
 
-            return LaunchSpellProjectiles(spell, target, spellType, weapon, isWeaponSpell, fromProc, origins, velocity, lifeProjectileDamage);
+            var projectiles = LaunchSpellProjectiles(spell, target, spellType, weapon, isWeaponSpell, fromProc, origins, velocity, lifeProjectileDamage);
+
+            if (this is Player player && Player.IsAreaRing(spell, spellType)) // Luminarch: ring spells
+                player.HitRingArea(spell, target, weapon, isWeaponSpell, fromProc);
+
+            return projectiles;
         }
 
         public const float ProjHeight = 2.0f / 3.0f;

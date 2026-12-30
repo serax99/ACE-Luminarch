@@ -40,6 +40,11 @@ namespace ACE.Server.WorldObjects
         public int DebugVelocity;
 
         /// <summary>
+        /// Luminarch: ring spells. True for the one that hits everything around a player and isn't in the world
+        /// </summary>
+        public bool HitsArea { get; set; }
+
+        /// <summary>
         /// A new biota be created taking all of its values from weenie.
         /// </summary>
         public SpellProjectile(Weenie weenie, ObjectGuid guid) : base(weenie, guid)
@@ -272,7 +277,14 @@ namespace ACE.Server.WorldObjects
                 player.Session.Network.EnqueueSend(new GameMessageSystemChat(Info.ToString(), ChatMessageType.Broadcast));
             }
 
-            ProjectileImpact();
+            // Luminarch: ring spells. The projectiles of a player's ring are only seen, but they still hit other players
+            if (!HitsArea)
+            {
+                ProjectileImpact();
+
+                if (player != null && target is not Player && Player.IsAreaRing(Spell, SpellType))
+                    return;
+            }
 
             // ensure valid creature target
             var creatureTarget = target as Creature;
