@@ -435,6 +435,10 @@
       {"id": "ShardTurshTotemAssaultMidAcquired0105", "name": "Pick up Tursh Totem Shard", "type": "pickup"},
       {"id": "TurshTotemMidComplete_0511", "name": "Finish the quest", "type": "completion"}
     ] },
+    { "name": "Astral Tusker Tusk Quest", "steps": [
+      {"id": "LumAstralTuskPickUp", "name": "Pick up Astral Tusker Tusk", "type": "pickup"},
+      {"id": "turnin:4500209:Brighteyes, the Tailor", "name": "Give Astral Tusker Tusk to Brighteyes, the Tailor", "type": "completion", "npcs": [22642], "item": 4500209}
+    ] },
     { "name": "Atamarr Tasks", "completion": true, "steps": [
       {"id": "ApostateMessageShardPickedUp", "name": "Pick up Apostate Message Shard", "type": "pickup"},
       {"id": "ApostateOverseerMaskPickedUp", "name": "Pick up Apostate Overseer's Mask", "type": "pickup"},
@@ -620,6 +624,10 @@
       {"id": "turnin:26666:Translator Aun Laokhe", "name": "Give Etched Fleshy Journal to Translator Aun Laokhe", "type": "turn-in", "required": true, "npcs": [27117], "item": 26666},
       {"id": "turnin:27118:Translator Aun Laokhe", "name": "Give Foul-Smelling Hide to Translator Aun Laokhe", "type": "turn-in", "required": true, "npcs": [27117], "item": 27118},
       {"id": "turnin:27121:Translator Aun Laokhe", "name": "Give Smelly Hide to Translator Aun Laokhe", "type": "turn-in", "required": true, "npcs": [27117], "item": 27121}
+    ] },
+    { "name": "Blazing Olthoi Pincer Quest", "steps": [
+      {"id": "LumBlazingPincerPickUp", "name": "Pick up Blazing Olthoi Pincer", "type": "pickup"},
+      {"id": "turnin:4500204:Behdo Yii", "name": "Give Blazing Olthoi Pincer to Behdo Yii", "type": "completion", "npcs": [10842], "item": 4500204}
     ] },
     { "name": "Bleeargh's Gratitude", "steps": [
       {"id": "MosswartExodusCloth", "name": "Pick up Mire Witch Loincloth", "type": "pickup"},
@@ -2286,6 +2294,10 @@
       {"id": "TotalGolemGlacialMargraveDead", "type": "boss", "with": "GolemGlacialMargraveSlayerQuest"},
       {"id": "turnin:27270:Aun Maerirea", "name": "Give Artic Adventurer Title Token to Aun Maerirea", "type": "turn-in", "required": true, "npcs": [27265], "item": 27270}
     ] },
+    { "name": "Gleaming Tusker Tusk Quest", "steps": [
+      {"id": "LumGleamingTuskPickUp", "name": "Pick up Gleaming Tusker Tusk", "type": "pickup"},
+      {"id": "turnin:4500203:Brighteyes, the Tailor", "name": "Give Gleaming Tusker Tusk to Brighteyes, the Tailor", "type": "completion", "npcs": [22642], "item": 4500203}
+    ] },
     { "name": "Glenden Wood Crafters", "steps": [
       {"id": "GromnieToothbrushAsh", "name": "Give Ash Gromnie Tooth Brush to Copper Vanurp", "type": "turn-in"},
       {"id": "GromnieToothbrushAzure", "name": "Give Azure Gromnie Tooth Brush to Copper Vanurp", "type": "turn-in"},
@@ -2343,6 +2355,10 @@
       {"id": "Captive100GWI1205", "name": "Talk to Captain Sovano", "type": "start"},
       {"id": "CaptiveTalk100", "name": "Talk to Captive", "type": "start"},
       {"id": "Completed_GWI100_1205", "name": "Finish the quest", "type": "completion"}
+    ] },
+    { "name": "Glimmering Tusker Tusk Quest", "steps": [
+      {"id": "LumGlimmeringTuskPickUp", "name": "Pick up Glimmering Tusker Tusk", "type": "pickup"},
+      {"id": "turnin:4500201:Brighteyes, the Tailor", "name": "Give Glimmering Tusker Tusk to Brighteyes, the Tailor", "type": "completion", "npcs": [22642], "item": 4500201}
     ] },
     { "name": "Glowing Jungle Lily Collector", "steps": [
       {"id": "TaskFreebooterJungleLilyStarted", "name": "Start the quest", "type": "start"},
@@ -2750,6 +2766,10 @@
       {"id": "ImpiousStaffBrokenGiven", "name": "Give Broken Staff to Roderick", "type": "turn-in", "required": true},
       {"id": "turnin:5939:Roderick", "name": "Give Slag to Roderick", "type": "turn-in", "required": true, "npcs": [38034], "item": 5939}
     ] },
+    { "name": "Incandescent Olthoi Pincer Quest", "steps": [
+      {"id": "LumIncandescentPincerPickUp", "name": "Pick up Incandescent Olthoi Pincer", "type": "pickup"},
+      {"id": "turnin:4500206:Behdo Yii", "name": "Give Incandescent Olthoi Pincer to Behdo Yii", "type": "completion", "npcs": [10842], "item": 4500206}
+    ] },
     { "name": "Inner Sea Aetherium Collection", "steps": [
       {"id": "DepletedAetheriumOreCollection", "name": "Finish the quest", "type": "completion"}
     ] },
@@ -2931,6 +2951,10 @@
       {"id": "BoshBoshSlayerTokenPickupTimer", "name": "Pick up Greater Unstable Bosh Bosh Slayer Token", "type": "pickup"},
       {"id": "KillBoshBosh_Start", "name": "Talk to Kuuru", "type": "start"},
       {"id": "KillBoshBosh_Wait", "name": "Finish the quest", "type": "completion"}
+    ] },
+    { "name": "Kindled Olthoi Pincer Quest", "steps": [
+      {"id": "LumKindledPincerPickUp", "name": "Pick up Kindled Olthoi Pincer", "type": "pickup"},
+      {"id": "turnin:4500202:Behdo Yii", "name": "Give Kindled Olthoi Pincer to Behdo Yii", "type": "completion", "npcs": [10842], "item": 4500202}
     ] },
     { "name": "King Toad Idol Quest", "completion": true, "steps": [
       {"id": "FellowMagicDefense4", "name": "Pick up Unusable Scroll (1)", "type": "pickup"},
@@ -3993,6 +4017,14 @@
       {"id": "LadySherathVineCollectionCompleted_0612", "type": "completion"},
       {"id": "ResearchingtheLostRitualsComplete_0612", "type": "completion", "with": "LadyDaneelOreCollectionCompleted_0612"}
     ] },
+    { "name": "Resplendent Olthoi Pincer Quest", "steps": [
+      {"id": "LumResplendentPincerPickUp", "name": "Pick up Resplendent Olthoi Pincer", "type": "pickup"},
+      {"id": "turnin:4500210:Behdo Yii", "name": "Give Resplendent Olthoi Pincer to Behdo Yii", "type": "completion", "npcs": [10842], "item": 4500210}
+    ] },
+    { "name": "Resplendent Tusker Tusk Quest", "steps": [
+      {"id": "LumResplendentTuskPickUp", "name": "Pick up Resplendent Tusker Tusk", "type": "pickup"},
+      {"id": "turnin:4500211:Brighteyes, the Tailor", "name": "Give Resplendent Tusker Tusk to Brighteyes, the Tailor", "type": "completion", "npcs": [22642], "item": 4500211}
+    ] },
     { "name": "Resting Place Quest", "completion": true, "steps": [
       {"id": "PickedUpMapAuberean", "name": "Pick up Map of Auberean", "type": "pickup", "required": true},
       {"id": "PickedUpSarchophagusHookable", "name": "Pick up Coffin", "type": "pickup", "required": true},
@@ -4206,6 +4238,10 @@
       {"id": "TalkedToLadyDain", "name": "Talk to Talira Dain", "type": "turn-in"},
       {"id": "turnin:25593:Fanzen San the Translator", "name": "Give Falatacot Tome to Fanzen San the Translator", "type": "turn-in", "npcs": [5694], "item": 25593},
       {"id": "DainDead", "name": "Finish the quest", "type": "completion"}
+    ] },
+    { "name": "Searing Tusker Tusk Quest", "steps": [
+      {"id": "LumSearingTuskPickUp", "name": "Pick up Searing Tusker Tusk", "type": "pickup"},
+      {"id": "turnin:4500205:Brighteyes, the Tailor", "name": "Give Searing Tusker Tusk to Brighteyes, the Tailor", "type": "completion", "npcs": [22642], "item": 4500205}
     ] },
     { "name": "Seed of Power", "steps": [
       {"id": "AngerSplinterPickup", "name": "Pick up Splinter of Anger", "type": "pickup"},
@@ -4715,6 +4751,10 @@
       {"id": "NovQuest3", "name": "Pick up Splintered Staff (1)", "type": "pickup", "required": true},
       {"id": "NovQuest4", "name": "Pick up Splintered Staff (2)", "type": "pickup", "required": true}
     ] },
+    { "name": "Starborn Olthoi Pincer Quest", "steps": [
+      {"id": "LumStarbornPincerPickUp", "name": "Pick up Starborn Olthoi Pincer", "type": "pickup"},
+      {"id": "turnin:4500208:Behdo Yii", "name": "Give Starborn Olthoi Pincer to Behdo Yii", "type": "completion", "npcs": [10842], "item": 4500208}
+    ] },
     { "name": "Stinging Stone Quest", "completion": true, "steps": [
       {"id": "stingingstonemajor", "name": "Pick up Major Stinging Stone", "type": "pickup", "required": true},
       {"id": "stingingstoneminor", "name": "Pick up Minor Stinging Stone", "type": "pickup", "required": true},
@@ -4753,6 +4793,10 @@
       {"id": "InvokingStoneTurnIn", "type": "turn-in", "with": "InvokingStoneTouTou30"},
       {"id": "DefeatedTthuunReward", "type": "completion"},
       {"id": "InvokingStoneTurnInComplete", "type": "completion"}
+    ] },
+    { "name": "Sunforged Tusker Tusk Quest", "steps": [
+      {"id": "LumSunforgedTuskPickUp", "name": "Pick up Sunforged Tusker Tusk", "type": "pickup"},
+      {"id": "turnin:4500207:Brighteyes, the Tailor", "name": "Give Sunforged Tusker Tusk to Brighteyes, the Tailor", "type": "completion", "npcs": [22642], "item": 4500207}
     ] },
     { "name": "Sunstone and Opal Gauntlets Quest", "completion": true, "steps": [
       {"id": "HarkerKilled", "name": "Pick up Harker's Head", "type": "pickup", "required": true},

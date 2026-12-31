@@ -6,6 +6,8 @@ using System.Linq;
 using ACE.Database;
 using ACE.Database.Models.World;
 using ACE.Entity;
+using ACE.Entity.Enum.Properties;
+using ACE.Entity.Models;
 using ACE.Server.Entity;
 using ACE.Server.WorldObjects;
 
@@ -21,19 +23,18 @@ namespace ACE.Server.Managers
             new(VariationDatabase.GetPortals().Select(p => KeyValuePair.Create(p.Guid, (p.WeenieClassId, p.Variation)))));
 
         /// <summary>
-        /// Tells a portal that comes into a landblock where it leads
+        /// Tells a portal that comes into a landblock where it leads. Our own kinds of portals can have a variation from the start.
         /// </summary>
         public static void Apply(Portal portal, Landblock landblock)
         {
-            if (!portal.Guid.IsStatic())
-                return;
-
             int? variation = null;
 
             if (landblock.Variation != Position.NormalWorld)
                 variation = landblock.Instances?.FirstOrDefault(i => i.Guid == portal.Guid.Full)?.PortalVariation;
             else if (normalWorld.Value.TryGetValue(portal.Guid.Full, out var saved) && saved.WeenieClassId == portal.WeenieClassId)
                 variation = saved.Variation;
+
+            variation ??= portal.Weenie.GetProperty(PropertyInt.PortalVariation);
 
             if (variation != null)
                 portal.SetDestinationVariation(variation);

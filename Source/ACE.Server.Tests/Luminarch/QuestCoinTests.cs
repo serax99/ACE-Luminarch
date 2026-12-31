@@ -32,6 +32,21 @@ namespace ACE.Server.Tests.Luminarch
         }
 
         [TestMethod]
+        public void ATrophyGivesItsRadianceOnce()
+        {
+            var set = new PropertiesEmote();
+            PropertiesEmoteAction take = new() { Type = (uint)EmoteType.TakeItems, WeenieClassId = 4500202 }, first = Give(4500100), second = Give(4500100);
+
+            set.PropertiesEmoteAction.Add(take);
+            set.PropertiesEmoteAction.Add(first);
+            set.PropertiesEmoteAction.Add(second);
+
+            Assert.IsFalse(QuestCoins.IsFirstGift(set, take));
+            Assert.IsTrue(QuestCoins.IsFirstGift(set, first));
+            Assert.IsFalse(QuestCoins.IsFirstGift(set, second));
+        }
+
+        [TestMethod]
         [DataRow(38231u)]
         [DataRow(38547u)]
         [DataRow(38573u)]

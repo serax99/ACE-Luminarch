@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
+using ACE.Database;
 using ACE.Entity.Enum;
+using ACE.Entity.Enum.Properties;
 using ACE.Entity.Models;
 
 namespace ACE.Server.Managers
@@ -43,10 +45,14 @@ namespace ACE.Server.Managers
         }
 
         /// <summary>
-        /// The Radiance that comes with something an NPC gives: with the same rewards as the coins, but only for high levels
+        /// The Radiance that comes with something an NPC gives: with the same rewards as the coins, but only for high levels.
+        /// Our own trophies have an amount of their own
         /// </summary>
         public static long GetRadiance(uint npc, int level, PropertiesEmote set, PropertiesEmoteAction give)
         {
+            if (set?.WeenieClassId is { } trophy && DatabaseManager.World.GetCachedWeenie(trophy)?.GetProperty(PropertyFloat.RadianceAward) is { } own)
+                return IsFirstGift(set, give) ? (long)own : 0;
+
             var radiance = PropertyManager.GetLong("radiance_quest_reward").Item;
 
             if (radiance <= 0 || level < PropertyManager.GetLong("radiance_quest_min_level").Item || !IsRewarded(npc, set, give))
@@ -66,6 +72,11 @@ namespace ACE.Server.Managers
 
             return Counts(give) && !Contains(notFrom, npc) && ReferenceEquals(set?.PropertiesEmoteAction.FirstOrDefault(Counts) ?? give, give);
         }
+
+        /// <summary>
+        /// Is this the first thing that comes with a reward? Then what is given once comes with it
+        /// </summary>
+        public static bool IsFirstGift(PropertiesEmote set, PropertiesEmoteAction give) => ReferenceEquals(set.PropertiesEmoteAction.FirstOrDefault(a => a.Type == (uint)EmoteType.Give), give);
 
         public static bool Contains(List<(uint From, uint To)> ranges, uint id) => ranges.Any(r => id >= r.From && id <= r.To);
 

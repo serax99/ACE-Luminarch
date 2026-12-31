@@ -125,8 +125,9 @@ Limits:
 ### Where portals lead
 
 1. To the variation chosen with `/variation portal`, if there is one.
-2. Otherwise, a portal in a variation that leads to its own landblock stays in that variation. An example is one between two floors.
-3. All others lead to the normal world.
+2. Otherwise, to the one of its weenie, `PropertyInt` 45001 (`PortalVariation`). So a new kind of portal leads there wherever it is placed.
+3. Otherwise, a portal in a variation that leads to its own landblock stays in that variation. An example is one between two floors.
+4. All others lead to the normal world.
 
 A portal with a chosen variation can't be recalled or tied to. ACE saves only which kind of portal it was, so a recall would lead to
 the normal world.

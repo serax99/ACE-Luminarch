@@ -18,7 +18,9 @@ its own documents and scripts. Everything outside it follows upstream unless lis
 - [AUGMENTATIONS.md](AUGMENTATIONS.md): 13 augmentations raised with gems, the coin that buys them, and `/aug`
 - [DUNGEON-SPAWNS.md](DUNGEON-SPAWNS.md): how soon monsters come back in dungeons, and dungeons with more of them
 - [SPELL-DAMAGE.md](SPELL-DAMAGE.md): what Imperil and vulnerabilities do for war and void spells
+- [FIGHT-SKILLS.md](FIGHT-SKILLS.md): hitting, evading and resisting with skills above 600
 - [RING-SPELLS.md](RING-SPELLS.md): players' ring spells hit every monster around them
+- [CREATURES.md](CREATURES.md): our own creatures, their tiers and rewards
 - [MILESTONE-GEAR.md](MILESTONE-GEAR.md): robes and gloves for the milestones, and how they compare with loot
 - [PROVING-GROUNDS.md](PROVING-GROUNDS.md): challenges for one player, with rankings, with `/pg`
 - [VAULT.md](VAULT.md): item storage for all characters of an account, with `/vault`

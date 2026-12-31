@@ -28,6 +28,8 @@ monsters of the original game, and then counts instead of the settings.
 The quests that give [Luminarch Coins](AUGMENTATIONS.md#coins-from-quests) also give **10 Radiance** to players **from level 150 on**. That is what about 100 kills give. The egg
 hunt and the gift boxes for new characters give coins but no Radiance. Each player gets their own, so a fellowship doesn't share it.
 
+Our own trophies can have an amount of their own: `PropertyFloat` 45001 of the item that the player hands in. See [CREATURES.md](CREATURES.md#dungeons-and-quests).
+
 | Setting | Default | What it does |
 |---|---|---|
 | `radiance_quest_reward` | 10 | How much. 0 is none |

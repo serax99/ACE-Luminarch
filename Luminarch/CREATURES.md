@@ -1,0 +1,136 @@
+# Creatures
+
+38 creatures for players beyond the original game, in ten tiers. They are files in `Content/sql/weenies`, 4501011 to 4501105: 4501000 + 10 x tier + 1 to 5.
+Every tier has a Tusker or an Olthoi, with a [dungeon and a quest](#dungeons-and-quests) of its own. **The others aren't placed anywhere yet.** To see one, use `@create 4501011` and kill it or `@delete` it afterwards: what `@create` makes stays in the world, even over a restart.
+
+They are made for two of our rules: [skills above 600](FIGHT-SKILLS.md), and what Item augmentations add to [Heart Seeker and Defender](AUGMENTATIONS.md#how-it-works). Without
+them, creatures from tier 3 on hardly ever hit a player.
+
+## The ladder
+
+The first word of the name tells the tier. Within a tier, each creature is a small step harder than the one before it, about a third of the way to the next tier. The third one casts spells.
+Tuskers and Olthoi are always as hard as the first creature of their tier.
+
+| Tier | Name | Level | Creatures |
+|---|---|---|---|
+| 1 | Glimmering | 300 to 315 | **Tusker**, Banderling, Armoredillo, Drudge |
+| 2 | Kindled | 325 to 340 | **Olthoi**, Golem, Reedshark, Mosswart |
+| 3 | Gleaming | 350 to 385 | **Tusker**, Lugian, Gromnie, Sclavus |
+| 4 | Blazing | 400 to 435 | **Olthoi**, Skeleton, Margul, Elemental |
+| 5 | Searing | 450 to 485 | **Tusker**, Burun, Virindi |
+| 6 | Incandescent | 500 to 550 | **Olthoi**, Golem, Ruschk, Undead |
+| 7 | Sunforged | 575 to 625 | **Tusker**, Lugian, Mukkir |
+| 8 | Starborn | 650 to 700 | **Olthoi**, Moarsman, Shadow |
+| 9 | Astral | 725 to 775 | **Tusker**, Gromnie, Burun, Wisp |
+| 10 | Resplendent | 800 to 850 | **Olthoi**, **Tusker**, Skeleton, Banderling, Virindi |
+
+## Which player a tier is made for
+
+| Tier | Creature augmentations | Item and Life, each | Weapon | Each defense | Enlightenments |
+|---|---|---|---|---|---|
+| 1 | 0 | 0 | 0 | 0 | 0 |
+| 2 | 50 | 25 | 25 | 10 | 10 |
+| 3 | 100 | 50 | 50 | 25 | 20 |
+| 4 | 200 | 100 | 100 | 50 | 35 |
+| 5 | 300 | 125 | 150 | 75 | 50 |
+| 6 | 450 | 150 | 200 | 100 | 70 |
+| 7 | 650 | 200 | 300 | 150 | 90 |
+| 8 | 850 | 250 | 400 | 200 | 110 |
+| 9 | 1,100 | 300 | 500 | 250 | 130 |
+| 10 | 1,400 | 350 | 600 | 300 | 150 |
+
+Such a player, with good gear and level 8 spells but **without healing and without weakening the creature first**, beats the first creature in about 5 to 15 seconds, usually beats the
+second, has an even fight with the third, and loses to the next tier. Three at once are too many without healing.
+
+## Dungeons and quests
+
+Each dungeon is a copy of an original one, in variation 2, with our creatures at the original places. The original dungeon stays as it is.
+
+| Tier | Dungeon | Portal | Copy of | Creatures | With a trophy |
+|---|---|---|---|---|---|
+| 1 | Glimmering Tusker Burrow | 4500221 | Tusker Burrow (5748) | 42 | 5 |
+| 2 | Kindled Dark Lair | 4500222 | The Dark Lair (0283) | 23 | 3 |
+| 3 | Gleaming Tusker Lodge | 4500223 | Tusker Lodge (5749) | 57 | 4 |
+| 4 | Blazing Crumbling Empyrean Mansion | 4500224 | Crumbling Empyrean Mansion (6679) | 62 | 3 |
+| 5 | Searing Tusker Cave | 4500225 | Tusker Cave (5B46) | 81 | 4 |
+| 6 | Incandescent Ancient Empyrean Grotto | 4500226 | Ancient Empyrean Grotto (027C) | 40 | 2 |
+| 7 | Sunforged Tusker Cavern | 4500227 | Tusker Cavern (5C43) | 63 | 4 |
+| 8 | Starborn Olthoi Nest | 4500228 | An Olthoi Soldier Nest (0282) | 42 | 3 |
+| 9 | Astral Tusker Habitat | 4500229 | Tusker Habitat (5B47) | 57 | 4 |
+| 10 | Resplendent Olthoi Mound | 4500230 | Hive Warrior Mound (586E) | 61 and 14 Resplendent Virindi | 4 |
+| 10 | Resplendent Tusker Barracks | 4500231 | Tusker Barracks (5A48) | 54 | 5 |
+
+**To place one:** stand where the portal should be, and type `@createinst 4500221`, with the number from the table. It leads to our dungeon by itself, so `/variation portal` isn't needed.
+Players need level 275. The exits lead to the land around the original dungeon.
+
+**The quest:** a few of the creatures carry a tusk or a pincer, always at the same places, as in the original dungeons. A player can take one of each kind every 20 hours.
+Brighteyes, the Tailor in Oolutanga's Refuge takes the tusks, and Behdo Yii in Redspire the pincers. The reward is worth about 25 kills:
+
+| Tier | Experience | Luminance | Coins | Radiance |
+|---|---|---|---|---|
+| 1 | 75,000,000 | 875,000 | 5 | 125 |
+| 2 | 95,000,000 | 2,000,000 | 5 | 250 |
+| 3 | 117,500,000 | 6,250,000 | 6 | 375 |
+| 4 | 147,500,000 | 7,500,000 | 6 | 500 |
+| 5 | 182,500,000 | 13,750,000 | 7 | 750 |
+| 6 | 230,000,000 | 25,000,000 | 7 | 1,250 |
+| 7 | 275,000,000 | 30,000,000 | 8 | 1,875 |
+| 8 | 350,000,000 | 42,500,000 | 8 | 2,500 |
+| 9 | 450,000,000 | 55,000,000 | 9 | 3,750 |
+| 10 | 550,000,000 | 70,000,000 | 10 | 6,250 |
+
+Each quest also gives 6 quest bonus points, once for each account. Experience and luminance get the usual bonuses on top.
+
+- The creature with the trophy is a weenie of its own, 200 above the other one. **Change both in the same way.**
+- The trophies are 4500201 to 4500211, their timers and the turn-ins are in `Content/sql/quests/LumTrophies.sql`, and the dungeons in `Content/variations/2`.
+- The Radiance is `PropertyFloat` 45001 of the trophy. The other rewards are in `LumTrophies.sql`.
+
+## Numbers
+
+| Weenie | Name | Level | Health | Experience | Luminance | Coins | Radiance |
+|---|---|---|---|---|---|---|---|
+| 4501011 | Glimmering Banderling | 300 | 1,300 | 3,000,000 | 35,000 | 0.15 | 5 |
+| 4501012 | Glimmering Armoredillo | 310 | 950 | 3,200,000 | 46,000 | 0.155 | 6 |
+| 4501013 | Glimmering Drudge | 315 | 820 | 3,500,000 | 61,000 | 0.16 | 8 |
+| 4501014 | Glimmering Tusker | 300 | 850 | 3,000,000 | 35,000 | 0.15 | 5 |
+| 4501021 | Kindled Golem | 325 | 910 | 3,800,000 | 80,000 | 0.166 | 10 |
+| 4501022 | Kindled Reedshark | 335 | 1,800 | 4,000,000 | 120,000 | 0.171 | 11 |
+| 4501023 | Kindled Mosswart | 340 | 730 | 4,400,000 | 170,000 | 0.176 | 13 |
+| 4501024 | Kindled Olthoi | 325 | 1,100 | 3,800,000 | 80,000 | 0.166 | 10 |
+| 4501031 | Gleaming Lugian | 350 | 2,000 | 4,700,000 | 250,000 | 0.181 | 15 |
+| 4501032 | Gleaming Gromnie | 365 | 1,500 | 5,000,000 | 270,000 | 0.186 | 17 |
+| 4501033 | Gleaming Sclavus | 385 | 2,500 | 5,400,000 | 280,000 | 0.191 | 18 |
+| 4501034 | Gleaming Tusker | 350 | 1,800 | 4,700,000 | 250,000 | 0.181 | 15 |
+| 4501041 | Blazing Skeleton | 400 | 2,300 | 5,900,000 | 300,000 | 0.197 | 20 |
+| 4501042 | Blazing Margul | 415 | 2,800 | 6,300,000 | 370,000 | 0.202 | 23 |
+| 4501043 | Blazing Elemental | 435 | 2,200 | 6,800,000 | 450,000 | 0.207 | 26 |
+| 4501044 | Blazing Olthoi | 400 | 1,500 | 5,900,000 | 300,000 | 0.197 | 20 |
+| 4501051 | Searing Tusker | 450 | 3,500 | 7,300,000 | 550,000 | 0.212 | 30 |
+| 4501052 | Searing Burun | 465 | 2,600 | 7,900,000 | 670,000 | 0.217 | 36 |
+| 4501053 | Searing Virindi | 485 | 5,000 | 8,500,000 | 820,000 | 0.222 | 42 |
+| 4501061 | Incandescent Golem | 500 | 1,400 | 9,200,000 | 1,000,000 | 0.228 | 50 |
+| 4501062 | Incandescent Ruschk | 525 | 4,600 | 9,900,000 | 1,100,000 | 0.233 | 57 |
+| 4501063 | Incandescent Undead | 550 | 3,600 | 11,000,000 | 1,200,000 | 0.238 | 66 |
+| 4501064 | Incandescent Olthoi | 500 | 2,600 | 9,200,000 | 1,000,000 | 0.228 | 50 |
+| 4501071 | Sunforged Tusker | 575 | 6,600 | 11,000,000 | 1,200,000 | 0.243 | 75 |
+| 4501072 | Sunforged Lugian | 600 | 8,300 | 12,000,000 | 1,400,000 | 0.248 | 83 |
+| 4501073 | Sunforged Mukkir | 625 | 6,400 | 13,000,000 | 1,500,000 | 0.253 | 91 |
+| 4501081 | Starborn Olthoi | 650 | 9,800 | 14,000,000 | 1,700,000 | 0.259 | 100 |
+| 4501082 | Starborn Moarsman | 675 | 13,000 | 15,000,000 | 1,900,000 | 0.264 | 114 |
+| 4501083 | Starborn Shadow | 700 | 11,200 | 17,000,000 | 2,000,000 | 0.269 | 131 |
+| 4501091 | Astral Gromnie | 725 | 8,100 | 18,000,000 | 2,200,000 | 0.274 | 150 |
+| 4501092 | Astral Burun | 750 | 7,800 | 19,000,000 | 2,400,000 | 0.279 | 178 |
+| 4501093 | Astral Wisp | 775 | 14,000 | 21,000,000 | 2,600,000 | 0.284 | 211 |
+| 4501094 | Astral Tusker | 725 | 12,000 | 18,000,000 | 2,200,000 | 0.274 | 150 |
+| 4501101 | Resplendent Skeleton | 800 | 13,000 | 22,000,000 | 2,800,000 | 0.29 | 250 |
+| 4501102 | Resplendent Banderling | 825 | 28,000 | 24,000,000 | 3,000,000 | 0.295 | 296 |
+| 4501103 | Resplendent Virindi | 850 | 20,000 | 26,000,000 | 3,300,000 | 0.3 | 351 |
+| 4501104 | Resplendent Olthoi | 800 | 8,000 | 22,000,000 | 2,800,000 | 0.29 | 250 |
+| 4501105 | Resplendent Tusker | 800 | 15,000 | 22,000,000 | 2,800,000 | 0.29 | 250 |
+
+- **Coins** are the average for each kill (`PropertyFloat` 45000), and **Radiance** is `PropertyFloat` 45001. Bonuses for experience and luminance come on top.
+- **How long it takes:** at 400 kills an hour, which is an estimate, tier 1 drops about 60 coins an hour and tier 10 about 120. Raising Creature, Item, Life, one weapon, the three
+  defenses and Duration evenly then takes about 90 hours to 100 of each, 375 to 500 and 660 to 1,000. Quests and Rafiq al-Nadim shorten that.
+- They have no augmentations of their own. Their skills, damage and health are simply set to what a player of that tier can handle.
+- They hit with their claws and spells, carry no weapons, and drop loot of tier 8.
+- They look like creatures of the original game, in other colors. The Tuskers are as large as the original ones of their dungeon, because larger ones don't fit there.
