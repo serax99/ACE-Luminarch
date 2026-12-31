@@ -165,7 +165,7 @@ namespace ACE.Server.Tests.Luminarch
         {
             var open = Ours().Quests.Where(q => !q.Completion && q.Steps.All(s => s.Type != QuestPoints.CompletionType)).Select(q => q.Name);
 
-            CollectionAssert.AreEqual(new[] { "Betting and Games", "Boss Trophies", "Fishing", "Kindled Hills Citadel", "Message Shards", "Olthoi Invasion", "Small Tasks", "Society Keeps and Stores", "Temple of Enlightenment", "Timers and Counters", "Treasure Chests" }, open.ToArray());
+            CollectionAssert.AreEqual(new[] { "Astral Murk Warrens", "Betting and Games", "Blazing Ridge Citadel", "Boss Trophies", "Fishing", "Gleaming Sclavus Cathedral", "Glimmering Murk Warrens", "Incandescent Black Spawn Den", "Incandescent Wilderness Citadel", "Kindled Black Spawn Den", "Kindled Hills Citadel", "Message Shards", "Olthoi Invasion", "Resplendent Black Spawn Den", "Resplendent Mountain Citadel", "Searing Murk Warrens", "Small Tasks", "Society Keeps and Stores", "Starborn Desert Citadel", "Sunforged Sclavus Cathedral", "Temple of Enlightenment", "Timers and Counters", "Treasure Chests" }, open.ToArray());
         }
 
         [TestMethod]

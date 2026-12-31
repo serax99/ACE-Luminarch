@@ -21,7 +21,7 @@ its own documents and scripts. Everything outside it follows upstream unless lis
 - [FIGHT-SKILLS.md](FIGHT-SKILLS.md): hitting, evading and resisting with skills above 600
 - [RING-SPELLS.md](RING-SPELLS.md): players' ring spells hit every monster around them
 - [CREATURES.md](CREATURES.md): our own creatures, their tiers and rewards
-- [SLAYER-STONES.md](SLAYER-STONES.md): stones that make a weapon stronger against one kind of creature, their bosses and the Kindled Hills Citadel
+- [SLAYER-STONES.md](SLAYER-STONES.md): stones that make a weapon stronger against one kind of creature, and the 13 dungeons with their bosses
 - [MILESTONE-GEAR.md](MILESTONE-GEAR.md): robes and gloves for the milestones, and how they compare with loot
 - [PROVING-GROUNDS.md](PROVING-GROUNDS.md): challenges for one player, with rankings, with `/pg`
 - [VAULT.md](VAULT.md): item storage for all characters of an account, with `/vault`

@@ -1,4 +1,4 @@
--- Luminarch: a rare drop of all our creatures of tier 2, for slayer stones. See Luminarch/SLAYER-STONES.md. Made by creature-tools/citadel.py
+-- Luminarch: a rare drop of all our creatures of tier 2, for slayer stones. See Luminarch/SLAYER-STONES.md. Made by creature-tools/slayer.py
 DELETE FROM `weenie` WHERE `class_Id` = 4500412;
 
 INSERT INTO `weenie` (`class_Id`, `class_Name`, `type`, `last_Modified`)

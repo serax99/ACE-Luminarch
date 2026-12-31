@@ -1,4 +1,4 @@
--- Luminarch: Kindled Hills Citadel. All of landblock 02F0, with our creatures at the original places. Made by creature-tools/citadel.py
+-- Luminarch: Kindled Hills Citadel. All of landblock 02F0, with our creatures at the original places. Made by creature-tools/slayer.py
 DELETE FROM `landblock_instance` WHERE `landblock` = 0x02F0;
 
 INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `angles_W`, `angles_X`, `angles_Y`, `angles_Z`, `is_Link_Child`, `last_Modified`)

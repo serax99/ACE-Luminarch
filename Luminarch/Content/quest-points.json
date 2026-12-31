@@ -435,6 +435,10 @@
       {"id": "ShardTurshTotemAssaultMidAcquired0105", "name": "Pick up Tursh Totem Shard", "type": "pickup"},
       {"id": "TurshTotemMidComplete_0511", "name": "Finish the quest", "type": "completion"}
     ] },
+    { "name": "Astral Murk Warrens", "steps": [
+      {"id": "LumBossBanderling09", "name": "Defeat Brakkur, Astral Captain", "type": "boss"},
+      {"id": "LumBossMosswart09", "name": "Defeat Swarrg, Astral Chief", "type": "boss"}
+    ] },
     { "name": "Astral Tusker Tusk Quest", "steps": [
       {"id": "LumAstralTuskPickUp", "name": "Pick up Astral Tusker Tusk", "type": "pickup"},
       {"id": "turnin:4500209:Brighteyes, the Tailor", "name": "Give Astral Tusker Tusk to Brighteyes, the Tailor", "type": "completion", "npcs": [22642], "item": 4500209}
@@ -628,6 +632,9 @@
     { "name": "Blazing Olthoi Pincer Quest", "steps": [
       {"id": "LumBlazingPincerPickUp", "name": "Pick up Blazing Olthoi Pincer", "type": "pickup"},
       {"id": "turnin:4500204:Behdo Yii", "name": "Give Blazing Olthoi Pincer to Behdo Yii", "type": "completion", "npcs": [10842], "item": 4500204}
+    ] },
+    { "name": "Blazing Ridge Citadel", "steps": [
+      {"id": "LumBossLugian04", "name": "Defeat Brennoth, Blazing Warlord", "type": "boss"}
     ] },
     { "name": "Bleeargh's Gratitude", "steps": [
       {"id": "MosswartExodusCloth", "name": "Pick up Mire Witch Loincloth", "type": "pickup"},
@@ -2294,6 +2301,9 @@
       {"id": "TotalGolemGlacialMargraveDead", "type": "boss", "with": "GolemGlacialMargraveSlayerQuest"},
       {"id": "turnin:27270:Aun Maerirea", "name": "Give Artic Adventurer Title Token to Aun Maerirea", "type": "turn-in", "required": true, "npcs": [27265], "item": 27270}
     ] },
+    { "name": "Gleaming Sclavus Cathedral", "steps": [
+      {"id": "LumBossSclavus03", "name": "Defeat Ssithrak, Gleaming Hierophant", "type": "boss"}
+    ] },
     { "name": "Gleaming Tusker Tusk Quest", "steps": [
       {"id": "LumGleamingTuskPickUp", "name": "Pick up Gleaming Tusker Tusk", "type": "pickup"},
       {"id": "turnin:4500203:Brighteyes, the Tailor", "name": "Give Gleaming Tusker Tusk to Brighteyes, the Tailor", "type": "completion", "npcs": [22642], "item": 4500203}
@@ -2355,6 +2365,10 @@
       {"id": "Captive100GWI1205", "name": "Talk to Captain Sovano", "type": "start"},
       {"id": "CaptiveTalk100", "name": "Talk to Captive", "type": "start"},
       {"id": "Completed_GWI100_1205", "name": "Finish the quest", "type": "completion"}
+    ] },
+    { "name": "Glimmering Murk Warrens", "steps": [
+      {"id": "LumBossBanderling01", "name": "Defeat Harrgul, Glimmering Captain", "type": "boss"},
+      {"id": "LumBossMosswart01", "name": "Defeat Blugrik, Glimmering Chief", "type": "boss"}
     ] },
     { "name": "Glimmering Tusker Tusk Quest", "steps": [
       {"id": "LumGlimmeringTuskPickUp", "name": "Pick up Glimmering Tusker Tusk", "type": "pickup"},
@@ -2766,9 +2780,17 @@
       {"id": "ImpiousStaffBrokenGiven", "name": "Give Broken Staff to Roderick", "type": "turn-in", "required": true},
       {"id": "turnin:5939:Roderick", "name": "Give Slag to Roderick", "type": "turn-in", "required": true, "npcs": [38034], "item": 5939}
     ] },
+    { "name": "Incandescent Black Spawn Den", "steps": [
+      {"id": "LumBossTusker06", "name": "Defeat Boorgo, Incandescent Silverback", "type": "boss"},
+      {"id": "LumBossVirindi06", "name": "Defeat Thelvaas, Incandescent Master", "type": "boss"},
+      {"id": "LumBossDrudge06", "name": "Defeat Gnashtooth, Incandescent Ravager", "type": "boss"}
+    ] },
     { "name": "Incandescent Olthoi Pincer Quest", "steps": [
       {"id": "LumIncandescentPincerPickUp", "name": "Pick up Incandescent Olthoi Pincer", "type": "pickup"},
       {"id": "turnin:4500206:Behdo Yii", "name": "Give Incandescent Olthoi Pincer to Behdo Yii", "type": "completion", "npcs": [10842], "item": 4500206}
+    ] },
+    { "name": "Incandescent Wilderness Citadel", "steps": [
+      {"id": "LumBossLugian06", "name": "Defeat Urgrath, Incandescent Warlord", "type": "boss"}
     ] },
     { "name": "Inner Sea Aetherium Collection", "steps": [
       {"id": "DepletedAetheriumOreCollection", "name": "Finish the quest", "type": "completion"}
@@ -2951,6 +2973,11 @@
       {"id": "BoshBoshSlayerTokenPickupTimer", "name": "Pick up Greater Unstable Bosh Bosh Slayer Token", "type": "pickup"},
       {"id": "KillBoshBosh_Start", "name": "Talk to Kuuru", "type": "start"},
       {"id": "KillBoshBosh_Wait", "name": "Finish the quest", "type": "completion"}
+    ] },
+    { "name": "Kindled Black Spawn Den", "steps": [
+      {"id": "LumBossTusker02", "name": "Defeat Mugrah, Kindled Silverback", "type": "boss"},
+      {"id": "LumBossVirindi02", "name": "Defeat Ixelun, Kindled Master", "type": "boss"},
+      {"id": "LumBossDrudge02", "name": "Defeat Skrik, Kindled Ravager", "type": "boss"}
     ] },
     { "name": "Kindled Hills Citadel", "steps": [
       {"id": "LumBossLugian02", "name": "Defeat Tharkul, Kindled Warlord", "type": "boss"}
@@ -4020,6 +4047,14 @@
       {"id": "LadySherathVineCollectionCompleted_0612", "type": "completion"},
       {"id": "ResearchingtheLostRitualsComplete_0612", "type": "completion", "with": "LadyDaneelOreCollectionCompleted_0612"}
     ] },
+    { "name": "Resplendent Black Spawn Den", "steps": [
+      {"id": "LumBossTusker10", "name": "Defeat Oolgarra, Resplendent Silverback", "type": "boss"},
+      {"id": "LumBossVirindi10", "name": "Defeat Ozirenth, Resplendent Master", "type": "boss"},
+      {"id": "LumBossDrudge10", "name": "Defeat Vrekkit, Resplendent Ravager", "type": "boss"}
+    ] },
+    { "name": "Resplendent Mountain Citadel", "steps": [
+      {"id": "LumBossLugian10", "name": "Defeat Vorundar, Resplendent Warlord", "type": "boss"}
+    ] },
     { "name": "Resplendent Olthoi Pincer Quest", "steps": [
       {"id": "LumResplendentPincerPickUp", "name": "Pick up Resplendent Olthoi Pincer", "type": "pickup"},
       {"id": "turnin:4500210:Behdo Yii", "name": "Give Resplendent Olthoi Pincer to Behdo Yii", "type": "completion", "npcs": [10842], "item": 4500210}
@@ -4241,6 +4276,10 @@
       {"id": "TalkedToLadyDain", "name": "Talk to Talira Dain", "type": "turn-in"},
       {"id": "turnin:25593:Fanzen San the Translator", "name": "Give Falatacot Tome to Fanzen San the Translator", "type": "turn-in", "npcs": [5694], "item": 25593},
       {"id": "DainDead", "name": "Finish the quest", "type": "completion"}
+    ] },
+    { "name": "Searing Murk Warrens", "steps": [
+      {"id": "LumBossBanderling05", "name": "Defeat Grashak, Searing Captain", "type": "boss"},
+      {"id": "LumBossMosswart05", "name": "Defeat Morglub, Searing Chief", "type": "boss"}
     ] },
     { "name": "Searing Tusker Tusk Quest", "steps": [
       {"id": "LumSearingTuskPickUp", "name": "Pick up Searing Tusker Tusk", "type": "pickup"},
@@ -4754,6 +4793,9 @@
       {"id": "NovQuest3", "name": "Pick up Splintered Staff (1)", "type": "pickup", "required": true},
       {"id": "NovQuest4", "name": "Pick up Splintered Staff (2)", "type": "pickup", "required": true}
     ] },
+    { "name": "Starborn Desert Citadel", "steps": [
+      {"id": "LumBossLugian08", "name": "Defeat Karsoth, Starborn Warlord", "type": "boss"}
+    ] },
     { "name": "Starborn Olthoi Pincer Quest", "steps": [
       {"id": "LumStarbornPincerPickUp", "name": "Pick up Starborn Olthoi Pincer", "type": "pickup"},
       {"id": "turnin:4500208:Behdo Yii", "name": "Give Starborn Olthoi Pincer to Behdo Yii", "type": "completion", "npcs": [10842], "item": 4500208}
@@ -4796,6 +4838,9 @@
       {"id": "InvokingStoneTurnIn", "type": "turn-in", "with": "InvokingStoneTouTou30"},
       {"id": "DefeatedTthuunReward", "type": "completion"},
       {"id": "InvokingStoneTurnInComplete", "type": "completion"}
+    ] },
+    { "name": "Sunforged Sclavus Cathedral", "steps": [
+      {"id": "LumBossSclavus07", "name": "Defeat Tchessak, Sunforged Hierophant", "type": "boss"}
     ] },
     { "name": "Sunforged Tusker Tusk Quest", "steps": [
       {"id": "LumSunforgedTuskPickUp", "name": "Pick up Sunforged Tusker Tusk", "type": "pickup"},

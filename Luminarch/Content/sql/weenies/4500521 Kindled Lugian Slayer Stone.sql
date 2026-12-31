@@ -1,4 +1,4 @@
--- Luminarch: a slayer stone of tier 2. Property 138 is how many times the damage it does. See Luminarch/SLAYER-STONES.md. Made by creature-tools/citadel.py
+-- Luminarch: a slayer stone of tier 2. Property 138 is how many times the damage it does. See Luminarch/SLAYER-STONES.md. Made by creature-tools/slayer.py
 DELETE FROM `weenie` WHERE `class_Id` = 4500521;
 
 INSERT INTO `weenie` (`class_Id`, `class_Name`, `type`, `last_Modified`)
@@ -29,5 +29,5 @@ VALUES (4500521, 1, 'Kindled Lugian Slayer Stone')
 INSERT INTO `weenie_properties_d_i_d` (`object_Id`, `type`, `value`)
 VALUES (4500521, 1, 33556926)
      , (4500521, 3, 536870932)
-     , (4500521, 8, 100689081)
+     , (4500521, 8, 100688992)
      , (4500521, 22, 872415275);

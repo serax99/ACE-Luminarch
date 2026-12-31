@@ -50,7 +50,7 @@ namespace ACE.Server.WorldObjects
             if (GetProblemWithParts(tier, kind, name) is { } problem)
                 TellAboutStones(problem);
             else
-                Ask($"Combine 1 {GetWeenieName(SlayerStones.GetCore(tier))} and {SlayerStones.GetEssences(tier)} {GetWeenieName(SlayerStones.GetEssence(kind), SlayerStones.GetEssences(tier))} into a {name}?", () => Combine(tier, kind, name));
+                Ask($"Combine 1 {GetWeenieName(SlayerStones.GetCore(tier))} and {SlayerStones.GetEssences(tier)} {GetWeenieName(SlayerStones.GetEssence(kind), SlayerStones.GetEssences(tier))} into {WithArticle(name)}?", () => Combine(tier, kind, name));
         }
 
         private void Combine(int tier, CreatureType kind, string name)
@@ -78,7 +78,7 @@ namespace ACE.Server.WorldObjects
             TryConsumeFromInventoryWithNetworking(SlayerStones.GetCore(tier), 1);
             TryConsumeFromInventoryWithNetworking(SlayerStones.GetEssence(kind), SlayerStones.GetEssences(tier));
 
-            TellAboutStones($"You combine them into a {name}. Use it on a weapon.");
+            TellAboutStones($"You combine them into {WithArticle(name)}. Use it on a weapon.");
         }
 
         private string GetProblemWithParts(int tier, CreatureType kind, string name)
@@ -89,7 +89,7 @@ namespace ACE.Server.WorldObjects
             if (GetNumInventoryItemsOfWCID(core) < 1)
                 return $"You need a {GetWeenieName(core)} in your pack.";
 
-            return have < needed ? $"A {name} takes {needed} {GetWeenieName(essence, needed)}, and you have {have}." : null;
+            return have < needed ? $"The {name} takes {needed} {GetWeenieName(essence, needed)}, and you have {have}." : null;
         }
 
         private void AskToUseStone(ObjectGuid stone, ObjectGuid weapon, int tier, CreatureType kind)
@@ -183,6 +183,8 @@ namespace ACE.Server.WorldObjects
 
             return count != 1 && strings.TryGetValue(PropertyString.PluralName, out var plural) ? plural : strings[PropertyString.Name];
         }
+
+        private static string WithArticle(string name) => ("AEIOU".Contains(name[0]) ? "an " : "a ") + name;
 
         private void TellAboutStones(string text) => Session.Network.EnqueueSend(new GameMessageSystemChat(text, ChatMessageType.Craft));
 

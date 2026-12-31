@@ -88,7 +88,8 @@ VALUES (4501051, 1, 16)
      , (4501051, 93, 1032)
      , (4501051, 133, 4)
      , (4501051, 146, 7300000)
-     , (4501051, 332, 550000);
+     , (4501051, 332, 550000)
+     , (4501051, 45004, 5);
 
 INSERT INTO `weenie_properties_skill` (`object_Id`, `type`, `level_From_P_P`, `s_a_c`, `p_p`, `init_Level`, `resistance_At_Last_Check`, `last_Used_Time`)
 VALUES (4501051, 6, 0, 2, 0, 1617, 0, 0)

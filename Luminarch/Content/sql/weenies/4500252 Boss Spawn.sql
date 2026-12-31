@@ -1,4 +1,4 @@
--- Luminarch: brings a boss back after 1800 seconds, or half of that with a dungeon_respawn_speed of 2. Link the boss to it. Made by creature-tools/citadel.py
+-- Luminarch: brings a boss back after 1800 seconds, or half of that with a dungeon_respawn_speed of 2. Link the boss to it. Made by creature-tools/slayer.py
 DELETE FROM `weenie` WHERE `class_Id` = 4500252;
 
 INSERT INTO `weenie` (`class_Id`, `class_Name`, `type`, `last_Modified`)

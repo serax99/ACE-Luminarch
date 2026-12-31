@@ -1,4 +1,4 @@
--- Luminarch: the original portal to landblock 02F0, now Kindled Hills Citadel. Property 45002 is the enlightenments and 45003 the Creature augmentations a player needs. Made by creature-tools/citadel.py
+-- Luminarch: the original portal to landblock 02F0, now Kindled Hills Citadel. Property 45002 is the enlightenments and 45003 the Creature augmentations a player needs. Made by creature-tools/slayer.py
 DELETE FROM `weenie` WHERE `class_Id` = 7317;
 
 INSERT INTO `weenie` (`class_Id`, `class_Name`, `type`, `last_Modified`)
