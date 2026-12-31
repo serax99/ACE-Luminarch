@@ -1,4 +1,4 @@
--- Luminarch: a random spawn of tier 3: Gleaming Tusker seven times of ten, else another creature of the tier. Made by creature-tools/overworld.py
+-- Luminarch: a random spawn of tier 3: Gleaming Tusker, or one of the four others of its kind and tier. Made by creature-tools/overworld.py
 DELETE FROM `weenie` WHERE `class_Id` = 4500243;
 
 INSERT INTO `weenie` (`class_Id`, `class_Name`, `type`, `last_Modified`)
@@ -26,7 +26,8 @@ VALUES (4500243, 1, 33555051)
      , (4500243, 8, 100667494);
 
 INSERT INTO `weenie_properties_generator` (`object_Id`, `probability`, `weenie_Class_Id`, `delay`, `init_Create`, `max_Create`, `when_Create`, `where_Create`, `stack_Size`, `palette_Id`, `shade`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `angles_W`, `angles_X`, `angles_Y`, `angles_Z`)
-VALUES (4500243, 0.7, 4501034, 600, 1, 1, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0/* Gleaming Tusker */)
-     , (4500243, 0.8, 4501031, 600, 1, 1, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0/* Gleaming Lugian */)
-     , (4500243, 0.9, 4501032, 600, 1, 1, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0/* Gleaming Gromnie */)
-     , (4500243, 1, 4501033, 600, 1, 1, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0/* Gleaming Sclavus */);
+VALUES (4500243, 0.4, 4501034, 600, 1, 1, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0/* Gleaming Tusker */)
+     , (4500243, 0.7, 4501036, 600, 1, 1, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0/* Gleaming Goldenback */)
+     , (4500243, 0.82, 4501037, 600, 1, 1, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0/* Gleaming Chittick */)
+     , (4500243, 0.91, 4501038, 600, 1, 1, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0/* Gleaming Reaper */)
+     , (4500243, 1.0, 4501039, 600, 1, 1, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0/* Gleaming Sycophant */);

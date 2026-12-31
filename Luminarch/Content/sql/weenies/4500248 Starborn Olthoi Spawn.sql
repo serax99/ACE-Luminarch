@@ -1,4 +1,4 @@
--- Luminarch: a random spawn of tier 8: Starborn Olthoi seven times of ten, else another creature of the tier. Made by creature-tools/overworld.py
+-- Luminarch: a random spawn of tier 8: Starborn Olthoi, or one of the four others of its kind and tier. Made by creature-tools/overworld.py
 DELETE FROM `weenie` WHERE `class_Id` = 4500248;
 
 INSERT INTO `weenie` (`class_Id`, `class_Name`, `type`, `last_Modified`)
@@ -26,6 +26,8 @@ VALUES (4500248, 1, 33555051)
      , (4500248, 8, 100667494);
 
 INSERT INTO `weenie_properties_generator` (`object_Id`, `probability`, `weenie_Class_Id`, `delay`, `init_Create`, `max_Create`, `when_Create`, `where_Create`, `stack_Size`, `palette_Id`, `shade`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `angles_W`, `angles_X`, `angles_Y`, `angles_Z`)
-VALUES (4500248, 0.7, 4501081, 600, 1, 1, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0/* Starborn Olthoi */)
-     , (4500248, 0.85, 4501082, 600, 1, 1, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0/* Starborn Moarsman */)
-     , (4500248, 1, 4501083, 600, 1, 1, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0/* Starborn Shadow */);
+VALUES (4500248, 0.5, 4501081, 600, 1, 1, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0/* Starborn Olthoi */)
+     , (4500248, 0.8, 4501086, 600, 1, 1, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0/* Starborn Olthoi Eviscerator */)
+     , (4500248, 0.86, 4501087, 600, 1, 1, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0/* Starborn Carenzi */)
+     , (4500248, 0.92, 4501088, 600, 1, 1, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0/* Starborn Mercenary */)
+     , (4500248, 1.0, 4501089, 600, 1, 1, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0/* Starborn Hea Shaman */);

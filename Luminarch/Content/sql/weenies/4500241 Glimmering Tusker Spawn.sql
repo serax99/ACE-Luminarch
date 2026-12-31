@@ -1,4 +1,4 @@
--- Luminarch: a random spawn of tier 1: Glimmering Tusker seven times of ten, else another creature of the tier. Made by creature-tools/overworld.py
+-- Luminarch: a random spawn of tier 1: Glimmering Tusker, or one of the four others of its kind and tier. Made by creature-tools/overworld.py
 DELETE FROM `weenie` WHERE `class_Id` = 4500241;
 
 INSERT INTO `weenie` (`class_Id`, `class_Name`, `type`, `last_Modified`)
@@ -26,7 +26,8 @@ VALUES (4500241, 1, 33555051)
      , (4500241, 8, 100667494);
 
 INSERT INTO `weenie_properties_generator` (`object_Id`, `probability`, `weenie_Class_Id`, `delay`, `init_Create`, `max_Create`, `when_Create`, `where_Create`, `stack_Size`, `palette_Id`, `shade`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `angles_W`, `angles_X`, `angles_Y`, `angles_Z`)
-VALUES (4500241, 0.7, 4501014, 600, 1, 1, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0/* Glimmering Tusker */)
-     , (4500241, 0.8, 4501011, 600, 1, 1, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0/* Glimmering Banderling */)
-     , (4500241, 0.9, 4501012, 600, 1, 1, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0/* Glimmering Armoredillo */)
-     , (4500241, 1, 4501013, 600, 1, 1, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0/* Glimmering Drudge */);
+VALUES (4500241, 0.4, 4501014, 600, 1, 1, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0/* Glimmering Tusker */)
+     , (4500241, 0.7, 4501016, 600, 1, 1, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0/* Glimmering Crimsonback */)
+     , (4500241, 0.82, 4501017, 600, 1, 1, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0/* Glimmering Chittick */)
+     , (4500241, 0.91, 4501018, 600, 1, 1, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0/* Glimmering Reaper */)
+     , (4500241, 1.0, 4501019, 600, 1, 1, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0/* Glimmering Sycophant */);

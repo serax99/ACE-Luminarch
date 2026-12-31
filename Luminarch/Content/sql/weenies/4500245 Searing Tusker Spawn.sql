@@ -1,4 +1,4 @@
--- Luminarch: a random spawn of tier 5: Searing Tusker seven times of ten, else another creature of the tier. Made by creature-tools/overworld.py
+-- Luminarch: a random spawn of tier 5: Searing Tusker, or one of the four others of its kind and tier. Made by creature-tools/overworld.py
 DELETE FROM `weenie` WHERE `class_Id` = 4500245;
 
 INSERT INTO `weenie` (`class_Id`, `class_Name`, `type`, `last_Modified`)
@@ -26,6 +26,8 @@ VALUES (4500245, 1, 33555051)
      , (4500245, 8, 100667494);
 
 INSERT INTO `weenie_properties_generator` (`object_Id`, `probability`, `weenie_Class_Id`, `delay`, `init_Create`, `max_Create`, `when_Create`, `where_Create`, `stack_Size`, `palette_Id`, `shade`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `angles_W`, `angles_X`, `angles_Y`, `angles_Z`)
-VALUES (4500245, 0.7, 4501051, 600, 1, 1, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0/* Searing Tusker */)
-     , (4500245, 0.85, 4501052, 600, 1, 1, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0/* Searing Burun */)
-     , (4500245, 1, 4501053, 600, 1, 1, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0/* Searing Virindi */);
+VALUES (4500245, 0.4, 4501051, 600, 1, 1, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0/* Searing Tusker */)
+     , (4500245, 0.7, 4501056, 600, 1, 1, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0/* Searing Rampager */)
+     , (4500245, 0.82, 4501057, 600, 1, 1, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0/* Searing Chittick */)
+     , (4500245, 0.91, 4501058, 600, 1, 1, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0/* Searing Reaper */)
+     , (4500245, 1.0, 4501059, 600, 1, 1, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0/* Searing Sycophant */);
