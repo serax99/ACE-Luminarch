@@ -1272,6 +1272,7 @@
       {"id": "CrystallineMarker25x", "name": "Finish the quest", "type": "completion"}
     ] },
     { "name": "Dagger of Tikola Quest", "completion": true, "steps": [
+      {"id": "pickup:5017", "name": "Pick up Dagger of Tikola", "type": "pickup", "pickup": 5017},
       {"id": "folthidshardpickup", "name": "Pick up Ancient Shard of Metal", "type": "pickup", "required": true},
       {"id": "oldnectarpickup", "name": "Pick up Old Nectar", "type": "pickup", "required": true},
       {"id": "turnin:34550:Raxanza Folthid", "name": "Give Old Nectar to Raxanza Folthid", "type": "turn-in", "required": true, "npcs": [5024], "item": 34550}
@@ -2340,6 +2341,9 @@
       {"id": "GromnieToothpickSwamp", "name": "Give Swamp Gromnie Tooth Pick to Wils Morrem", "type": "turn-in"},
       {"id": "GromnieToothpickBrass", "name": "Finish the quest", "type": "completion"}
     ] },
+    { "name": "Glenden Wood Dungeon", "steps": [
+      {"id": "pickup:42121", "name": "Finish the quest: get Platemail Hauberk of the Ogre", "type": "completion", "pickup": 42121}
+    ] },
     { "name": "Glenden Wood Invaders", "steps": [
       {"id": "glendeninvadersblockadeguardstarted", "name": "Talk to Londigul Ellic the Armorer (3)", "type": "start"},
       {"id": "glendeninvadersstarted", "type": "start", "with": "glendeninvaderskills"},
@@ -3091,6 +3095,7 @@
       {"id": "AbductedCompleted_0313", "name": "Finish the quest", "type": "completion"}
     ] },
     { "name": "Lilitha's Lost Bow", "steps": [
+      {"id": "pickup:38049", "name": "Pick up Lilitha's Broken Bow", "type": "pickup", "pickup": 38049},
       {"id": "turnin:38050:Eldrista the Adventurer", "name": "Give Lilitha's Bow to Eldrista the Adventurer", "type": "turn-in", "npcs": [22818], "item": 38050},
       {"id": "LilithasBowGiven", "name": "Finish the quest", "type": "completion"}
     ] },
@@ -4850,6 +4855,10 @@
       {"id": "HarkerKilled", "name": "Pick up Harker's Head", "type": "pickup", "required": true},
       {"id": "turnin:24470:Hibdin Velos", "name": "Give Harker's Head to Hibdin Velos", "type": "turn-in", "required": true, "npcs": [20912], "item": 24470}
     ] },
+    { "name": "Superior Helm and Fiery Shield Quest", "completion": true, "steps": [
+      {"id": "pickup:1518", "name": "Pick up Superior Helmet", "type": "pickup", "required": true, "pickup": 1518},
+      {"id": "pickup:1517", "name": "Pick up Fiery Shield", "type": "pickup", "required": true, "pickup": 1517}
+    ] },
     { "name": "Supply Saboteur", "steps": [
       {"id": "SuppliesTurnedInCH", "type": "turn-in", "choice": "SuppliesTurnedInCH"},
       {"id": "SuppliesTurnedInEW", "type": "turn-in", "choice": "SuppliesTurnedInCH"},
@@ -5299,6 +5308,7 @@
       {"id": "ThrungusHovels", "name": "Finish the quest", "type": "completion"}
     ] },
     { "name": "Tibri's Fire Spear Quest", "steps": [
+      {"id": "pickup:3645", "name": "Pick up Tibri's Fire Spear", "type": "pickup", "pickup": 3645},
       {"id": "GivenTibriSpear", "name": "Finish the quest", "type": "completion"}
     ] },
     { "name": "Timers and Counters", "steps": [
@@ -5484,6 +5494,10 @@
       {"id": "ChestQuestWizardsBlade", "name": "Open the Runed Chest in Collegium Planar Abstraction Conveyance", "type": "chest"},
       {"id": "ChestSawatoBanditFort", "name": "Open the Old Runed Chest at 24.7S, 52.6E", "type": "chest"},
       {"id": "CoffinQuestLockedLowHoltburgDungeon", "name": "Open the Sarcophagus in Holtburg Dungeon", "type": "chest"}
+    ] },
+    { "name": "Trothyr's Rest", "completion": true, "steps": [
+      {"id": "pickup:2018", "name": "Pick up Trothyr's War Hammer", "type": "pickup", "required": true, "pickup": 2018},
+      {"id": "pickup:2019", "name": "Pick up Trothyr's Shield", "type": "pickup", "required": true, "pickup": 2019}
     ] },
     { "name": "Tukora Lieutenant Kill Task", "steps": [
       {"id": "tukoralieutenantkillcount", "name": "Accept the kill task", "type": "kill-task"},
