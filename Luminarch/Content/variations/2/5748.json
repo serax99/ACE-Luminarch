@@ -1,7 +1,7 @@
 {
   "randomEncounters": false,
   "objects": [
-    {"wcid":22664,"name":"Surface","cell":"57480100","position":[119.843,-134.228,-29.995],"rotation":[0.999461,0,0,-0.032819]},
+    {"wcid":4500261,"name":"Surface","cell":"57480100","position":[119.843,-134.228,-29.995],"rotation":[0.999461,0,0,-0.032819]},
     {"id":1,"wcid":4501014,"name":"Glimmering Tusker","cell":"57480103","position":[8.50493,-52.9114,-23.989],"rotation":[0.696707,0,0,-0.717356],"linkChild":true},
     {"id":2,"wcid":4501014,"name":"Glimmering Tusker","cell":"57480103","position":[5.58681,-52.8262,-23.945],"rotation":[0.696707,0,0,-0.717356],"linkChild":true},
     {"id":3,"wcid":4501014,"name":"Glimmering Tusker","cell":"57480104","position":[8.38813,-56.9097,-23.989],"rotation":[0.696707,0,0,-0.717356],"linkChild":true},

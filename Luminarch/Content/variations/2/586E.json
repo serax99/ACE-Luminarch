@@ -2,7 +2,7 @@
   "randomEncounters": false,
   "objects": [
     {"wcid":51327,"name":"Chorizite Chest","cell":"586E0108","position":[184.597,-277.723,-48],"rotation":[0,0,0,-1]},
-    {"wcid":51326,"name":"Surface","cell":"586E0167","position":[270,-214.472,-36.063],"rotation":[1,0,0,0]},
+    {"wcid":4500270,"name":"Surface","cell":"586E0167","position":[270,-214.472,-36.063],"rotation":[1,0,0,0]},
     {"wcid":5627,"name":"Door","cell":"586E0160","position":[260,-234.377,-36],"rotation":[0,0,0,-1]},
     {"wcid":5627,"name":"Door","cell":"586E0166","position":[260,-245.12,-36],"rotation":[1,0,0,0]},
     {"wcid":5627,"name":"Door","cell":"586E016F","position":[270,-245.65,-36],"rotation":[1,0,0,0]},

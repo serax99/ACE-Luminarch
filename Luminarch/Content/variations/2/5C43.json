@@ -1,7 +1,7 @@
 {
   "randomEncounters": false,
   "objects": [
-    {"wcid":22668,"name":"Surface","cell":"5C430100","position":[3.56568,-110.004,-23.995],"rotation":[0.714421,0,0,0.699716]},
+    {"wcid":4500267,"name":"Surface","cell":"5C430100","position":[3.56568,-110.004,-23.995],"rotation":[0.714421,0,0,0.699716]},
     {"id":1,"wcid":4501271,"name":"Sunforged Tusker","cell":"5C430101","position":[12.8545,-82.0361,-23.9879],"rotation":[0.082696,0,0,0.996575],"linkChild":true},
     {"id":2,"wcid":4501071,"name":"Sunforged Tusker","cell":"5C430103","position":[12.0897,-88.5921,-23.9879],"rotation":[0.999918,0,0,0.012842],"linkChild":true},
     {"id":3,"wcid":4501271,"name":"Sunforged Tusker","cell":"5C43010D","position":[18.0245,-82.9001,-23.9879],"rotation":[0.082696,0,0,0.996575],"linkChild":true},
@@ -10,7 +10,7 @@
     {"id":6,"wcid":4501071,"name":"Sunforged Tusker","cell":"5C43012B","position":[160.588,-87.3495,-23.9879],"rotation":[0.012924,0,0,-0.999916],"linkChild":true},
     {"id":7,"wcid":4501271,"name":"Sunforged Tusker","cell":"5C430130","position":[168.414,-83.1962,-23.9879],"rotation":[-0.0292,0,0,-0.999574],"linkChild":true},
     {"id":8,"wcid":4501071,"name":"Sunforged Tusker","cell":"5C430131","position":[169.29,-87.1246,-23.9879],"rotation":[0.012924,0,0,-0.999916],"linkChild":true},
-    {"wcid":22668,"name":"Surface","cell":"5C430137","position":[176.064,-110.126,-23.995],"rotation":[0.678557,0,0,-0.734547]},
+    {"wcid":4500267,"name":"Surface","cell":"5C430137","position":[176.064,-110.126,-23.995],"rotation":[0.678557,0,0,-0.734547]},
     {"id":9,"wcid":4501071,"name":"Sunforged Tusker","cell":"5C430140","position":[42.4873,-82.5181,-17.9879],"rotation":[-0.719362,0,0,0.694635],"linkChild":true},
     {"id":10,"wcid":4501071,"name":"Sunforged Tusker","cell":"5C430140","position":[39.5339,-82.7083,-17.9879],"rotation":[-0.719362,0,0,0.694635],"linkChild":true},
     {"id":11,"wcid":4501071,"name":"Sunforged Tusker","cell":"5C430140","position":[36.6163,-82.8104,-17.9879],"rotation":[-0.719362,0,0,0.694635],"linkChild":true},

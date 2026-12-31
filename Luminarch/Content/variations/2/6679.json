@@ -90,6 +90,6 @@
     {"id":61,"wcid":4501044,"name":"Blazing Olthoi","cell":"667902AC","position":[120.523,-38.339,0.005],"rotation":[0.421819,0,0,0.90668],"linkChild":true},
     {"wcid":5624,"name":"Door","cell":"667902AD","position":[119.97,-45.2638,0.005],"rotation":[0,0,0,-1]},
     {"id":62,"wcid":4501044,"name":"Blazing Olthoi","cell":"667902BF","position":[127.718,-33.5387,0.005],"rotation":[0.305487,0,0,0.952196],"linkChild":true},
-    {"wcid":27588,"name":"Surface Exit","cell":"66790276","position":[21.1979,-66.3692,0.005],"rotation":[0.999716,0,0,0.023839]}
+    {"wcid":4500264,"name":"Surface","cell":"66790276","position":[21.1979,-66.3692,0.005],"rotation":[0.999716,0,0,0.023839]}
   ]
 }

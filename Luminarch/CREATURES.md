@@ -1,7 +1,7 @@
 # Creatures
 
 38 creatures for players beyond the original game, in ten tiers. They are files in `Content/sql/weenies`, 4501011 to 4501105: 4501000 + 10 x tier + 1 to 5.
-Every tier has a Tusker or an Olthoi, with a [dungeon and a quest](#dungeons-and-quests) of its own. **The others aren't placed anywhere yet.** To see one, use `@create 4501011` and kill it or `@delete` it afterwards: what `@create` makes stays in the world, even over a restart.
+Every tier has a Tusker or an Olthoi, with a [dungeon and a quest](#dungeons-and-quests) of its own. All of them live [around the portals to those dungeons](#the-land-around-the-portals). To see one elsewhere, use `@create 4501011` and kill it or `@delete` it afterwards: what `@create` makes stays in the world, even over a restart.
 
 They are made for two of our rules: [skills above 600](FIGHT-SKILLS.md), and what Item augmentations add to [Heart Seeker and Defender](AUGMENTATIONS.md#how-it-works). Without
 them, creatures from tier 3 on hardly ever hit a player.
@@ -60,8 +60,8 @@ Each dungeon is a copy of an original one, in variation 2, with our creatures at
 | 10 | Resplendent Olthoi Mound | 4500230 | Hive Warrior Mound (586E) | 61 and 14 Resplendent Virindi | 4 |
 | 10 | Resplendent Tusker Barracks | 4500231 | Tusker Barracks (5A48) | 54 | 5 |
 
-**To place one:** stand where the portal should be, and type `@createinst 4500221`, with the number from the table. It leads to our dungeon by itself, so `/variation portal` isn't needed.
-Players need level 275. The exits lead to the land around the original dungeon.
+The portals stand in the normal world, see below. Players need level 275. Each exit (4500261 to 4500271) leads back to the portal of its dungeon.
+To place another portal, stand where it should be and type `@createinst 4500221`, with the number from the table. It leads to our dungeon by itself, so `/variation portal` isn't needed.
 
 **The quest:** a few of the creatures carry a tusk or a pincer, always at the same places, as in the original dungeons. A player can take one of each kind every 20 hours.
 Brighteyes, the Tailor in Oolutanga's Refuge takes the tusks, and Behdo Yii in Redspire the pincers. The reward is worth about 25 kills:
@@ -84,6 +84,26 @@ Each quest also gives 6 quest bonus points, once for each account. Experience an
 - The creature with the trophy is a weenie of its own, 200 above the other one. **Change both in the same way.**
 - The trophies are 4500201 to 4500211, their timers and the turn-ins are in `Content/sql/quests/LumTrophies.sql`, and the dungeons in `Content/variations/2`.
 - The Radiance is `PropertyFloat` 45001 of the trophy. The other rewards are in `LumTrophies.sql`.
+
+## The land around the portals
+
+In the normal world, with our creatures in place of ACE's random spawns. In each area, the lower tier has the outside and the higher one the middle.
+
+| Area | Tiers | Portals | Spawns |
+|---|---|---|---|
+| Southeast of Aphus Lassel, middle island | 1, 3 | F173 [44 112], F171 [168 144] | 89, 102 |
+| The same, south end of the western island | 5, 7 | ED71 [132 88], EF6D [168 72] | 375, 145 |
+| The same, east island | 9, 10 (Barracks) | F471 [60 156], F36D [140 188] | 110, 82 |
+| Marescent Plateau west of the river, north | 2, 4 | 1AB9 [172 104], 19B8 [160 188] | 28, 29 |
+| The same, south | 6, 8, 10 (Mound) | 1AB7 [176 4], 19B5 [152 132], 18B5 [132 188] | 72, 39, 30 |
+
+- **A spawn** is a generator, 4500241 to 4500251, one for each dungeon. Seven of ten times it makes the Tusker or Olthoi of the tier, else one of its other creatures. A new one comes about 10 minutes
+  after a kill, as with ACE's.
+- **Left empty:** 36 m around our portals, 48 m between areas of different tiers, 100 m around the portal to the Tusker Lacuna, and 72 m along the usual ways to the Tusker Lacuna and to the original
+  Olthoi dungeons north of the plateau. Players of a low level can still go there. A sign (4500281, 4500282) on each way warns them.
+- **What is gone:** 1,101 of ACE's random spawns, among them most of the Southwest Marae ones with their Tumerok and Olthoi swarms. ACE's placed creatures, such as the Hea camp in 18B5, are still there.
+- The files are `sql/encounters/LumTuskerOlthoi.sql`, the generators, exits and signs in `sql/weenies`, and `sql/landblocks` for the portals and signs. `creature-tools/overworld.py` made them, outside this repository.
+- `/addenc` and `/removeenc` save ACE's own kind of file, `sql/encounters/F173.sql`. That would replace what our file does in this landblock.
 
 ## Numbers
 
