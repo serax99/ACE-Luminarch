@@ -117,7 +117,7 @@ namespace ACE.Server.Tests.Luminarch
         [DataRow("Aug Gem: Sir Bellas", 8)]
         [DataRow("Undead Mechanic Quest", 25)]
         [DataRow("Sword of Bellenesse", 10)]
-        [DataRow("Lady Aerfalle Quest (Low)", 9)]
+        [DataRow("Lady Aerfalle Quest (Low)", 10)]
         public void OurListHasTheQuestsAsAgreed(string quest, int points)
         {
             Assert.AreEqual(points, Ours().Quests.Single(q => q.Name == quest).Worth);

@@ -495,6 +495,9 @@
       {"id": "turnin:30829:Lord Kresovus", "name": "Give A Patch of Balor's Fur to Lord Kresovus", "type": "turn-in", "npcs": [9406], "item": 30829},
       {"id": "InfiltrationComplete_0511", "name": "Finish the quest", "type": "completion"}
     ] },
+    { "name": "Banderling Bandit", "steps": [
+      {"id": "pickup:1481", "name": "Finish the quest: get Quarter Staff of Fire", "type": "completion", "pickup": 1481}
+    ] },
     { "name": "Banderling Haunt", "steps": [
       {"id": "BanderlingHauntEmblemAcquired0105", "name": "Pick up Stone Emblem", "type": "pickup"},
       {"id": "BanderlingHauntGemAcquired0105", "name": "Pick up Murky Gem", "type": "pickup"},
@@ -502,6 +505,12 @@
       {"id": "BanderlingHauntRingAcquired0105", "name": "Pick up Ring of Vines", "type": "pickup"},
       {"id": "QuestBanderlingHauntAcquired0105", "name": "Talk to Cyphis Suldow", "type": "turn-in"},
       {"id": "QuestBanderlingHauntCompleted0105", "name": "Finish the quest", "type": "completion"}
+    ] },
+    { "name": "Banderling Rogue", "steps": [
+      {"id": "pickup:1438", "name": "Finish the quest: get Fire Spear", "type": "completion", "pickup": 1438}
+    ] },
+    { "name": "Bandit Castle Prison", "steps": [
+      {"id": "pickup:22885", "name": "Finish the quest: get Bandit Shield", "type": "completion", "pickup": 22885}
     ] },
     { "name": "Bandits of the Creepy Chambers", "steps": [
       {"id": "ArmoredilloKeyPickedUp", "name": "Pick up Armoredillo Key", "type": "pickup"},
@@ -516,6 +525,9 @@
       {"id": "ColierMineTreasureKey", "name": "Pick up Treasure Chest Key", "type": "pickup"},
       {"id": "StoneofRezarel_Pickup", "name": "Pick up Stone of Rez'arel", "type": "pickup"},
       {"id": "pickup:7886", "name": "Finish the quest: get Baron's Amulet of Life Giving", "type": "completion", "pickup": 7886}
+    ] },
+    { "name": "Bellig Tower", "steps": [
+      {"id": "pickup:1436", "name": "Finish the quest: get Hammer of Lightning", "type": "completion", "pickup": 1436}
     ] },
     { "name": "Beltslora's Pretty Shirt Quest", "completion": true, "steps": [
       {"id": "ShirtBeltsloraQuest", "name": "Pick up Beltslora's Pretty Shirt", "type": "pickup", "required": true},
@@ -819,6 +831,9 @@
       {"id": "BurRecall_Repeat", "type": "completion", "with": "BurRecall_Wait"},
       {"id": "BurRecall_Wait", "name": "Finish the quest", "type": "completion"}
     ] },
+    { "name": "Burial Temple", "steps": [
+      {"id": "pickup:36489", "name": "Finish the quest: get Chilling Ebony Staff", "type": "completion", "pickup": 36489}
+    ] },
     { "name": "Burun Burrow Quest", "completion": true, "steps": [
       {"id": "OfferBurunPickedUp", "name": "Pick up Mutual Assistance Pact", "type": "pickup", "required": true},
       {"id": "RenegadeRingB", "name": "Pick up A Broken Insignia Ring", "type": "pickup", "required": true},
@@ -899,6 +914,7 @@
       {"id": "paidrespectstoantiusblackmoor", "name": "Talk to Bier of Antius Blackmoor", "type": "turn-in", "required": true}
     ] },
     { "name": "Carved Gemstone Lockpicks Quest", "steps": [
+      {"id": "pickup:27683", "name": "Pick up Renegade Lugian Ring", "type": "pickup", "pickup": 27683},
       {"id": "RenegadeLockpicks", "name": "Pick up Carved Bone Key", "type": "pickup"},
       {"id": "pickup:27672", "name": "Finish the quest: get Carved Gemstone Lockpicks", "type": "completion", "pickup": 27672}
     ] },
@@ -1272,6 +1288,7 @@
       {"id": "CrystallineMarker25x", "name": "Finish the quest", "type": "completion"}
     ] },
     { "name": "Dagger of Tikola Quest", "completion": true, "steps": [
+      {"id": "pickup:5016", "name": "Pick up Dull Dagger", "type": "pickup", "pickup": 5016},
       {"id": "pickup:5017", "name": "Pick up Dagger of Tikola", "type": "pickup", "pickup": 5017},
       {"id": "folthidshardpickup", "name": "Pick up Ancient Shard of Metal", "type": "pickup", "required": true},
       {"id": "oldnectarpickup", "name": "Pick up Old Nectar", "type": "pickup", "required": true},
@@ -2040,6 +2057,7 @@
       {"id": "turnin:5184:Oi-Tong Ye ", "name": "Give Stone of Detachment to Oi-Tong Ye ", "type": "turn-in", "required": true, "npcs": [5193], "item": 5184}
     ] },
     { "name": "Frest Greelving's Haunted Mansion", "steps": [
+      {"id": "pickup:22216", "name": "Pick up Staff of Nullification", "type": "pickup", "pickup": 22216},
       {"id": "TALKEDTOOWNER", "name": "Talk to Frest Greelving", "type": "start"},
       {"id": "NULLIFIEDSARCOPHAGUS", "name": "Defeat Dark Sarcophagus", "type": "boss"},
       {"id": "HAUNTEDMANSIONDUNGEONPERMISSION", "name": "Give Chronicle of Archeological Site Celadon to Frest Greelving", "type": "turn-in"},
@@ -2049,6 +2067,9 @@
       {"id": "GAVEEVILCOUCH", "name": "Finish the quest", "type": "completion"}
     ] },
     { "name": "Frore", "completion": true, "steps": [
+      {"id": "pickup:26009", "name": "Pick up Hammer of Frore", "type": "pickup", "pickup": 26009},
+      {"id": "pickup:26006", "name": "Pick up Ice Heaume of Frore", "type": "pickup", "pickup": 26006},
+      {"id": "pickup:26007", "name": "Pick up Gelidite Robe", "type": "pickup", "pickup": 26007},
       {"id": "BanditTranscription", "name": "Pick up Bandit Rune Transcription", "type": "pickup", "required": true},
       {"id": "GlowingBoxPickup", "name": "Pick up Glowing Box", "type": "pickup", "required": true},
       {"id": "NeydisaTranscription", "name": "Pick up Neydisa Rune Transcription", "type": "pickup", "required": true},
@@ -2517,6 +2538,10 @@
       {"id": "grievverVkillcount", "name": "Accept the kill task", "type": "kill-task"},
       {"id": "grievverV", "name": "Finish the quest", "type": "completion"}
     ] },
+    { "name": "Gronk the Hammer", "completion": true, "steps": [
+      {"id": "pickup:10701", "name": "Pick up Niffis Shell Helm", "type": "pickup", "required": true, "pickup": 10701},
+      {"id": "pickup:10702", "name": "Pick up Niffis Shell", "type": "pickup", "required": true, "pickup": 10702}
+    ] },
     { "name": "Guardian of the Deru Trees of Marae Lassel", "steps": [
       {"id": "GuardianoftheDeruTrees_StartFetish", "type": "start"},
       {"id": "GuardianoftheDeruTrees_StartJelly", "type": "start", "with": "GuardianoftheDeruTrees_Flag"},
@@ -2591,6 +2616,9 @@
       {"id": "IceCampQuestFinished0805", "name": "Finish the quest", "type": "completion"}
     ] },
     { "name": "Halls of Knorr", "steps": [
+      {"id": "pickup:23945", "name": "Pick up Runic Helm of Knorr", "type": "pickup", "pickup": 23945},
+      {"id": "pickup:24027", "name": "Pick up Scepter of Thunderous Might", "type": "pickup", "pickup": 24027},
+      {"id": "pickup:24028", "name": "Pick up Crescent Moons", "type": "pickup", "pickup": 24028},
       {"id": "KeyKnorrDefenderPickedUp", "name": "Pick up Key to the Defender Cache", "type": "pickup"},
       {"id": "KeyKnorrElderPickedUp", "name": "Pick up Key to the Elder Cache", "type": "pickup"},
       {"id": "KeyKnorrSentinelPickedUp", "name": "Pick up Key to the Sentinel Cache", "type": "pickup"},
@@ -2682,6 +2710,9 @@
       {"id": "CampEntemarreCompleted", "name": "Finish the quest", "type": "completion"}
     ] },
     { "name": "Heart of Innocence Quest", "completion": true, "steps": [
+      {"id": "pickup:24174", "name": "Pick up Jaleh's Chain Shirt", "type": "pickup", "pickup": 24174},
+      {"id": "pickup:24173", "name": "Pick up Jaleh's Leggings", "type": "pickup", "pickup": 24173},
+      {"id": "pickup:24183", "name": "Pick up Jaleh's Necklace", "type": "pickup", "pickup": 24183},
       {"id": "KeyJalehTaken", "name": "Pick up Key to Jaleh's Chest", "type": "pickup", "required": true},
       {"id": "RingJalehTaken", "name": "Pick up Jaleh's Wedding Ring", "type": "pickup", "required": true},
       {"id": "ShirtJalehTaken", "name": "Pick up Jaleh's Silk Shirt", "type": "pickup", "required": true},
@@ -2699,6 +2730,7 @@
       {"id": "GiftBoxesWait", "name": "Finish the quest", "type": "completion"}
     ] },
     { "name": "Hieromancer's Armor", "completion": true, "steps": [
+      {"id": "pickup:9031", "name": "Pick up Sasalia's Dress", "type": "pickup", "pickup": 9031},
       {"id": "Feb01CLQuest10", "name": "Pick up Another Boot", "type": "pickup", "required": true},
       {"id": "Feb01CLQuest11", "name": "Pick up Trunk Key", "type": "pickup", "required": true},
       {"id": "Feb01CLQuest4", "name": "Pick up Sunstone Geode", "type": "pickup", "required": true},
@@ -3039,6 +3071,8 @@
       {"id": "knorrquiddityseedwait", "type": "timer"}
     ] },
     { "name": "Lady Aerfalle Quest (High)", "steps": [
+      {"id": "pickup:40908", "name": "Pick up Reforged Ashbane", "type": "pickup", "pickup": 40908},
+      {"id": "pickup:40907", "name": "Pick up Aerfalle's Mana-infused Pallium", "type": "pickup", "pickup": 40907},
       {"id": "AerfalleCharmPickup", "name": "Pick up Lady Aerfalle's Charm", "type": "pickup"},
       {"id": "AerfalleEmbossedTokenPickup", "name": "Pick up Aerfalle's Embossed Token", "type": "pickup"},
       {"id": "EmbossedAshenKeyPickup", "name": "Pick up Embossed Ashen Key", "type": "pickup"},
@@ -3047,6 +3081,7 @@
       {"id": "turnin:40912:Kuyiza bint Zayi the Translator", "name": "Give Aerfalle's Embossed Token to Kuyiza bint Zayi the Translator", "type": "completion", "npcs": [5695], "item": 40912}
     ] },
     { "name": "Lady Aerfalle Quest (Low)", "steps": [
+      {"id": "pickup:28066", "name": "Pick up Ashbane", "type": "pickup", "pickup": 28066},
       {"id": "AerfalleStaffObtained", "name": "Pick up Staff of Aerfalle", "type": "pickup"},
       {"id": "AerfalleTokenPickup", "name": "Pick up Aerfalle's Token", "type": "pickup"},
       {"id": "KeyAerfalle", "name": "Pick up Ashen Key", "type": "pickup"},
@@ -3054,6 +3089,7 @@
       {"id": "turnin:40913:Kuyiza bint Zayi the Translator", "name": "Give Aerfalle's Token to Kuyiza bint Zayi the Translator", "type": "completion", "npcs": [5695], "item": 40913}
     ] },
     { "name": "Lady Aerfalle Quest (Mid)", "steps": [
+      {"id": "pickup:28067", "name": "Pick up Superior Ashbane", "type": "pickup", "pickup": 28067},
       {"id": "AerfalleOrnateTokenPickup", "name": "Pick up Aerfalle's Ornate Token", "type": "pickup"},
       {"id": "KeyAerfalleUber", "name": "Pick up Ornate Ashen Key", "type": "pickup"},
       {"id": "UberAerfalleStaffObtained", "name": "Pick up War Staff of Aerfalle", "type": "pickup"},
@@ -3324,6 +3360,11 @@
     { "name": "Mindorla's Letter", "steps": [
       {"id": "RithwicMindorlaLetter", "name": "Finish the quest", "type": "completion"}
     ] },
+    { "name": "Mite Maze", "completion": true, "steps": [
+      {"id": "pickup:2031", "name": "Pick up Branith's Staff", "type": "pickup", "required": true, "pickup": 2031},
+      {"id": "pickup:2032", "name": "Pick up Branith's Shirt", "type": "pickup", "required": true, "pickup": 2032},
+      {"id": "pickup:24033", "name": "Pick up Mite Queen's Staff", "type": "pickup", "required": true, "pickup": 24033}
+    ] },
     { "name": "Miyako's Moonstone Quest", "completion": true, "steps": [
       {"id": "NantoTownQuest", "name": "Pick up Reflections of a Portal", "type": "pickup", "required": true},
       {"id": "turnin:6891:Miyako Nujou-Wah ", "name": "Give Reflections of a Portal to Miyako Nujou-Wah ", "type": "turn-in", "required": true, "npcs": [6890], "item": 6891}
@@ -3426,6 +3467,7 @@
       {"id": "MottledCarenziKillTask", "name": "Finish the quest", "type": "completion"}
     ] },
     { "name": "Mountain Sewer Quest", "steps": [
+      {"id": "pickup:42210", "name": "Pick up Ancient Arbalest", "type": "pickup", "pickup": 42210},
       {"id": "inscribedpurplegem", "name": "Pick up Inscribed Purple Gem", "type": "pickup"},
       {"id": "turnin:34348:Bretself the Translator", "name": "Give Inscribed Purple Gem to Bretself the Translator", "type": "completion", "npcs": [5693], "item": 34348}
     ] },
@@ -3517,6 +3559,9 @@
       {"id": "MaskDirectorOct01", "name": "Pick up Obsidian Director's Mask", "type": "pickup", "required": true},
       {"id": "ScepterLugianOct01", "name": "Pick up Lugian Warlord's Scepter", "type": "pickup", "required": true},
       {"id": "ShroudVirindiOct01", "name": "Pick up Virindi Shroud", "type": "pickup", "required": true}
+    ] },
+    { "name": "Nexus Commander", "steps": [
+      {"id": "pickup:32300", "name": "Finish the quest: get Nexus Commander's Helm", "type": "completion", "pickup": 32300}
     ] },
     { "name": "Nexus Crawl", "steps": [
       {"id": "ApostateBrokenMaskPickupTimer", "name": "Pick up Apostate Master's Broken Mask", "type": "pickup"},
@@ -3812,6 +3857,7 @@
       {"id": "PlateArmoredilloKillTask", "name": "Finish the quest", "type": "completion"}
     ] },
     { "name": "Plateau Village Transit", "completion": true, "steps": [
+      {"id": "pickup:32703", "name": "Pick up Bracelet of Passage", "type": "pickup", "pickup": 32703},
       {"id": "pickupcastlepietruslogbook", "name": "Pick up Castle Pietrus Log Book", "type": "pickup", "required": true},
       {"id": "pickuptumerokrecordbook", "name": "Pick up Tumerok Record Book", "type": "pickup", "required": true},
       {"id": "BraceletOfPassage", "type": "area"},
@@ -3937,6 +3983,7 @@
       {"id": "RadiantManaInfusionPickup_0209", "name": "Pick up Radiant Mana Infusion", "type": "pickup", "required": true}
     ] },
     { "name": "Raeta's Necklace Quest", "steps": [
+      {"id": "pickup:11335", "name": "Pick up Aun Papileona's Amulet", "type": "pickup", "pickup": 11335},
       {"id": "BethelCompleted02", "name": "Pick up Aun Papileona's Key", "type": "pickup"},
       {"id": "BethelCompleted", "name": "Finish the quest", "type": "completion"}
     ] },
@@ -3996,6 +4043,9 @@
       {"id": "turnin:72798:Bretself the Translator", "name": "Give Damaged Yalaini Tome to Bretself the Translator", "type": "turn-in", "npcs": [5693], "item": 72798},
       {"id": "BlessedCaveCompleted_0912", "name": "Finish the quest", "type": "completion"}
     ] },
+    { "name": "Relic Watchman", "steps": [
+      {"id": "pickup:28056", "name": "Finish the quest: get Ring of the Watchman", "type": "completion", "pickup": 28056}
+    ] },
     { "name": "Remoran Sea Raptor Kill Task", "steps": [
       {"id": "remoransearaptorkillcount", "name": "Accept the kill task", "type": "kill-task"},
       {"id": "RemoranSeaRaptorKillTask", "name": "Finish the quest", "type": "completion"}
@@ -4005,6 +4055,7 @@
       {"id": "pickup:27682", "name": "Finish the quest: get Renegade Bone Charm", "type": "completion", "pickup": 27682}
     ] },
     { "name": "Renegade Herbal Kits", "steps": [
+      {"id": "pickup:27681", "name": "Pick up Renegade Stone Clasp", "type": "pickup", "pickup": 27681},
       {"id": "RenegadeHealing", "name": "Pick up Strong Iron Key", "type": "pickup"},
       {"id": "pickup:27671", "name": "Finish the quest: get Renegade Herbal Kit", "type": "completion", "pickup": 27671}
     ] },
@@ -4236,6 +4287,8 @@
       {"id": "SaveAsheronRepeat0207", "type": "timer"}
     ] },
     { "name": "Sawato Extortion", "steps": [
+      {"id": "pickup:33622", "name": "Pick up Jitte of Law", "type": "pickup", "pickup": 33622},
+      {"id": "pickup:33824", "name": "Pick up Shield of Truth", "type": "pickup", "pickup": 33824},
       {"id": "PickedUpBreastplate0806", "name": "Pick up Breastplate of Grace or Breastplate of Power or Breastplate of Splendor", "type": "pickup"},
       {"id": "PickedUpLedger0806", "name": "Pick up Sawato Bandit's Ledger", "type": "pickup"},
       {"id": "SawatoExtortionGotAccess0806", "name": "Talk to Unfriendly Barkeeper", "type": "start"},
@@ -4303,6 +4356,7 @@
       {"id": "Visitors4Completed_0713", "name": "Finish the quest", "type": "completion"}
     ] },
     { "name": "Selaina the Subtle", "completion": true, "steps": [
+      {"id": "pickup:40631", "name": "Pick up Assassin's Cowl", "type": "pickup", "pickup": 40631},
       {"id": "SelainaScorpion", "name": "Be teleported by Selaina the Subtle", "type": "area"},
       {"id": "SelainaKilled", "name": "Defeat Selaina the Subtle", "type": "boss", "required": true},
       {"id": "SelainaForgiveness", "name": "Give a Writ of Forgiveness to Selaina the Subtle", "type": "turn-in"},
@@ -4310,6 +4364,8 @@
       {"id": "SelainaOranteWrit", "type": "timer"}
     ] },
     { "name": "Sepulcher of Nightmares", "steps": [
+      {"id": "pickup:31393", "name": "Pick up Mitts of the Hunter", "type": "pickup", "pickup": 31393},
+      {"id": "pickup:31394", "name": "Pick up Circle of Raven Might", "type": "pickup", "pickup": 31394},
       {"id": "caligaegis", "name": "Pick up Caliginous Aegis", "type": "pickup"},
       {"id": "IniquitousFragment", "name": "Pick up Iniquitous Fragment", "type": "pickup"},
       {"id": "JournalHighArchonKraest", "name": "Pick up Journal of High Archon Kraest", "type": "pickup"},
@@ -5736,6 +5792,9 @@
       {"id": "AccessSilyunChapterhouse", "name": "Give Whispering Blade Introduction to Hashina", "type": "turn-in"},
       {"id": "WhisperingBladeInfiltrationComplete", "name": "Finish the quest", "type": "completion"},
       {"id": "WhisperingBladeInfiltrationWait", "type": "timer"}
+    ] },
+    { "name": "White Rabbit", "steps": [
+      {"id": "pickup:8400", "name": "Finish the quest: get Orb of the Bunny Booty", "type": "completion", "pickup": 8400}
     ] },
     { "name": "Wicked Skeleton Kill Task", "steps": [
       {"id": "wickedskeletonkillcount", "name": "Accept the kill task", "type": "kill-task"},
