@@ -131,7 +131,7 @@ namespace ACE.Database
 
         private readonly ConcurrentDictionary<WeenieType, List<ACE.Entity.Models.Weenie>> weenieCacheByType = new ConcurrentDictionary<WeenieType, List<ACE.Entity.Models.Weenie>>();
 
-        private readonly Dictionary<uint /* Spell ID */, ACE.Entity.Models.Weenie> scrollsBySpellID = new Dictionary<uint, ACE.Entity.Models.Weenie>();
+        private readonly ConcurrentDictionary<uint /* Spell ID */, ACE.Entity.Models.Weenie> scrollsBySpellID = new ConcurrentDictionary<uint, ACE.Entity.Models.Weenie>(); // Luminarch: areas that make loot at the same time crashed the server with a Dictionary
 
         private void PopulateWeenieSpecificCaches()
         {
