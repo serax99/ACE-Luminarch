@@ -12,6 +12,8 @@ namespace ACE.Entity.Enum.Properties
         Undef                                    = 0,
         QuestBonusRequired                       = 45000, // Luminarch: quest bonus. The points a portal needs
         PortalVariation                          = 45001, // Luminarch: variations. The one this kind of portal leads to, unless a placed one has another
+        EnlightenmentRequired                    = 45002, // Luminarch: creatures. The enlightenments a portal needs
+        CreatureAugmentsRequired                 = 45003, // Luminarch: creatures. The Creature augmentations a portal needs
         ItemType                                 = 1,
         [AssessmentProperty]
         CreatureType                             = 2,

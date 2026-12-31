@@ -248,6 +248,9 @@ namespace ACE.Server.WorldObjects
 
                 if (!HasMilestone(player)) // Luminarch: achievements
                     return new ActivationResult(false);
+
+                if (!HasProgress(player)) // Luminarch: creatures
+                    return new ActivationResult(false);
             }
 
             if (QuestRestriction != null && !player.IgnorePortalRestrictions)

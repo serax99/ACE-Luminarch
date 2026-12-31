@@ -73,8 +73,26 @@ small, it is one and a half times as many. The original dungeon stays as it is.
 | 10 | Resplendent Olthoi Mound | 4500230 | Hive Warrior Mound (586E) | 136 and 14 Resplendent Virindi | 32 | 4 |
 | 10 | Resplendent Tusker Barracks | 4500231 | Tusker Barracks (5A48) | 108 | 27 | 5 |
 
-The portals stand in the normal world, see below. Players need level 275. Each exit (4500261 to 4500271) leads back to the portal of its dungeon.
+The portals stand in the normal world, see below. Each exit (4500261 to 4500271) leads back to the portal of its dungeon.
 To place another portal, stand where it should be and type `@createinst 4500221`, with the number from the table. It leads to our dungeon by itself, so `/variation portal` isn't needed.
+
+**What a portal needs:** enlightenments and Creature augmentations, but no level, except for tier 1. Players see it when they examine the portal.
+
+| Tier | Level | Enlightenments | Creature augmentations |
+|---|---|---|---|
+| 1 | 235 | 0 | 0 |
+| 2 | | 5 | 25 |
+| 3 | | 15 | 75 |
+| 4 | | 28 | 150 |
+| 5 | | 43 | 250 |
+| 6 | | 60 | 375 |
+| 7 | | 85 | 600 |
+| 8 | | 105 | 800 |
+| 9 | | 125 | 1,040 |
+| 10, both | | 145 | 1,325 |
+
+That is roughly the weakest player who can still win against one creature at a time, with constant healing and other augmentations to match. It is calculated from measured damage, not played.
+It is `PropertyInt` 45002 (enlightenments) and 45003 (Creature augmentations) of the portal's weenie, and works for any portal. Portals summoned from it need the same.
 
 **The quest:** a few of the creatures carry a tusk or a pincer, always at the same places, as in the original dungeons. A player can take one of each kind every 20 hours.
 Brighteyes, the Tailor in Oolutanga's Refuge takes the tusks, and Behdo Yii in Redspire the pincers. The reward is worth about 25 kills:
@@ -209,5 +227,6 @@ In the normal world, with our creatures in place of ACE's random spawns. In each
 - **How long it takes:** at 400 kills an hour, which is an estimate, tier 1 drops about 60 coins an hour and tier 10 about 120. Raising Creature, Item, Life, one weapon, the three
   defenses and Duration evenly then takes about 90 hours to 100 of each, 375 to 500 and 660 to 1,000. Quests and Rafiq al-Nadim shorten that.
 - They have no augmentations of their own. Their skills, damage and health are simply set to what a player of that tier can handle.
+- They notice players from 9 to 12.5 m, half as far as others (`PropertyFloat` 31). Otherwise about twice as many would attack at once in the full dungeons.
 - They hit with their claws and spells, except the Mercenaries, who carry swords. All drop loot of tier 8.
 - They look like creatures of the original game, in other colors. The Tuskers are as large as the original ones of their dungeon, because larger ones don't fit there.

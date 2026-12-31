@@ -1,4 +1,4 @@
--- Luminarch: leads to our version of this dungeon, landblock 5B46 in variation 2. Property 45001 is the variation
+-- Luminarch: leads to our version of this dungeon, landblock 5B46 in variation 2. Property 45001 is the variation, 45002 the enlightenments and 45003 the Creature augmentations a player needs
 DELETE FROM `weenie` WHERE `class_Id` = 4500225;
 
 INSERT INTO `weenie` (`class_Id`, `class_Name`, `type`, `last_Modified`)
@@ -7,11 +7,12 @@ VALUES (4500225, 'lum4500225-searingtuskercave', 7, '2026-12-30 00:00:00') /* Po
 INSERT INTO `weenie_properties_int` (`object_Id`, `type`, `value`)
 VALUES (4500225, 1, 65536)
      , (4500225, 16, 32)
-     , (4500225, 86, 275)
      , (4500225, 93, 3084)
      , (4500225, 111, 49)
      , (4500225, 133, 4)
-     , (4500225, 45001, 2);
+     , (4500225, 45001, 2)
+     , (4500225, 45002, 43)
+     , (4500225, 45003, 250);
 
 INSERT INTO `weenie_properties_bool` (`object_Id`, `type`, `value`)
 VALUES (4500225, 1, True)

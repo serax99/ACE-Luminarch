@@ -189,6 +189,10 @@ namespace ACE.Server.Network.Structure
                 // Luminarch: achievements
                 if (((Portal)wo).DescribeMilestone() is { } milestone)
                     PropertiesString[PropertyString.LongDesc] = PropertiesString.TryGetValue(PropertyString.LongDesc, out var text) ? $"{text}\n\n{milestone}" : milestone;
+
+                // Luminarch: creatures
+                if (((Portal)wo).DescribeProgress() is { } progress)
+                    PropertiesString[PropertyString.LongDesc] = PropertiesString.TryGetValue(PropertyString.LongDesc, out var before) ? $"{before}\n\n{progress}" : progress;
             }
 
             if (wo is SlumLord slumLord)

@@ -1,4 +1,4 @@
--- Luminarch: leads to our version of this dungeon, landblock 5749 in variation 2. Property 45001 is the variation
+-- Luminarch: leads to our version of this dungeon, landblock 5749 in variation 2. Property 45001 is the variation, 45002 the enlightenments and 45003 the Creature augmentations a player needs
 DELETE FROM `weenie` WHERE `class_Id` = 4500223;
 
 INSERT INTO `weenie` (`class_Id`, `class_Name`, `type`, `last_Modified`)
@@ -7,11 +7,12 @@ VALUES (4500223, 'lum4500223-gleamingtuskerlodge', 7, '2026-12-30 00:00:00') /* 
 INSERT INTO `weenie_properties_int` (`object_Id`, `type`, `value`)
 VALUES (4500223, 1, 65536)
      , (4500223, 16, 32)
-     , (4500223, 86, 275)
      , (4500223, 93, 3084)
      , (4500223, 111, 49)
      , (4500223, 133, 4)
-     , (4500223, 45001, 2);
+     , (4500223, 45001, 2)
+     , (4500223, 45002, 15)
+     , (4500223, 45003, 75);
 
 INSERT INTO `weenie_properties_bool` (`object_Id`, `type`, `value`)
 VALUES (4500223, 1, True)
