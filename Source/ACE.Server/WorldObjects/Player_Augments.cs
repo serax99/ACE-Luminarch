@@ -50,7 +50,8 @@ namespace ACE.Server.WorldObjects
             if (spell.IsFellowshipSpell || spell.IsDamageOverTime || Augments.GetForEnchantments(spell.School) is not Augment augment)
                 return value;
 
-            return Augments.GetStrength(spell.School, spell.StatModType, spell.StatModKey, spell.IsBeneficial, spell.IsSelfTargeted, value, GetAugmentPoints(augment));
+            return Augments.GetStrength(spell.School, spell.StatModType, spell.StatModKey, spell.IsBeneficial, spell.IsSelfTargeted, value, GetAugmentPoints(augment),
+                PropertyManager.GetDouble("aug_aura_rate").Item);
         }
 
         /// <summary>

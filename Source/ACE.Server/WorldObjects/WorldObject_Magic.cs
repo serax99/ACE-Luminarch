@@ -107,7 +107,7 @@ namespace ACE.Server.WorldObjects
         public static bool MagicDefenseCheck(uint casterMagicSkill, uint targetMagicDefenseSkill, out float resistChance)
         {
             // uses regular 0.03 factor, and not magic casting 0.07 factor
-            var chance = SkillCheck.GetSkillChance((int)casterMagicSkill, (int)targetMagicDefenseSkill);
+            var chance = SkillCheck.GetFightChance(casterMagicSkill, targetMagicDefenseSkill); // Luminarch: fight skills
             var rng = ThreadSafeRandom.Next(0.0f, 1.0f);
 
             resistChance = (float)(1.0f - chance);

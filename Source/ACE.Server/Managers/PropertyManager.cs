@@ -647,6 +647,7 @@ namespace ACE.Server.Managers
                 ("chat_requires_player_age", new Property<long>(0, "the amount of time in seconds a player is required to have played for global chat privileges")),
                 ("retail_luminance_level", new Property<long>(200, "the level from which monsters of the original game give at least the luminance of retail_luminance_min")), // Luminarch: luminance
                 ("retail_luminance_min", new Property<long>(500, "the least luminance that monsters of the original game give from retail_luminance_level on, before bonuses. 0 is none. Our own monsters, from weenie class id 4500000 on, are never changed")), // Luminarch: luminance
+                ("fight_skill_percent_from", new Property<long>(600, "above this skill, the chance to hit, evade and resist depends on how many percent two skills differ, instead of how many points. 0 is the original game")), // Luminarch: fight skills
                 ("coin_quest_reward", new Property<long>(1, "how many Luminarch Coins come with a reward from coin_quest_items. 0 is none")), // Luminarch: quest coins
                 ("retail_radiance_max_level", new Property<long>(0, "the highest level at which monsters of the original game give retail_radiance. 0 is no limit")), // Luminarch: radiance
                 ("retail_radiance_min_level", new Property<long>(150, "the level from which monsters of the original game give retail_radiance")), // Luminarch: radiance
@@ -706,6 +707,7 @@ namespace ACE.Server.Managers
                 ("coin_drop_tier_7", new Property<double>(0.005, "how many Luminarch Coins a monster with loot of tier 7 drops on average. 0.01 is one in a hundred monsters")), // Luminarch: coin drops
                 ("coin_drop_tier_8", new Property<double>(0.01, "how many Luminarch Coins a monster with loot of tier 8 drops on average. 0.01 is one in a hundred monsters")), // Luminarch: coin drops
                 ("coin_drop_tier_9", new Property<double>(0.05, "how many Luminarch Coins a monster with loot of tier 9 drops on average. 0.01 is one in a hundred monsters")), // Luminarch: coin drops
+                ("aug_aura_rate", new Property<double>(0.015, "how much Item augmentations add to Heart Seeker and Defender, times the square root of their number. With 0.015, 100 add 15% and 400 add 30%")), // Luminarch: augmentations
                 ("ring_area_radius", new Property<double>(6, "how far a player's ring spells reach, in meters from the player to the edge of a monster. Only with ring_area")), // Luminarch: ring spells
                 ("spell_imperil_share", new Property<double>(1, "how much of what Imperil adds to the damage of weapons it also adds to players' war and void spells against monsters. 1 is all of it, 0 is the original game")), // Luminarch: spell damage
                 ("void_vulnerability_share", new Property<double>(0.75, "how much of the strongest vulnerability on a monster also counts for players' void spells. 1 is all of it, 0 is the original game")), // Luminarch: spell damage

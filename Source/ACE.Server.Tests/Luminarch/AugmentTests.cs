@@ -110,7 +110,7 @@ namespace ACE.Server.Tests.Luminarch
         [DataRow(MagicSchool.ItemEnchantment, IntAdd, (uint)PropertyInt.WeaponAuraDamage, true, true, 20f, 25f)]
         [DataRow(MagicSchool.ItemEnchantment, IntAdd, (uint)PropertyInt.WeaponAuraDamage, true, false, 20f, 20f)]
         [DataRow(MagicSchool.ItemEnchantment, IntAdd, (uint)PropertyInt.WeaponAuraSpeed, true, true, -80f, -90f)]
-        [DataRow(MagicSchool.ItemEnchantment, FloatAdd, (uint)PropertyFloat.WeaponAuraOffense, true, true, 0.2f, 0.3f)]
+        [DataRow(MagicSchool.ItemEnchantment, FloatAdd, (uint)PropertyFloat.WeaponAuraOffense, true, true, 0.2f, 0.24743f)]
         [DataRow(MagicSchool.ItemEnchantment, FloatAdd, (uint)PropertyFloat.WeaponAuraElemental, true, true, 0.08f, 0.13f)]
         [DataRow(MagicSchool.ItemEnchantment, FloatAdd, (uint)PropertyFloat.ArmorModVsAcid, true, false, 2f, 2.1f)]
         [DataRow(MagicSchool.ItemEnchantment, FloatAdd, (uint)PropertyFloat.ArmorModVsNether, true, false, 2f, 2.1f)]
@@ -167,16 +167,17 @@ namespace ACE.Server.Tests.Luminarch
         }
 
         [TestMethod]
-        public void AurasGainLessAndLess()
+        public void AurasGainLessAndLessButNeverStop()
         {
-            Assert.AreEqual(1, Augments.GetAuraBonus(100), 0.0001);
-            Assert.AreEqual(1.375, Augments.GetAuraBonus(150), 0.0001);
+            Assert.AreEqual(0, Augments.GetAuraBonus(0, 0.015));
+            Assert.AreEqual(0.15, Augments.GetAuraBonus(100, 0.015), 0.0001);
+            Assert.AreEqual(0.3, Augments.GetAuraBonus(400, 0.015), 0.0001);
 
-            for (var n = 0; n < 2000; n++)
+            for (var n = 0; n < 4000; n++)
             {
-                var gain = Augments.GetAuraBonus(n + 1) - Augments.GetAuraBonus(n);
-                Assert.IsTrue(gain is > 0.00099 and < 0.01001, $"{n}: {gain}");
-                Assert.IsTrue(gain >= Augments.GetAuraBonus(n + 2) - Augments.GetAuraBonus(n + 1) - 1e-9, $"{n}");
+                var gain = Augments.GetAuraBonus(n + 1, 0.015) - Augments.GetAuraBonus(n, 0.015);
+                Assert.IsGreaterThan(0, gain);
+                Assert.IsLessThan(gain, Augments.GetAuraBonus(n + 2, 0.015) - Augments.GetAuraBonus(n + 1, 0.015));
             }
         }
     }

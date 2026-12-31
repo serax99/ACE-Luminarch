@@ -162,7 +162,8 @@ namespace ACE.Server.Managers
         /// </summary>
         /// <param name="value">The strength without augmentations</param>
         /// <param name="points">The number of augmentations, times their effect</param>
-        public static float GetStrength(MagicSchool school, EnchantmentTypeFlags type, uint key, bool beneficial, bool self, float value, double points)
+        /// <param name="auraRate">See <see cref="GetAuraBonus"/></param>
+        public static float GetStrength(MagicSchool school, EnchantmentTypeFlags type, uint key, bool beneficial, bool self, float value, double points, double auraRate = 0.015)
         {
             if (points <= 0)
                 return value;
@@ -192,7 +193,7 @@ namespace ACE.Server.Managers
                     {
                         PropertyFloat.WeaponAuraElemental => points * 0.005,
                         PropertyFloat.WeaponAuraManaConv => points * 0.01,
-                        PropertyFloat.WeaponAuraOffense or PropertyFloat.WeaponAuraDefense => GetAuraBonus(points),
+                        PropertyFloat.WeaponAuraOffense or PropertyFloat.WeaponAuraDefense => GetAuraBonus(points, auraRate),
                         _ => 0,
                     });
 
@@ -210,23 +211,10 @@ namespace ACE.Server.Managers
         }
 
         /// <summary>
-        /// 1% for each of the first 100. After that every 50 add less, down to 0.1% each
+        /// What Heart Seeker and Defender gain. Each one adds a little less than the one before it, but it never ends: with a rate of 1.5%, 100 add 15%,
+        /// 400 add 30% and 1,600 add 60%
         /// </summary>
-        public static double GetAuraBonus(double points)
-        {
-            var bonus = Math.Min(points, 100) * 0.01;
-            var rate = 0.0075;
-
-            for (var start = 100; points > start; start += 50, rate *= 0.75)
-            {
-                if (rate <= 0.001)
-                    return bonus + (points - start) * 0.001;
-
-                bonus += Math.Min(points - start, 50) * rate;
-            }
-
-            return bonus;
-        }
+        public static double GetAuraBonus(double points, double rate) => rate * Math.Sqrt(points);
 
         /// <summary>
         /// How many augmentations count for life magic that weakens enemies, such as Imperil and vulnerabilities. The first 100 count fully, and later ones

@@ -397,7 +397,7 @@ namespace ACE.Server.Entity
 
             EffectiveDefenseSkill = defender.GetEffectiveDefenseSkill(CombatType);
 
-            var evadeChance = 1.0f - SkillCheck.GetSkillChance(EffectiveAttackSkill, EffectiveDefenseSkill);
+            var evadeChance = 1.0f - SkillCheck.GetFightChance(EffectiveAttackSkill, EffectiveDefenseSkill); // Luminarch: fight skills
             return (float)evadeChance;
         }
 
