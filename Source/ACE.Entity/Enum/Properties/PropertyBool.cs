@@ -12,6 +12,7 @@ namespace ACE.Entity.Enum.Properties
         BuffBot                          = 45001, // Luminarch: buff bot. An NPC that casts buffs on players who use it
         Lesson                           = 45002, // Luminarch: lessons. Something in a shop that teaches the spells of its spell book
         SalesInCoins                     = 45003, // Luminarch: bank. A player who wants coins from vendors, not pyreals in the bank
+        GivesEssences                    = 45004, // Luminarch: slayer stones. A boss that gives essences of its kind
         [Ephemeral]
         Stuck                            = 1,
         [AssessmentProperty][Ephemeral]

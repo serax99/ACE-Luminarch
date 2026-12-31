@@ -52,6 +52,8 @@ namespace ACE.Server.WorldObjects
             if (KillQuest3 != null)
                 OnDeath_HandleKillTask(KillQuest3);
 
+            OnDeath_GiveEssences(); // Luminarch: slayer stones
+
             if (!IsOnNoDeathXPLandblock)
                 OnDeath_GrantXP();
 
@@ -678,6 +680,14 @@ namespace ACE.Server.WorldObjects
                     corpse.TryAddToInventory(coins);
                 else
                     droppedItems.Add(coins);
+            }
+
+            if (CreateCore() is { } core) // Luminarch: slayer stones
+            {
+                if (corpse != null)
+                    corpse.TryAddToInventory(core);
+                else
+                    droppedItems.Add(core);
             }
 
             // move wielded treasure over, which also should include Wielded objects not marked for destroy on death.

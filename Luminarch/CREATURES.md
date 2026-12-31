@@ -116,6 +116,8 @@ Each quest also gives 6 quest bonus points, once for each account. Experience an
 - The trophies are 4500201 to 4500211, their timers and the turn-ins are in `Content/sql/quests/LumTrophies.sql`, and the dungeons in `Content/variations/2`.
 - The Radiance is `PropertyFloat` 45001 of the trophy. The other rewards are in `LumTrophies.sql`.
 
+The Kindled Hills Citadel (tier 2, Lugians) has a boss instead of a trophy. It and its creatures, 4502211 to 4502219, are in [SLAYER-STONES.md](SLAYER-STONES.md).
+
 ## The land around the portals
 
 In the normal world, with our creatures in place of ACE's random spawns. In each area, the lower tier has the outside and the higher one the middle.

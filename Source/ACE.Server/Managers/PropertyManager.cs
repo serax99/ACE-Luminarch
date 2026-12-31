@@ -707,6 +707,7 @@ namespace ACE.Server.Managers
                 ("coin_drop_tier_7", new Property<double>(0.005, "how many Luminarch Coins a monster with loot of tier 7 drops on average. 0.01 is one in a hundred monsters")), // Luminarch: coin drops
                 ("coin_drop_tier_8", new Property<double>(0.01, "how many Luminarch Coins a monster with loot of tier 8 drops on average. 0.01 is one in a hundred monsters")), // Luminarch: coin drops
                 ("coin_drop_tier_9", new Property<double>(0.05, "how many Luminarch Coins a monster with loot of tier 9 drops on average. 0.01 is one in a hundred monsters")), // Luminarch: coin drops
+                ("slayer_core_chance", new Property<double>(0.0025, "how often our own creatures drop the core for a slayer stone of their tier. 0.0025 is one in 400, 0 is never")), // Luminarch: slayer stones
                 ("aug_aura_rate", new Property<double>(0.015, "how much Item augmentations add to Heart Seeker and Defender, times the square root of their number. With 0.015, 100 add 15% and 400 add 30%")), // Luminarch: augmentations
                 ("ring_area_radius", new Property<double>(6, "how far a player's ring spells reach, in meters from the player to the edge of a monster. Only with ring_area")), // Luminarch: ring spells
                 ("spell_imperil_share", new Property<double>(1, "how much of what Imperil adds to the damage of weapons it also adds to players' war and void spells against monsters. 1 is all of it, 0 is the original game")), // Luminarch: spell damage

@@ -14,6 +14,8 @@ namespace ACE.Entity.Enum.Properties
         PortalVariation                          = 45001, // Luminarch: variations. The one this kind of portal leads to, unless a placed one has another
         EnlightenmentRequired                    = 45002, // Luminarch: creatures. The enlightenments a portal needs
         CreatureAugmentsRequired                 = 45003, // Luminarch: creatures. The Creature augmentations a portal needs
+        CreatureTier                             = 45004, // Luminarch: slayer stones. The tier of a creature of ours, 1 to 10
+        SlayerStoneTier                          = 45005, // Luminarch: slayer stones. The tier of the stone that was used on a weapon
         ItemType                                 = 1,
         [AssessmentProperty]
         CreatureType                             = 2,

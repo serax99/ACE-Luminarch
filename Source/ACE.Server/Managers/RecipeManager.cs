@@ -65,6 +65,8 @@ namespace ACE.Server.Managers
                 return;
             }
 
+            if (player.TryUseSlayerItem(source, target)) return; // Luminarch: slayer stones
+
             var recipe = GetRecipe(player, source, target);
 
             if (recipe == null)
@@ -390,7 +392,7 @@ namespace ACE.Server.Managers
         /// <summary>
         /// Sends an UpdateObj to the client for modified sources / targets
         /// </summary>
-        private static void UpdateObj(Player player, WorldObject obj)
+        internal static void UpdateObj(Player player, WorldObject obj)
         {
             if (Debug)
                 Console.WriteLine($"{player.Name}.UpdateObj({obj.Name})");

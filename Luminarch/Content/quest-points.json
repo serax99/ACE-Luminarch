@@ -2952,6 +2952,9 @@
       {"id": "KillBoshBosh_Start", "name": "Talk to Kuuru", "type": "start"},
       {"id": "KillBoshBosh_Wait", "name": "Finish the quest", "type": "completion"}
     ] },
+    { "name": "Kindled Hills Citadel", "steps": [
+      {"id": "LumBossLugian02", "name": "Defeat Tharkul, Kindled Warlord", "type": "boss"}
+    ] },
     { "name": "Kindled Olthoi Pincer Quest", "steps": [
       {"id": "LumKindledPincerPickUp", "name": "Pick up Kindled Olthoi Pincer", "type": "pickup"},
       {"id": "turnin:4500202:Behdo Yii", "name": "Give Kindled Olthoi Pincer to Behdo Yii", "type": "completion", "npcs": [10842], "item": 4500202}

@@ -429,6 +429,13 @@ namespace ACE.Server.WorldObjects
             set { if (!value.HasValue) RemoveProperty(PropertyFloat.SlayerDamageBonus); else SetProperty(PropertyFloat.SlayerDamageBonus, value.Value); }
         }
 
+        // Luminarch: slayer stones
+        public int? SlayerStoneTier
+        {
+            get => GetProperty(PropertyInt.SlayerStoneTier);
+            set { if (!value.HasValue) RemoveProperty(PropertyInt.SlayerStoneTier); else SetProperty(PropertyInt.SlayerStoneTier, value.Value); }
+        }
+
         /// <summary>
         /// Returns the slayer damage multiplier for the attack weapon
         /// against a particular creature type

@@ -434,6 +434,16 @@ namespace ACE.Server.Web
                     world.Levels[i.ObjectId] = i.Value;
             }
 
+            // the quests of our bosses are given by SlayerStones, not by their own data
+            var bosses = context.WeeniePropertiesBool.Where(b => b.Type == (ushort)PropertyBool.GivesEssences && b.Value).Select(b => b.ObjectId).ToHashSet();
+            var kinds = context.WeeniePropertiesInt.Where(i => bosses.Contains(i.ObjectId) && i.Type == (ushort)PropertyInt.CreatureType).ToDictionary(i => i.ObjectId, i => (CreatureType)i.Value);
+
+            foreach (var tier in context.WeeniePropertiesInt.Where(i => bosses.Contains(i.ObjectId) && i.Type == (ushort)PropertyInt.CreatureTier))
+            {
+                if (kinds.TryGetValue(tier.ObjectId, out var kind) && SlayerStones.Kinds.Contains(kind) && tier.Value is >= 1 and <= SlayerStones.HighestTier)
+                    world.AddFlag(SlayerStones.GetBossQuest(tier.Value, kind), tier.ObjectId, true);
+            }
+
             foreach (var i in context.LandblockInstance.Select(i => new { i.WeenieClassId, i.ObjCellId, i.OriginX, i.OriginY }))
                 world.AddSpot(i.WeenieClassId, ToSpot(i.ObjCellId, i.OriginX, i.OriginY));
 

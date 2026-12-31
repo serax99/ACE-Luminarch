@@ -165,7 +165,7 @@ namespace ACE.Server.Tests.Luminarch
         {
             var open = Ours().Quests.Where(q => !q.Completion && q.Steps.All(s => s.Type != QuestPoints.CompletionType)).Select(q => q.Name);
 
-            CollectionAssert.AreEqual(new[] { "Betting and Games", "Boss Trophies", "Fishing", "Message Shards", "Olthoi Invasion", "Small Tasks", "Society Keeps and Stores", "Temple of Enlightenment", "Timers and Counters", "Treasure Chests" }, open.ToArray());
+            CollectionAssert.AreEqual(new[] { "Betting and Games", "Boss Trophies", "Fishing", "Kindled Hills Citadel", "Message Shards", "Olthoi Invasion", "Small Tasks", "Society Keeps and Stores", "Temple of Enlightenment", "Timers and Counters", "Treasure Chests" }, open.ToArray());
         }
 
         [TestMethod]

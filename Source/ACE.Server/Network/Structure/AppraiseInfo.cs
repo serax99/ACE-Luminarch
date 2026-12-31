@@ -195,6 +195,10 @@ namespace ACE.Server.Network.Structure
                     PropertiesString[PropertyString.LongDesc] = PropertiesString.TryGetValue(PropertyString.LongDesc, out var before) ? $"{before}\n\n{progress}" : progress;
             }
 
+            // Luminarch: slayer stones
+            if (Player.DescribeStone(wo) is { } slayer)
+                PropertiesString[PropertyString.Use] = PropertiesString.TryGetValue(PropertyString.Use, out var use) ? $"{use}\n\n{slayer}" : slayer;
+
             if (wo is SlumLord slumLord)
             {                
                 PropertiesBool.Clear();
