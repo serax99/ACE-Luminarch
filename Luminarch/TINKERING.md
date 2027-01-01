@@ -1,0 +1,76 @@
+# Tinkering
+
+Two changes to tinkering: an item can be tinkered 20 times instead of 10, and a bag can imbue a weapon with three effects at once.
+
+## 20 tinkers
+
+Everything else works as in the original game. Each tinker is harder than the one before, and ours go on with the same step:
+
+| Tinker | 1 | 5 | 10 | 11 | 15 | 20 |
+|---|---|---|---|---|---|---|
+| Difficulty | x1 | x2 | x4.5 | x5 | x7 | x9.5 |
+| Skill for an even chance, iron of workmanship 10 on a weapon of workmanship 5 | 132 | 264 | 594 | 660 | 924 | 1,254 |
+| The same on a weapon of workmanship 8 | 204 | 408 | 918 | 1,020 | 1,428 | 1,938 |
+
+About 100 more skill than that makes it nearly certain. A tinker that fails destroys the item, as always.
+
+## The triple imbue
+
+A triple imbue gives a weapon **Critical Strike**, **Crippling Blow** and one kind of **rending**.
+
+1. Get an **Imbuing Crucible**. Players who get essences from one of [our bosses](SLAYER-STONES.md#dungeons-and-bosses) of tier 6 or higher have a chance of 1 in 10 to find one.
+2. Have a full bag (100) of Black Opal and one of Fire Opal in the pack, and use the crucible on a full bag of the third salvage. If there are several bags of a kind, it takes those with the best workmanship, and the game shows them before asking.
+3. Use the bag on a weapon in the pack. The game shows the chance and asks first.
+
+| Salvage | Bag | Rending |
+|---|---|---|
+| Sunstone | 4500431 Armor | Armor. Not for casters |
+| Emerald | 4500432 Acid | Acid |
+| White Sapphire | 4500433 Bludgeoning | Bludgeoning |
+| Aquamarine | 4500434 Cold | Cold |
+| Jet | 4500435 Lightning | Lightning |
+| Red Garnet | 4500436 Fire | Fire |
+| Black Garnet | 4500437 Piercing | Piercing |
+| Imperial Topaz | 4500438 Slashing | Slashing |
+
+- The chance is that of one normal imbue: up to 33%, or 38% with the augmentation. **If it fails, the weapon and the bag are gone.**
+- It counts as one tinker. It uses the better one of Weapon Tinkering and Magic Item Tinkering, and the average workmanship of the three bags.
+- The weapon must come from treasure and have no imbue yet. So a weapon with one imbue can't be upgraded.
+- The rending must fit the weapon's damage. A weapon without a damage type of its own takes any of them.
+- **Nether casters take any bag, and get only the two critical hit effects.** Nothing in the game makes Nether Rending.
+- Crucibles and bags can be traded.
+
+### Why the critical hits are weaker
+
+At full strength, Critical Strike and Crippling Blow multiply each other, and a weapon with both does about 2.5 times the damage. So on a weapon from a bag, each has only a part of its effect: 50% on melee weapons and bows, and 60% on casters, whose critical hits gain less.
+
+With full skill, a melee weapon or bow then has a critical hit chance of 30% instead of 50%, and a multiplier of 3.5 instead of 6. A caster has 32% and 4.
+
+Damage of a hit, measured at three stages of a character (level 275, 850 and 1,040). 1 is the best normal imbue with the same number of tinkers:
+
+| | With Imperil and a vulnerability on the monster | Without |
+|---|---|---|
+| Heavy Weapons | 1.26 to 1.31 | 1.85 to 1.99 |
+| Two Handed | 1.25 to 1.32 | 1.87 to 2.02 |
+| Missile | 1.29 to 1.36 | 2.07 to 2.16 |
+| War | 1.22 to 1.31 | 1.58 to 1.83 |
+| Void | 1.22 to 1.32 | 1.24 to 1.36 |
+
+Ten more tinkers add up to 14% to that, and less for stronger characters.
+
+Weapons of the original game that have several imbues, such as Ulgrim's Sword, keep their full effects.
+
+## Settings
+
+| Setting | Default | What it does |
+|---|---|---|
+| `@modifylong max_tinkers` | 20 | How many tinkers an item can have. Lowering it takes nothing away from items that have more |
+| `@modifydouble crucible_chance` | 0.1 | How often a boss gives a crucible. 0 is never |
+| `@modifydouble triple_imbue_weapon_share` | 0.5 | How strong the two critical hit effects are on melee weapons and bows. 1 is full strength |
+| `@modifydouble triple_imbue_magic_share` | 0.6 | The same on casters |
+
+The two shares also change weapons that players already have.
+
+To test: `@ci 4500430` gives a crucible, and `@ci 4500438` a finished bag.
+
+The code is in `Tinkering.cs` and `Player_TripleImbue.cs`. `creature-tools/triple.py`, outside this repository, made the item files. Never change the order of the list of kinds, as it sets the numbers of the bags.

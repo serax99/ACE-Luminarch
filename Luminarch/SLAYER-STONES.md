@@ -47,6 +47,7 @@ Original dungeons, changed in place, as nothing else used them. The entrances ar
 | 10 | Resplendent Black Spawn Den | 0105 | 13.6N 79.8W | 145 / 1,325 | 114 | Oolgarra (Tusker), Ozirenth (Virindi), Vrekkit (Drudge) |
 
 - A boss comes back after 15 minutes. It gives as many essences as its tier, 5 to 10 coins and 10 times the experience, and 2 quest bonus points the first time.
+- From tier 6, whoever gets essences also has a chance of 1 in 10 to find an [Imbuing Crucible](TINKERING.md).
 - A [player of the tier](CREATURES.md#which-player-a-tier-is-made-for) lives 30 to 60 seconds against a boss without healing, and needs about a minute to beat it. So one player can do it with healing. A mage needs Imperil and a vulnerability.
 - The other creatures are three small steps, as in [CREATURES.md](CREATURES.md#the-ladder). The casters are the hardest. Next to a creature, 3 or 4 usually attack at once, and up to 11 in the fullest rooms.
 - Creatures in the Citadels come back after about 1.5 minutes, in the others after 2.5, with a `dungeon_respawn_speed` of 2.

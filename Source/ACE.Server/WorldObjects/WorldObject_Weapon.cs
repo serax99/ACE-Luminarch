@@ -303,6 +303,8 @@ namespace ACE.Server.WorldObjects
             {
                 var criticalStrikeBonus = GetCriticalStrikeMod(skill);
 
+                criticalStrikeBonus = SoftenImbue(weapon, defaultPhysicalCritFrequency, criticalStrikeBonus); // Luminarch: tinkering
+
                 critRate = Math.Max(critRate, criticalStrikeBonus);
             }
 
@@ -343,6 +345,8 @@ namespace ACE.Server.WorldObjects
 
                 var criticalStrikeMod = GetCriticalStrikeMod(skill, isPvP);
 
+                criticalStrikeMod = SoftenImbue(weapon, defaultMagicCritFrequency, criticalStrikeMod); // Luminarch: tinkering
+
                 critRate = Math.Max(critRate, criticalStrikeMod);
             }
 
@@ -367,6 +371,8 @@ namespace ACE.Server.WorldObjects
             if (weapon != null && weapon.HasImbuedEffect(ImbuedEffectType.CripplingBlow))
             {
                 var cripplingBlowMod = GetCripplingBlowMod(skill);
+
+                cripplingBlowMod = SoftenImbue(weapon, defaultCritDamageMultiplier, cripplingBlowMod); // Luminarch: tinkering
 
                 critDamageMod = Math.Max(critDamageMod, cripplingBlowMod); 
             }

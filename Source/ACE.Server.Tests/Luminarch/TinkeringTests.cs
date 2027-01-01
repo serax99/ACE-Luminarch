@@ -1,0 +1,122 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+using ACE.Entity.Enum;
+using ACE.Entity.Enum.Properties;
+using ACE.Server.Entity;
+using ACE.Server.Managers;
+using ACE.Server.WorldObjects;
+
+namespace ACE.Server.Tests.Luminarch
+{
+    [TestClass]
+    public class TinkeringTests
+    {
+        private const ImbuedEffectType Crits = ImbuedEffectType.CriticalStrike | ImbuedEffectType.CripplingBlow;
+
+        [TestMethod]
+        public void TheFirstTenTinkersAreAsHardAsBefore()
+        {
+            for (var i = 0; i < 10; i++)
+                Assert.AreEqual(RecipeManager.TinkeringDifficulty[i], Tinkering.GetDifficultyMod(i));
+
+            Assert.AreEqual(10, RecipeManager.TinkeringDifficulty.Count);
+        }
+
+        [TestMethod]
+        [DataRow(10, 5.0f)]
+        [DataRow(14, 7.0f)]
+        [DataRow(19, 9.5f)]
+        [DataRow(29, 14.5f)]
+        public void EachOneAfterThatIsHarder(int tinkered, float expected) => Assert.AreEqual(expected, Tinkering.GetDifficultyMod(tinkered), 0.0001f);
+
+        [TestMethod]
+        public void OnlyTheLimitOfTenIsReplaced()
+        {
+            const int tinkered = (int)PropertyInt.NumTimesTinkered;
+
+            Assert.AreEqual(20, Tinkering.GetLimit(tinkered, (int)CompareType.GreaterThanEqual, 10, 20));
+            Assert.AreEqual(0, Tinkering.GetLimit(tinkered, (int)CompareType.NotEqual, 0, 20), "hilts need a weapon without any tinkers");
+            Assert.AreEqual(1, Tinkering.GetLimit((int)PropertyInt.ImbuedEffect, (int)CompareType.GreaterThanEqual, 1, 20));
+            Assert.AreEqual(10, Tinkering.GetLimit((int)PropertyInt.ItemWorkmanship, (int)CompareType.GreaterThanEqual, 10, 20));
+        }
+
+        /// <summary>
+        /// Players own these bags, so their numbers must stay the same
+        /// </summary>
+        [TestMethod]
+        [DataRow(MaterialType.Sunstone, 4500431u)]
+        [DataRow(MaterialType.Emerald, 4500432u)]
+        [DataRow(MaterialType.WhiteSapphire, 4500433u)]
+        [DataRow(MaterialType.Aquamarine, 4500434u)]
+        [DataRow(MaterialType.Jet, 4500435u)]
+        [DataRow(MaterialType.RedGarnet, 4500436u)]
+        [DataRow(MaterialType.BlackGarnet, 4500437u)]
+        [DataRow(MaterialType.ImperialTopaz, 4500438u)]
+        public void NumbersStayTheSame(MaterialType salvage, uint bag)
+        {
+            var kind = Tinkering.FindKind(salvage);
+
+            Assert.IsNotNull(kind);
+            Assert.AreEqual(bag, Tinkering.GetBag(kind.Value));
+            Assert.AreEqual(kind, Tinkering.FromBag(bag));
+        }
+
+        [TestMethod]
+        public void OtherItemsAreNotBags()
+        {
+            Assert.IsNull(Tinkering.FromBag(Tinkering.Crucible));
+            Assert.IsNull(Tinkering.FromBag(4500439));
+            Assert.IsNull(Tinkering.FindKind(MaterialType.BlackOpal));
+            Assert.IsNull(Tinkering.FindKind(null));
+            Assert.IsNull(Tinkering.GetSalvage(21078));
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => Tinkering.GetBag(8));
+        }
+
+        [TestMethod]
+        public void TheRendingMustFitTheWeapon()
+        {
+            var slash = Tinkering.FindKind(MaterialType.ImperialTopaz).Value;
+            var pierce = Tinkering.FindKind(MaterialType.BlackGarnet).Value;
+            var fire = Tinkering.FindKind(MaterialType.RedGarnet).Value;
+            var armor = Tinkering.FindKind(MaterialType.Sunstone).Value;
+
+            Assert.AreEqual(Crits | ImbuedEffectType.SlashRending, Tinkering.GetEffects(slash, false, DamageType.Slash));
+            Assert.AreEqual(Crits | ImbuedEffectType.PierceRending, Tinkering.GetEffects(pierce, false, DamageType.Slash | DamageType.Pierce));
+            Assert.IsNull(Tinkering.GetEffects(fire, false, DamageType.Slash));
+            Assert.AreEqual(Crits | ImbuedEffectType.FireRending, Tinkering.GetEffects(fire, false, DamageType.Undef), "a bow without an element");
+            Assert.AreEqual(Crits | ImbuedEffectType.ArmorRending, Tinkering.GetEffects(armor, false, DamageType.Fire));
+            Assert.IsNull(Tinkering.GetEffects(armor, true, DamageType.Fire));
+        }
+
+        [TestMethod]
+        public void NetherCastersTakeEveryBag()
+        {
+            for (var kind = 0; kind < Tinkering.Kinds.Count; kind++)
+                Assert.AreEqual(Crits, Tinkering.GetEffects(kind, true, DamageType.Nether));
+        }
+
+        [TestMethod]
+        public void EffectsAreSoftened()
+        {
+            Assert.AreEqual(0.3f, Tinkering.Soften(0.1f, 0.5f, 0.5), 0.0001f);
+            Assert.AreEqual(3.5f, Tinkering.Soften(1, 6, 0.5), 0.0001f);
+            Assert.AreEqual(0.5f, Tinkering.Soften(0.1f, 0.5f, 1), 0.0001f);
+            Assert.AreEqual(0.5f, Tinkering.Soften(0.1f, 0.5f, 7), 0.0001f);
+            Assert.AreEqual(0.1f, Tinkering.Soften(0.1f, 0.5f, -1), 0.0001f);
+        }
+
+        [TestMethod]
+        public void ChancesAreThoseOfOneImbue()
+        {
+            Assert.AreEqual(1 / 3.0, Player.GetImbueChance(1000, 10, 8, 0, 0), 0.0001);
+            Assert.AreEqual(1 / 3.0 + 0.05, Player.GetImbueChance(1000, 10, 8, 0, 1), 0.0001);
+            Assert.AreEqual(0.5 / 3.0, Player.GetImbueChance(340, 10, 8, 0, 0), 0.0001, "the skill is the same as the difficulty");
+            Assert.IsTrue(Player.GetImbueChance(600, 10, 8, 9, 0) < 0.001);
+            Assert.IsTrue(Player.GetImbueChance(400, 7, 8, 0, 0) < Player.GetImbueChance(400, 8, 8, 0, 0));
+        }
+    }
+}

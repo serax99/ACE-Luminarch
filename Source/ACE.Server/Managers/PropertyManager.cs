@@ -640,6 +640,7 @@ namespace ACE.Server.Managers
         public static readonly ReadOnlyDictionary<string, Property<long>> DefaultLongProperties =
             DictOf(
                 ("buffbot_level_5", new Property<long>(35, "the character level from which buff bots cast spells of level V. Below, they cast level IV")), // Luminarch: buff bot
+                ("max_tinkers", new Property<long>(20, "how many times an item can be tinkered. The original game has 10. Items with more keep them when this is lowered")), // Luminarch: tinkering
                 ("buffbot_level_6", new Property<long>(61, "the character level from which buff bots cast spells of level VI")), // Luminarch: buff bot
                 ("buffbot_level_7", new Property<long>(105, "the character level from which buff bots cast spells of level VII")), // Luminarch: buff bot
                 ("char_delete_time", new Property<long>(3600, "the amount of time in seconds a deleted character can be restored")),
@@ -708,6 +709,9 @@ namespace ACE.Server.Managers
                 ("coin_drop_tier_8", new Property<double>(0.01, "how many Luminarch Coins a monster with loot of tier 8 drops on average. 0.01 is one in a hundred monsters")), // Luminarch: coin drops
                 ("coin_drop_tier_9", new Property<double>(0.05, "how many Luminarch Coins a monster with loot of tier 9 drops on average. 0.01 is one in a hundred monsters")), // Luminarch: coin drops
                 ("slayer_core_chance", new Property<double>(0.0025, "how often our own creatures drop the core for a slayer stone of their tier. 0.0025 is one in 400, 0 is never")), // Luminarch: slayer stones
+                ("crucible_chance", new Property<double>(0.1, "how often a player who gets essences from one of our bosses of tier 6 or higher also gets an Imbuing Crucible. 0.1 is one in ten, 0 is never")), // Luminarch: tinkering
+                ("triple_imbue_weapon_share", new Property<double>(0.5, "how strong Critical Strike and Crippling Blow are on a melee weapon or bow with a triple imbue. 1 is as strong as alone, which more than doubles the damage")), // Luminarch: tinkering
+                ("triple_imbue_magic_share", new Property<double>(0.6, "how strong Critical Strike and Crippling Blow are on a caster with a triple imbue. 1 is as strong as alone")), // Luminarch: tinkering
                 ("aug_aura_rate", new Property<double>(0.015, "how much Item augmentations add to Heart Seeker and Defender, times the square root of their number. With 0.015, 100 add 15% and 400 add 30%")), // Luminarch: augmentations
                 ("ring_area_radius", new Property<double>(6, "how far a player's ring spells reach, in meters from the player to the edge of a monster. Only with ring_area")), // Luminarch: ring spells
                 ("spell_imperil_share", new Property<double>(1, "how much of what Imperil adds to the damage of weapons it also adds to players' war and void spells against monsters. 1 is all of it, 0 is the original game")), // Luminarch: spell damage

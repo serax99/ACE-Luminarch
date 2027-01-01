@@ -66,6 +66,7 @@ namespace ACE.Server.Managers
             }
 
             if (player.TryUseSlayerItem(source, target)) return; // Luminarch: slayer stones
+            if (player.TryUseTripleImbue(source, target)) return; // Luminarch: tinkering
 
             var recipe = GetRecipe(player, source, target);
 
@@ -228,7 +229,7 @@ namespace ACE.Server.Managers
             }
 
             // thanks to Endy's Tinkering Calculator for this formula!
-            var attemptMod = TinkeringDifficulty[tinkeredCount];
+            var attemptMod = Tinkering.GetDifficultyMod(tinkeredCount); // Luminarch: tinkering
 
             var difficulty = (int)Math.Floor(((salvageMod * 5.0f) + (itemWorkmanship * salvageMod * 2.0f) - (toolWorkmanship * workmanshipMod * salvageMod / 5.0f)) * attemptMod);
 
@@ -859,7 +860,7 @@ namespace ACE.Server.Managers
                 if (Debug)
                     Console.WriteLine($"PropertyInt.{(PropertyInt)requirement.Stat} {(CompareType)requirement.Enum} {requirement.Value}, current: {value}");
 
-                if (!VerifyRequirement(player, (CompareType)requirement.Enum, normalized, Convert.ToDouble(requirement.Value), requirement.Message))
+                if (!VerifyRequirement(player, (CompareType)requirement.Enum, normalized, Tinkering.GetLimit(requirement.Stat, requirement.Enum, requirement.Value, PropertyManager.GetLong("max_tinkers").Item), requirement.Message)) // Luminarch: tinkering
                     return false;
             }
 
@@ -1507,7 +1508,7 @@ namespace ACE.Server.Managers
             return result;
         }
 
-        private static void HandleTinkerLog(WorldObject source, WorldObject target)
+        internal static void HandleTinkerLog(WorldObject source, WorldObject target) // Luminarch: tinkering
         {
             if (target.TinkerLog != null)
                 target.TinkerLog += ",";

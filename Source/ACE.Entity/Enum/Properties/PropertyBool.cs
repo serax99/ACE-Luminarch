@@ -13,6 +13,7 @@ namespace ACE.Entity.Enum.Properties
         Lesson                           = 45002, // Luminarch: lessons. Something in a shop that teaches the spells of its spell book
         SalesInCoins                     = 45003, // Luminarch: bank. A player who wants coins from vendors, not pyreals in the bank
         GivesEssences                    = 45004, // Luminarch: slayer stones. A boss that gives essences of its kind
+        TripleImbued                     = 45005, // Luminarch: tinkering. A weapon that a triple imbue bag was used on
         [Ephemeral]
         Stuck                            = 1,
         [AssessmentProperty][Ephemeral]

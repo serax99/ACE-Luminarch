@@ -206,6 +206,11 @@ namespace ACE.Server.WorldObjects
             var room = new ItemsToReceive(this);
             room.Add(essence, count);
 
+            var findsCrucible = RollForCrucible(tier); // Luminarch: tinkering
+
+            if (findsCrucible)
+                room.Add(Tinkering.Crucible, 1);
+
             if (room.PlayerExceedsLimits || WorldObjectFactory.CreateNewWorldObject(essence) is not { } item)
             {
                 TellAboutStones($"You have no room for the {GetWeenieName(essence, 2)}, so you got none. You can try again when {boss.Name} is back.");
@@ -223,6 +228,14 @@ namespace ACE.Server.WorldObjects
             QuestManager.Update(quest);
 
             TellAboutStones($"You take {count} {GetWeenieName(essence, count)} from {boss.Name}.");
+
+            if (findsCrucible && WorldObjectFactory.CreateNewWorldObject(Tinkering.Crucible) is { } crucible)
+            {
+                if (TryCreateInInventoryWithNetworking(crucible))
+                    TellAboutStones($"You also find {WithArticle(crucible.Name)}!");
+                else
+                    crucible.Destroy();
+            }
         }
     }
 }

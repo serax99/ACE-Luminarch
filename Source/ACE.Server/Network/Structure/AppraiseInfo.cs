@@ -199,6 +199,10 @@ namespace ACE.Server.Network.Structure
             if (Player.DescribeStone(wo) is { } slayer)
                 PropertiesString[PropertyString.Use] = PropertiesString.TryGetValue(PropertyString.Use, out var use) ? $"{use}\n\n{slayer}" : slayer;
 
+            // Luminarch: tinkering
+            if (Player.DescribeTripleImbue(wo) is { } triple)
+                PropertiesString[PropertyString.Use] = PropertiesString.TryGetValue(PropertyString.Use, out var useBefore) ? $"{useBefore}\n\n{triple}" : triple;
+
             if (wo is SlumLord slumLord)
             {                
                 PropertiesBool.Clear();

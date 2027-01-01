@@ -1,0 +1,32 @@
+-- Luminarch: made from an Imbuing Crucible, Black Opal, Fire Opal and Imperial Topaz. See Luminarch/TINKERING.md. Made by creature-tools/triple.py
+DELETE FROM `weenie` WHERE `class_Id` = 4500438;
+
+INSERT INTO `weenie` (`class_Id`, `class_Name`, `type`, `last_Modified`)
+VALUES (4500438, 'lum4500438-slashingtripleimbuebag', 44, '2026-12-31 00:00:00') /* CraftTool */;
+
+INSERT INTO `weenie_properties_int` (`object_Id`, `type`, `value`)
+VALUES (4500438, 1, 2048)
+     , (4500438, 5, 100)
+     , (4500438, 16, 524296)
+     , (4500438, 19, 0)
+     , (4500438, 33, 1)
+     , (4500438, 93, 1044)
+     , (4500438, 94, 33025)
+     , (4500438, 105, 10)
+     , (4500438, 170, 1);
+
+INSERT INTO `weenie_properties_bool` (`object_Id`, `type`, `value`)
+VALUES (4500438, 22, True)
+     , (4500438, 69, False);
+
+INSERT INTO `weenie_properties_string` (`object_Id`, `type`, `value`)
+VALUES (4500438, 1, 'Slashing Triple Imbue Bag')
+     , (4500438, 14, 'Use this on a weapon or caster that does slashing damage, or has no damage type of its own, in your pack. It must come from treasure and have no imbue yet. Nether casters take any triple imbue bag.')
+     , (4500438, 16, 'Imbues a weapon with Critical Strike, Crippling Blow and Slashing Rending at once. The two critical hit effects are weaker than they would be alone. If it fails, the weapon is destroyed.');
+
+INSERT INTO `weenie_properties_d_i_d` (`object_Id`, `type`, `value`)
+VALUES (4500438, 1, 33554817)
+     , (4500438, 3, 536870932)
+     , (4500438, 8, 100667436)
+     , (4500438, 22, 872415275)
+     , (4500438, 50, 100673278);
