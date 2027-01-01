@@ -38,7 +38,7 @@ namespace ACE.Server.Managers
         ];
 
         /// <summary>
-        /// Bags of salvage that have a recipe for weapons. The rare foolproof ones are left out, as they are worth more on their own
+        /// Bags of salvage that have a recipe for weapons
         /// </summary>
         private static readonly Dictionary<uint, MaterialType> salvageBags = new()
         {
@@ -54,7 +54,38 @@ namespace ACE.Server.Managers
             [21086] = MaterialType.WhiteSapphire, [30260] = MaterialType.WhiteSapphire
         };
 
-        public static MaterialType? GetSalvage(uint weenieClassId) => salvageBags.TryGetValue(weenieClassId, out var material) ? material : null;
+        /// <summary>
+        /// Salvage that never fails on its own: the rare ones, and the ones that were for sale in the original game
+        /// </summary>
+        private static readonly Dictionary<uint, MaterialType> foolproofBags = new()
+        {
+            [30094] = MaterialType.Aquamarine, [36619] = MaterialType.Aquamarine,
+            [30095] = MaterialType.BlackGarnet, [36620] = MaterialType.BlackGarnet,
+            [30096] = MaterialType.BlackOpal, [36621] = MaterialType.BlackOpal,
+            [30097] = MaterialType.Emerald, [36622] = MaterialType.Emerald,
+            [30098] = MaterialType.FireOpal, [36623] = MaterialType.FireOpal,
+            [30099] = MaterialType.ImperialTopaz, [36624] = MaterialType.ImperialTopaz,
+            [30100] = MaterialType.Jet, [36625] = MaterialType.Jet,
+            [30102] = MaterialType.RedGarnet, [36626] = MaterialType.RedGarnet,
+            [30103] = MaterialType.Sunstone, [36627] = MaterialType.Sunstone,
+            [30104] = MaterialType.WhiteSapphire, [36628] = MaterialType.WhiteSapphire
+        };
+
+        /// <summary>
+        /// How many salvages go into a bag
+        /// </summary>
+        public const int Parts = 3;
+
+        public static MaterialType? GetSalvage(uint weenieClassId) =>
+            salvageBags.TryGetValue(weenieClassId, out var material) || foolproofBags.TryGetValue(weenieClassId, out material) ? material : null;
+
+        public static bool IsFoolproof(uint weenieClassId) => foolproofBags.ContainsKey(weenieClassId);
+
+        /// <summary>
+        /// Each foolproof salvage takes away a third of the risk, so three leave none
+        /// </summary>
+        public static double AddFoolproof(double chance, int foolproof) =>
+            foolproof >= Parts ? 1 : chance + (1 - chance) * Math.Max(0, foolproof) / Parts;
 
         /// <returns>The place in the list of kinds, or null if this salvage is for something else</returns>
         public static int? FindKind(MaterialType? salvage)

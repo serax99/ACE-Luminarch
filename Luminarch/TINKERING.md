@@ -19,7 +19,7 @@ About 100 more skill than that makes it nearly certain. A tinker that fails dest
 A triple imbue gives a weapon **Critical Strike**, **Crippling Blow** and one kind of **rending**.
 
 1. Get an **Imbuing Crucible**. Players who get essences from one of [our bosses](SLAYER-STONES.md#dungeons-and-bosses) of tier 6 or higher have a chance of 1 in 10 to find one.
-2. Have a full bag (100) of Black Opal and one of Fire Opal in the pack, and use the crucible on a full bag of the third salvage. If there are several bags of a kind, it takes those with the best workmanship, and the game shows them before asking.
+2. Have a full bag (100) of Black Opal and one of Fire Opal in the pack, and use the crucible on a full bag of the third salvage. If there are several bags of the opals, it takes foolproof ones first, then those with the best workmanship. The game shows them before asking. To keep a foolproof opal for something else, leave it in the [vault](VAULT.md) or on another character.
 3. Use the bag on a weapon in the pack. The game shows the chance and asks first.
 
 | Salvage | Bag | Rending |
@@ -34,6 +34,14 @@ A triple imbue gives a weapon **Critical Strike**, **Crippling Blow** and one ki
 | Imperial Topaz | 4500438 Slashing | Slashing |
 
 - The chance is that of one normal imbue: up to 33%, or 38% with the augmentation. **If it fails, the weapon and the bag are gone.**
+- **Each foolproof salvage in the bag takes away a third of the risk**, so three can't fail. The bag's text says how many it has:
+
+| Foolproof salvages | 0 | 1 | 2 | 3 |
+|---|---|---|---|---|
+| Chance | 33% | 55% | 77% | 100% |
+| With the augmentation | 38% | 58% | 79% | 100% |
+
+- Both kinds of foolproof salvage count: the rare ones (30094 to 30104) and the others (36619 to 36628).
 - It counts as one tinker. It uses the better one of Weapon Tinkering and Magic Item Tinkering, and the average workmanship of the three bags.
 - The weapon must come from treasure and have no imbue yet. So a weapon with one imbue can't be upgraded.
 - The rending must fit the weapon's damage. A weapon without a damage type of its own takes any of them.
@@ -71,6 +79,6 @@ Weapons of the original game that have several imbues, such as Ulgrim's Sword, k
 
 The two shares also change weapons that players already have.
 
-To test: `@ci 4500430` gives a crucible, and `@ci 4500438` a finished bag.
+To test: `@ci 4500430` gives a crucible, `@ci 4500438` a finished bag, and `@ci 36621`, `@ci 36623` and `@ci 36624` foolproof Black Opal, Fire Opal and Imperial Topaz.
 
 The code is in `Tinkering.cs` and `Player_TripleImbue.cs`. `creature-tools/triple.py`, outside this repository, made the item files. Never change the order of the list of kinds, as it sets the numbers of the bags.

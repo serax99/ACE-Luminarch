@@ -29,7 +29,7 @@ namespace ACE.Server.WorldObjects
             if (Tinkering.FromBag(source.WeenieClassId) != null)
                 AskToImbue(source.Guid, target.Guid);
             else if (source.WeenieClassId == Tinkering.Crucible)
-                AskToFillCrucible(target.WeenieClassId);
+                AskToFillCrucible(target);
             else
                 return false;
 
@@ -38,25 +38,26 @@ namespace ACE.Server.WorldObjects
             return true;
         }
 
-        private void AskToFillCrucible(uint salvage)
+        private void AskToFillCrucible(WorldObject salvage)
         {
-            if (Tinkering.FindKind(Tinkering.GetSalvage(salvage)) is not { } kind)
+            if (Tinkering.FindKind(Tinkering.GetSalvage(salvage.WeenieClassId)) is not { } kind)
             {
                 TellAboutStones("Use the crucible on the salvage for the kind of rending you want: Sunstone, Emerald, White Sapphire, Aquamarine, Jet, Red Garnet, Black Garnet or Imperial Topaz. It also takes a bag of Black Opal and one of Fire Opal.");
                 return;
             }
 
-            if (FindForCrucible(kind) is not { } parts)
+            if (FindForCrucible(kind, salvage.Guid) is not { } parts)
                 return;
 
-            var names = string.Join(", ", parts.Select(p => $"{RecipeManager.GetMaterialName(Tinkering.GetSalvage(p.WeenieClassId).Value)} (workmanship {p.Workmanship ?? 0:0.00})"));
+            var names = string.Join(", ", parts.Select(p => $"{(Tinkering.IsFoolproof(p.WeenieClassId) ? "FOOLPROOF " : "")}{RecipeManager.GetMaterialName(Tinkering.GetSalvage(p.WeenieClassId).Value)} (workmanship {p.Workmanship ?? 0:0.00})"));
+            var bonus = DescribeFoolproof(CountFoolproof(parts));
 
-            Ask($"Use up {WithArticle(GetWeenieName(Tinkering.Crucible))}, {names} to make {WithArticle(GetWeenieName(Tinkering.GetBag(kind)))}?", () => FillCrucible(kind, [.. parts.Select(p => p.Guid)]));
+            Ask($"Use up {WithArticle(GetWeenieName(Tinkering.Crucible))}, {names} to make {WithArticle(GetWeenieName(Tinkering.GetBag(kind)))}?{(bonus == null ? "" : "\n" + bonus)}", () => FillCrucible(kind, salvage.Guid, [.. parts.Select(p => p.Guid)]));
         }
 
-        private void FillCrucible(int kind, List<ObjectGuid> agreed)
+        private void FillCrucible(int kind, ObjectGuid salvage, List<ObjectGuid> agreed)
         {
-            if (IsTooBusyForStones() || FindForCrucible(kind) is not { } parts)
+            if (IsTooBusyForStones() || FindForCrucible(kind, salvage) is not { } parts)
                 return;
 
             if (!parts.Select(p => p.Guid).SequenceEqual(agreed))
@@ -71,6 +72,9 @@ namespace ACE.Server.WorldObjects
             // the average, kept in the way that bags of salvage do
             bag.SetProperty(ACE.Entity.Enum.Properties.PropertyInt.NumItemsInMaterial, parts.Count * 10);
             bag.ItemWorkmanship = (int)Math.Round(parts.Sum(p => p.Workmanship ?? 1) * 10);
+
+            if (CountFoolproof(parts) is > 0 and var foolproof)
+                bag.SetProperty(ACE.Entity.Enum.Properties.PropertyInt.FoolproofParts, foolproof);
 
             // room for the bag first, as the parts can't be given back
             if (!TryCreateInInventoryWithNetworking(bag))
@@ -89,9 +93,10 @@ namespace ACE.Server.WorldObjects
         }
 
         /// <summary>
-        /// The best full bag of each salvage, after telling the player what is missing
+        /// The salvage that the player chose, and the best full bag of both opals, after telling the player what is missing.
+        /// Foolproof opals come first, and the question names them
         /// </summary>
-        private List<WorldObject> FindForCrucible(int kind)
+        private List<WorldObject> FindForCrucible(int kind, ObjectGuid chosen)
         {
             if (GetNumInventoryItemsOfWCID(Tinkering.Crucible) < 1)
             {
@@ -104,7 +109,7 @@ namespace ACE.Server.WorldObjects
 
             foreach (var material in new[] { ACE.Entity.Enum.MaterialType.BlackOpal, ACE.Entity.Enum.MaterialType.FireOpal, Tinkering.Kinds[kind].Salvage })
             {
-                if (full.Where(i => Tinkering.GetSalvage(i.WeenieClassId) == material).OrderByDescending(i => i.Workmanship ?? 0).ThenBy(i => i.Guid.Full).FirstOrDefault() is not { } bag)
+                if (full.Where(i => Tinkering.GetSalvage(i.WeenieClassId) == material && (material != Tinkering.Kinds[kind].Salvage || i.Guid == chosen)).OrderByDescending(i => Tinkering.IsFoolproof(i.WeenieClassId)).ThenByDescending(i => i.Workmanship ?? 0).ThenBy(i => i.Guid.Full).FirstOrDefault() is not { } bag)
                 {
                     TellAboutStones($"You need a full bag of {RecipeManager.GetMaterialName(material)} in your pack.");
                     return null;
@@ -116,16 +121,31 @@ namespace ACE.Server.WorldObjects
             return found;
         }
 
+        private static int CountFoolproof(List<WorldObject> parts) => parts.Count(p => Tinkering.IsFoolproof(p.WeenieClassId));
+
+        private static string DescribeFoolproof(int parts) => parts switch
+        {
+            <= 0 => null,
+            >= Tinkering.Parts => "All three salvages are foolproof, so the bag can't fail.",
+            _ => $"{parts} of the {Tinkering.Parts} salvages {(parts == 1 ? "is" : "are")} foolproof, which takes away {parts} {(parts == 1 ? "third" : "thirds")} of the risk."
+        };
+
         private void AskToImbue(ObjectGuid bagGuid, ObjectGuid weaponGuid)
         {
             if (FindForImbue(bagGuid, weaponGuid) is not { } found)
                 return;
 
             var (bag, weapon, effects, chance) = found;
-            var augmented = AugmentationBonusImbueChance > 0 ? $" {AugmentationBonusImbueChance * 5} percent is due to your augmentation." : "";
+            var augmented = AugmentationBonusImbueChance > 0 && GetFoolproofParts(bag) == 0 ? $" {AugmentationBonusImbueChance * 5} percent is due to your augmentation." : "";
             var nether = weapon.W_DamageType == DamageType.Nether ? " Nothing makes Nether Rending, so this weapon gets only the two critical hit effects." : "";
 
-            Ask($"You have a {Math.Round(chance * 100)} percent chance to imbue your {weapon.NameWithMaterial}.{augmented}{nether}\nIf you fail, the weapon is destroyed.", () => Imbue(bagGuid, weaponGuid, effects, chance));
+            var foolproof = DescribeFoolproof(GetFoolproofParts(bag));
+
+            if (foolproof != null)
+                foolproof = " " + foolproof;
+
+            // rounded down, so that only a certain success shows 100
+            Ask($"You have a {Math.Floor(chance * 100 + 0.0001)} percent chance to imbue your {weapon.NameWithMaterial}.{augmented}{foolproof}{nether}{(chance < 1 ? "\nIf you fail, the weapon is destroyed." : "")}", () => Imbue(bagGuid, weaponGuid, effects, chance));
         }
 
         private void Imbue(ObjectGuid bagGuid, ObjectGuid weaponGuid, ImbuedEffectType agreedEffects, double agreedChance)
@@ -145,7 +165,7 @@ namespace ACE.Server.WorldObjects
             if (!TryConsumeFromInventoryWithNetworking(bag, 1))
                 return;
 
-            var success = ThreadSafeRandom.Next(0.0f, 1.0f) < chance;
+            var success = chance >= 1 || ThreadSafeRandom.Next(0.0f, 1.0f) < chance;
 
             ImbueAttempts++;
 
@@ -191,7 +211,7 @@ namespace ACE.Server.WorldObjects
             else if (GetImbueSkill() is not { } skill)
                 problem = "You are not trained in Weapon Tinkering or Magic Item Tinkering.";
             else
-                return (bag, weapon, effects, GetImbueChance(skill, bag.Workmanship ?? 0, weapon.Workmanship ?? 0, weapon.NumTimesTinkered, AugmentationBonusImbueChance));
+                return (bag, weapon, effects, Tinkering.AddFoolproof(GetImbueChance(skill, bag.Workmanship ?? 0, weapon.Workmanship ?? 0, weapon.NumTimesTinkered, AugmentationBonusImbueChance), GetFoolproofParts(bag)));
 
             TellAboutStones(problem);
 
@@ -219,11 +239,16 @@ namespace ACE.Server.WorldObjects
             return SkillCheck.GetSkillChance(skill, difficulty) / 3.0 + Math.Max(0, augmentations) * 0.05;
         }
 
+        private static int GetFoolproofParts(WorldObject bag) => bag.GetProperty(ACE.Entity.Enum.Properties.PropertyInt.FoolproofParts) ?? 0;
+
         /// <summary>
-        /// For the text of a weapon, as the game itself only shows the names of the effects
+        /// For the text of a weapon, as the game itself only shows the names of the effects, and for that of a bag
         /// </summary>
         public static string DescribeTripleImbue(WorldObject weapon)
         {
+            if (Tinkering.FromBag(weapon.WeenieClassId) != null)
+                return DescribeFoolproof(GetFoolproofParts(weapon));
+
             if (!weapon.TripleImbued)
                 return null;
 

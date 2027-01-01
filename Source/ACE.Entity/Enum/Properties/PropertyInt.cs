@@ -16,6 +16,7 @@ namespace ACE.Entity.Enum.Properties
         CreatureAugmentsRequired                 = 45003, // Luminarch: creatures. The Creature augmentations a portal needs
         CreatureTier                             = 45004, // Luminarch: slayer stones. The tier of a creature of ours, 1 to 10
         SlayerStoneTier                          = 45005, // Luminarch: slayer stones. The tier of the stone that was used on a weapon
+        FoolproofParts                           = 45006, // Luminarch: tinkering. How many of the three salvages in a triple imbue bag were foolproof
         ItemType                                 = 1,
         [AssessmentProperty]
         CreatureType                             = 2,

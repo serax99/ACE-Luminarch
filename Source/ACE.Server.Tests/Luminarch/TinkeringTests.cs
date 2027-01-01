@@ -110,6 +110,32 @@ namespace ACE.Server.Tests.Luminarch
         }
 
         [TestMethod]
+        [DataRow(1 / 3.0, 0, 1 / 3.0)]
+        [DataRow(1 / 3.0, 1, 5 / 9.0)]
+        [DataRow(1 / 3.0, 2, 7 / 9.0)]
+        [DataRow(0.0, 1, 1 / 3.0)]
+        [DataRow(0.38, 3, 1.0)]
+        [DataRow(0.0, 3, 1.0)]
+        public void EachFoolproofPartTakesAThirdOfTheRisk(double chance, int foolproof, double expected)
+        {
+            Assert.AreEqual(expected, Tinkering.AddFoolproof(chance, foolproof), 0.0001);
+
+            if (foolproof == 3)
+                Assert.IsTrue(Tinkering.AddFoolproof(chance, foolproof) >= 1, "nothing may be left to luck");
+        }
+
+        [TestMethod]
+        public void EverySalvageHasFoolproofOnes()
+        {
+            uint[] all = [30094, 30095, 30096, 30097, 30098, 30099, 30100, 30102, 30103, 30104, 36619, 36620, 36621, 36622, 36623, 36624, 36625, 36626, 36627, 36628];
+
+            Assert.IsTrue(all.All(Tinkering.IsFoolproof));
+            Assert.AreEqual(10, all.Select(Tinkering.GetSalvage).Where(m => m != null).Distinct().Count());
+            Assert.IsFalse(Tinkering.IsFoolproof(21040));
+            Assert.IsNull(Tinkering.GetSalvage(30101), "peridot is for armor");
+        }
+
+        [TestMethod]
         public void ChancesAreThoseOfOneImbue()
         {
             Assert.AreEqual(1 / 3.0, Player.GetImbueChance(1000, 10, 8, 0, 0), 0.0001);
