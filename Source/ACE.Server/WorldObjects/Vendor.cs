@@ -170,6 +170,7 @@ namespace ACE.Server.WorldObjects
             wo.VendorShopCreateListStackSize = stackSize ?? -1;
 
             Lessons.Prepare(wo); // Luminarch: lessons
+            FillSalvage(wo); // Luminarch: coin shop
             if (GetShopPrice(wo) is { } price) wo.Value = price; // Luminarch: coin shop. The client shows it
 
             DefaultItemsForSale.Add(wo.Guid, wo);
@@ -405,6 +406,8 @@ namespace ACE.Server.WorldObjects
             while (remaining > 0)
             {
                 var wo = WorldObjectFactory.CreateNewWorldObject(itemProfile.WeenieClassId);
+
+                FillSalvage(wo); // Luminarch: coin shop
 
                 if (itemProfile.Palette != null)
                     wo.PaletteTemplate = itemProfile.Palette;

@@ -7,13 +7,17 @@ A coin costs 4 MMDs at Rafiq's, which is a million pyreals.
 |---|---|---|
 | Foolproof salvage for weapon imbues, 10 kinds | 36619 to 36628 | 250 |
 | Foolproof salvage for armor imbues: Peridot, Yellow Topaz, Zircon | 36634 to 36636 | 100 |
-| Large packs with room for 102 items, in brown, red, yellow, green, blue, black, purple, gray, white and teal | 4500440 to 4500449 | 50 |
-| Infinite Ivory, Infinite Leather, Limitless Lockpick | 30092, 30093, 30253 | 50 |
-| Eternal Mana Charge | 30254 | 100 |
-| Medicated Health, Stamina and Mana Kit | 30250, 30252, 30251 | 100 |
-| Refreshing, Invigorating and Miraculous Elixir | 30107, 30109, 30108 | 100 |
+| Full bags (100) of ordinary salvage of workmanship 10, 47 kinds: for weapons, casters, armor, jewelry, any item, and armatures | 20980 to 21080 | 5 |
+| Large packs with room for 102 items, in brown, red, yellow, green, blue, black, purple, gray, white and teal | 4500440 to 4500449 | 10 |
+| Infinite Ivory, Infinite Leather | 30092, 30093 | 50 |
+| Limitless Lockpick | 30253 | 500 |
+| Eternal Mana Charge | 30254 | 1,000 |
+| Medicated Health, Stamina and Mana Kit | 30250, 30252, 30251 | 10 |
+| Refreshing, Invigorating and Miraculous Elixir | 30107, 30109, 30108 | 10 |
 
-**These are starting prices.** What foolproof salvage does in a crucible is in [TINKERING.md](TINKERING.md).
+Tools that replace something for good cost the most, and what only makes life easier, or gets used up, costs little. What foolproof salvage does in a crucible is in [TINKERING.md](TINKERING.md).
+
+**The ordinary salvage can fail,** as if a player had collected it. It isn't sold for the 13 kinds that imbue a weapon or armor as foolproof salvage does, nor for materials without a use.
 
 ## Changing it
 
@@ -21,6 +25,7 @@ The vendor is `Content/sql/weenies/4500010 Kaito Shenzu.sql`.
 
 - **Prices** are in string 45003 (`ShopPrices`): class ids, or ranges of them, and what each costs, such as `36619-36628=250,30254=100`. An item without a price there costs
   its value, as at any vendor.
+- **Salvage** with a price there is sold in full bags of workmanship 10.
 - **The goods** are in its create list. Give each a price, or a rare item may be sold for next to nothing.
 - Any other vendor can have `ShopPrices` too. The item itself keeps its own value after it was bought.
 

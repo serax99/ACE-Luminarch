@@ -11,8 +11,10 @@ Everything else works as in the original game. Each tinker is harder than the on
 | Difficulty | x1 | x2 | x4.5 | x5 | x7 | x9.5 |
 | Skill for an even chance, iron of workmanship 10 on a weapon of workmanship 5 | 132 | 264 | 594 | 660 | 924 | 1,254 |
 | The same on a weapon of workmanship 8 | 204 | 408 | 918 | 1,020 | 1,428 | 1,938 |
+| The same on a weapon of workmanship 10 | 252 | 504 | 1,134 | 1,260 | 1,764 | 2,394 |
 
-About 100 more skill than that makes it nearly certain. A tinker that fails destroys the item, as always.
+About 150 more skill than that gives 99%, and 230 more 99.9%. A Creature augmentation gives a buffed character 2 points, one from the attributes and one from the skill, and each enlightenment 1.
+Kaito Shenzu [sells full bags](COIN-SHOP.md) of workmanship 10. A tinker that fails destroys the item, as always.
 
 ## The triple imbue
 

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 
+using ACE.Entity.Enum;
 using ACE.Entity.Enum.Properties;
 
 namespace ACE.Server.WorldObjects
@@ -18,6 +19,19 @@ namespace ACE.Server.WorldObjects
             shopPrices ??= ParseShopPrices(GetProperty(PropertyString.ShopPrices));
 
             return shopPrices.TryGetValue(item.WeenieClassId, out var price) ? (int)Math.Min(int.MaxValue, (long)price * (item.StackSize ?? 1)) : null;
+        }
+
+        /// <summary>
+        /// Salvage with a price of its own is sold in full bags of workmanship 10. In the world's data a bag is empty
+        /// </summary>
+        private void FillSalvage(WorldObject item)
+        {
+            if (item.ItemType != ItemType.TinkeringMaterial || item.MaterialType == null || item.Structure > 0 || GetShopPrice(item) == null)
+                return;
+
+            item.Structure = item.MaxStructure;
+            item.NumItemsInMaterial = 10;
+            item.ItemWorkmanship = 100;
         }
 
         /// <summary>
