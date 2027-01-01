@@ -36,8 +36,8 @@ namespace ACE.Server.Command.Handlers
             _ => "",
         };
 
-        [CommandHandler("aug", AccessLevel.Player, CommandHandlerFlag.RequiresWorld, 0, "Shows your augmentations, and raises them.", "[name] [1 to 100]\nWithout anything after it, /aug shows what you have and what each costs.")]
-        [CommandHandler("augs", AccessLevel.Player, CommandHandlerFlag.RequiresWorld, 0, "Shows your augmentations, and raises them.", "[name] [1 to 100]\nWithout anything after it, /augs shows what you have and what each costs.")]
+        [CommandHandler("aug", AccessLevel.Player, CommandHandlerFlag.RequiresWorld, 0, "Shows your augmentations, and what the next ones cost.", "\nIf the server takes no gems for them: [name] [1 to 100] raises one.")]
+        [CommandHandler("augs", AccessLevel.Player, CommandHandlerFlag.RequiresWorld, 0, "Shows your augmentations, and what the next ones cost.", "\nIf the server takes no gems for them: [name] [1 to 100] raises one.")]
         public static void HandleAug(Session session, params string[] parameters)
         {
             var player = session.Player;
@@ -48,15 +48,21 @@ namespace ACE.Server.Command.Handlers
             {
                 var gems = PropertyManager.GetBool("aug_gems").Item;
                 var radiance = player.GetBanked(Bank.Radiance);
-                var lines = Augments.All.Select(a => $"{a} {player.GetAugments(a):N0}: {Describe(a)}. {(enabled && player.GetAugmentPrice(a, 1) is { } next ? $"Next: {Player.Describe(next)}" : "Can't be raised")}{(gems && player.GetNumInventoryItemsOfWCID(Augments.GetGem(a)) is > 0 and var carried ? $". You carry {carried:N0}" : "")}");
+                var lines = Augments.All.Select(a => $"{a} {player.GetAugments(a):N0}: {Describe(a)}. {(enabled && player.GetAugmentPrice(a, 1) is { } next ? $"Next: {Player.Describe(next)}" : "Can't be raised")}{(gems ? DescribeCarried(player, a) : "")}");
 
-                Tell(session, $"You have {luminance:N0} luminance{(radiance > 0 ? $" and {radiance:N0} Radiance" : "")}. Your augmentations:\n{string.Join('\n', lines)}\n{(gems ? "Use a gem to raise one. For several at once, type" : "To raise them, type")} for example /aug war 10.");
+                Tell(session, $"You have {luminance:N0} luminance{(radiance > 0 ? $" and {radiance:N0} Radiance" : "")}. Your augmentations:\n{string.Join('\n', lines)}\n{(gems ? "Use a gem to raise one. There are gems for 1, 10, 50 and 100 levels." : "To raise them, type for example /aug war 10.")}");
                 return;
             }
 
             if (!enabled)
             {
                 Tell(session, "Raising augmentations is turned off on this server.");
+                return;
+            }
+
+            if (PropertyManager.GetBool("aug_gems").Item)
+            {
+                Tell(session, "Use a gem to raise an augmentation. It shows what that costs, and asks first. Type /aug to see all of yours.");
                 return;
             }
 
@@ -69,6 +75,13 @@ namespace ACE.Server.Command.Handlers
             }
 
             player.AskToRaiseAugment(augment, amount);
+        }
+
+        private static string DescribeCarried(Player player, Augment augment)
+        {
+            var carried = Augments.GemSizes.Select(s => (s.Levels, Count: player.GetNumInventoryItemsOfWCID(Augments.GetGem(augment, s.Levels)))).Where(c => c.Count > 0).Select(c => c.Levels == 1 ? $"{c.Count:N0}" : $"{c.Count:N0} of +{c.Levels}").ToList();
+
+            return carried.Count > 0 ? $". Gems you carry: {string.Join(", ", carried)}" : "";
         }
 
         [CommandHandler("augadmin", AccessLevel.Admin, CommandHandlerFlag.None, 1, "Shows and changes what augmentations cost and do.",

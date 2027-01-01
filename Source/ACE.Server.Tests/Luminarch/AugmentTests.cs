@@ -71,11 +71,14 @@ namespace ACE.Server.Tests.Luminarch
         [TestMethod]
         public void EveryOneHasItsGem()
         {
-            foreach (var augment in Augments.All)
-                Assert.AreEqual(augment, Augments.FromGem(Augments.GetGem(augment)));
+            foreach (var (levels, first) in Augments.GemSizes)
+            {
+                foreach (var augment in Augments.All)
+                    Assert.AreEqual((augment, levels), Augments.FromGem(Augments.GetGem(augment, levels)));
 
-            Assert.IsNull(Augments.FromGem(4500100));
-            Assert.IsNull(Augments.FromGem(Augments.GetGem(Augments.All[^1]) + 1));
+                Assert.IsNull(Augments.FromGem(first - 1));
+                Assert.IsNull(Augments.FromGem(Augments.GetGem(Augments.All[^1], levels) + 1));
+            }
         }
 
         [TestMethod]

@@ -68,9 +68,9 @@ namespace ACE.Server.WorldObjects
             }
 
             // Luminarch: augmentations
-            if (Augments.FromGem(WeenieClassId) is { } augment)
+            if (Augments.FromGem(WeenieClassId) is { } gem)
             {
-                player.AskToRaiseAugment(augment, 1);
+                player.AskToRaiseAugment(gem.Augment, gem.Levels);
                 return;
             }
 

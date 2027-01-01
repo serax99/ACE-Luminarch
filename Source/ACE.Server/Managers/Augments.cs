@@ -28,7 +28,7 @@ namespace ACE.Server.Managers
         Specialize,
     }
 
-    /// <param name="Gems">Of the augmentation's own kind</param>
+    /// <param name="Gems">Of the augmentation's own kind, in gems of one level</param>
     public record AugmentPrice(int Gems, long Luminance, long Radiance);
 
     /// <summary>
@@ -49,9 +49,9 @@ namespace ACE.Server.Managers
         public const double HighestCurve = 3;
 
         /// <summary>
-        /// The weenie of the first gem. The others follow in the order of <see cref="All"/>
+        /// How many levels the gems give, and the weenie of the first gem of each size. The others follow in the order of <see cref="All"/>
         /// </summary>
-        private const uint FirstGem = 4500101;
+        public static readonly (int Levels, uint First)[] GemSizes = [(1, 4500101), (10, 4500131), (50, 4500151), (100, 4500171)];
 
         /// <summary>
         /// In the order of <see cref="All"/>
@@ -126,10 +126,17 @@ namespace ACE.Server.Managers
             return (Int128)Math.Round(exact / unit) * (Int128)unit;
         }
 
-        public static uint GetGem(Augment augment) => FirstGem + (uint)augment;
+        public static uint GetGem(Augment augment, int levels) => GemSizes.First(s => s.Levels == levels).First + (uint)augment;
 
-        /// <returns>What a gem is for, or null for anything else</returns>
-        public static Augment? FromGem(uint wcid) => wcid >= FirstGem && wcid < FirstGem + All.Length ? (Augment)(wcid - FirstGem) : null;
+        /// <returns>What a gem is for and how many levels it gives, or null for anything else</returns>
+        public static (Augment Augment, int Levels)? FromGem(uint wcid)
+        {
+            foreach (var (levels, first) in GemSizes)
+                if (wcid >= first && wcid < first + All.Length)
+                    return ((Augment)(wcid - first), levels);
+
+            return null;
+        }
 
         /// <summary>
         /// Finds a name, or the only one that starts with at least three letters

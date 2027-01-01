@@ -6,16 +6,32 @@ luminance auras, which stay as they are.
 ## How it works
 
 1. **Rafiq al-Nadim** (4500008) sells Luminarch Coins for **4 MMDs** each, which is a million pyreals. What a player doesn't carry in notes comes from the bank.
-2. **Edric Thornwell** (4500009) sells the gems for **2 to 25 coins** each, see [Costs](#costs). Coins in the bank count too.
+2. **Edric Thornwell** (4500009) sells the gems. Those for one level cost **2 to 25 coins**, see [Costs](#costs). Coins in the bank count too.
    Kaito Shenzu sells [rare goods](COIN-SHOP.md) for coins.
-3. Using a gem says what the next augmentation costs, and asks before taking it. The luminance comes from the bank.
+3. Using a gem opens a window with the cost and the question if the player wants to pay it. If something is missing, the window says how much. The luminance comes from the bank.
 
 | Command | What it does |
 |---|---|
 | `/aug` or `/augs` | Shows what the character has, what each one does and what the next one costs |
-| `/aug war 10` | Raises War by 10, after asking. Up to 100 at once |
 
-The first three letters of a name are enough if no other name starts with them. Gems have to be in the packs, not in the bank.
+Gems have to be in the packs, not in the bank. Each augmentation has four gems, which differ by the background of the icon:
+
+| Gem | Levels at once | Background | Price |
+|---|---|---|---|
+| Without a number | 1 | Dark | See [Costs](#costs) |
+| +10 | 10 | Copper | 10 times |
+| +50 | 50 | Silver | 50 times |
+| +100 | 100 | Gold | 100 times |
+
+A large gem saves clicks, not coins or luminance: it costs the same as raising the levels one by one. It only works if all its levels fit below the maximum.
+
+| Color | Augmentation |
+|---|---|
+| Blue, pinkish purple, green | Creature, Item, Life |
+| Red, black | War, Void |
+| Orange, gold, teal | Melee, Missile, Summon |
+| Gray, white, light blue | MeleeDefense, MissileDefense, MagicDefense |
+| Yellow-green, many colors | Duration, Specialize |
 
 | Name | What each one does |
 |---|---|
@@ -44,11 +60,11 @@ The first three letters of a name are enough if no other name starts with them. 
 
 Each augmentation takes three things:
 
-- **One gem** of its kind.
+- **One gem** of its kind, or a part of a larger one.
 - **Luminance** from the bank, on a curve: 50,000 for the first, 15.8 million for the 100th, 281 million for the 1,000th and 669 million for the 2,000th.
 - **Radiance** from the bank after the 1,000th: 5 for the 1,001st, and 5 more each time.
 
-What a gem costs depends on how much it helps:
+What a gem for one level costs depends on how much it helps:
 
 | Gem | Coins |
 |---|---|
@@ -82,20 +98,20 @@ changes all of them:
 | `/augadmin list` | Shows the terms of all augmentations |
 | `/augadmin war cost 50k` | The luminance of the first one. 0 for none |
 | `/augadmin war curve 1.25` | How fast the luminance rises: 1 is evenly, and higher is steeper. At most 3 |
-| `/augadmin war gems 0` | 0 is always one gem. With 100, each one takes a gem more after every 100 |
+| `/augadmin war gems 0` | 0 is always one gem. With 100, each one takes a gem more after every 100. A +10 gem counts as 10 |
 | `/augadmin war radiance 5 1000` | How much more Radiance each one takes, and after which one that begins. 0 for none |
 | `/augadmin war max 1000` | The most a character can have. Those who have more keep them |
 | `/augadmin war effect 0.5` | Multiplies what they do. 2 is twice as strong, 0 turns them off |
 
 - `@modifybool aug_command false` stops all raising. What players have keeps working.
-- `@modifybool aug_gems false` takes the gems out of the price. Luminance and Radiance stay, and players raise with `/aug` alone.
+- `@modifybool aug_gems false` takes the gems out of the price. Luminance and Radiance stay, and players raise with a command instead: `/aug war 10` for 10 levels, at most 100 at once.
 
 ## The coin and the gems
 
 | | Numbers | File in `Content/sql/weenies` |
 |---|---|---|
 | Luminarch Coin | 4500100 | `4500100 Luminarch Coin.sql` |
-| Gems, in the order of the enum `Augment` | 4500101 to 4500113 | `4500101 Augmentation Gems.sql` |
+| Gems, in the order of the enum `Augment` | 4500101 to 4500113, +10: 4500131 to 4500143, +50: 4500151 to 4500163, +100: 4500171 to 4500183 | `4500101 Augmentation Gems.sql` |
 
 - The value (int 19) is the price: MMDs for the coin, coins for a gem. Change `StackUnitValue` (int 15) along with it.
 - Both can be traded and stay with a character that dies. No vendor buys them back.

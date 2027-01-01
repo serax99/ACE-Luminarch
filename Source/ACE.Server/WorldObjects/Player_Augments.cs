@@ -7,6 +7,7 @@ using Microsoft.Extensions.Logging;
 using ACE.Entity.Enum;
 using ACE.Server.Entity;
 using ACE.Server.Managers;
+using ACE.Server.Network.GameEvent.Events;
 using ACE.Server.Network.GameMessages.Messages;
 
 namespace ACE.Server.WorldObjects
@@ -67,12 +68,12 @@ namespace ACE.Server.WorldObjects
             return price == null || PropertyManager.GetBool("aug_gems").Item ? price : price with { Gems = 0 };
         }
 
-        public static string Describe(AugmentPrice price)
+        public static string Describe(AugmentPrice price, int levels = 1)
         {
             var parts = new List<string>();
 
-            if (price.Gems > 0)
-                parts.Add($"{price.Gems:N0} {(price.Gems == 1 ? "gem" : "gems")}");
+            if (CountGems(price, levels) is > 0 and var gems)
+                parts.Add($"{gems:N0} {(gems == 1 ? "gem" : "gems")}");
             if (price.Luminance > 0)
                 parts.Add($"{price.Luminance:N0} luminance");
             if (price.Radiance > 0)
@@ -81,50 +82,58 @@ namespace ACE.Server.WorldObjects
             return parts.Count switch { 0 => "nothing", 1 => parts[0], _ => $"{string.Join(", ", parts.SkipLast(1))} and {parts[^1]}" };
         }
 
+        /// <returns>How many gems of a size pay for a price. A gem of 10 levels counts as 10 gems</returns>
+        private static int CountGems(AugmentPrice price, int levels) => (int)(((long)price.Gems + levels - 1) / levels);
+
         /// <returns>What the player doesn't have enough of, or null</returns>
-        private string GetMissingFor(Augment augment, AugmentPrice price)
+        private string GetMissingFor(Augment augment, int levels, AugmentPrice price)
         {
             var missing = new List<string>();
 
-            if (GetNumInventoryItemsOfWCID(Augments.GetGem(augment)) is var gems && gems < price.Gems)
-                missing.Add($"You carry {gems:N0} of these gems.");
-            if (GetSpendableLuminance() is var luminance && (luminance ?? 0) < price.Luminance)
-                missing.Add($"You have {luminance ?? 0:N0} luminance.");
-            if (GetBanked(Bank.Radiance) is var radiance && radiance < price.Radiance)
-                missing.Add($"You have {radiance:N0} Radiance.");
+            // without a price in gems, the number of levels doesn't have to be the size of one
+            if (CountGems(price, levels) is > 0 and var gems && gems - GetNumInventoryItemsOfWCID(Augments.GetGem(augment, levels)) is > 0 and var noGems)
+                missing.Add($"{noGems:N0} more of these gems");
+            if (price.Luminance - (GetSpendableLuminance() ?? 0) is > 0 and var noLuminance)
+                missing.Add($"{noLuminance:N0} more luminance");
+            if (price.Radiance > 0 && price.Radiance - GetBanked(Bank.Radiance) is > 0 and var noRadiance)
+                missing.Add($"{noRadiance:N0} more Radiance");
 
-            return missing.Count > 0 ? string.Join(' ', missing) : null;
+            return missing.Count > 0 ? $"You need {string.Join(" and ", missing)}." : null;
         }
 
         /// <summary>
-        /// Tells what it costs, and asks before taking that
+        /// Shows what it costs, and asks before taking that. If something is missing, shows what
         /// </summary>
-        public void AskToRaiseAugment(Augment augment, int amount)
+        public void AskToRaiseAugment(Augment augment, int levels)
         {
             if (!PropertyManager.GetBool("aug_command").Item)
             {
-                TellAboutAugments("Raising augmentations is turned off on this server.");
+                ShowAboutAugments("Raising augmentations is turned off on this server.");
                 return;
             }
 
-            if (GetAugmentPrice(augment, amount) is not { } price)
+            var owned = GetAugments(augment);
+
+            if (GetAugmentPrice(augment, levels) is not { } price)
             {
-                TellAboutAugments($"You can't have that many {augment} augmentations.");
+                var room = (Augments.GetTerms(augment)?.Max ?? 0) - owned;
+
+                ShowAboutAugments(room > 0 ? $"You have {owned:N0} {augment} augmentations, and only {room:N0} more are possible. Use a smaller gem." : $"You can't have more {augment} augmentations. You have {owned:N0}.");
                 return;
             }
 
-            var text = $"{(amount == 1 ? $"Your next {augment} augmentation takes" : $"{amount:N0} more {augment} augmentations take")} {Describe(price)}.";
+            var text = $"Raise {augment} from {owned:N0} to {owned + levels:N0}\n\nCost: {Describe(price, levels)}";
 
-            if (GetMissingFor(augment, price) is { } missing)
-                TellAboutAugments($"{text} {missing}");
-            else if (!ConfirmationManager.EnqueueSend(new Confirmation_Custom(Guid, () => RaiseAugment(augment, amount, price)), $"{text} Do you want to pay that?"))
+            if (GetMissingFor(augment, levels, price) is { } missing)
+                ShowAboutAugments($"{text}\n\n{missing}");
+            else if (!ConfirmationManager.EnqueueSend(new Confirmation_Custom(Guid, () => RaiseAugment(augment, levels, price)), $"{text}\n\nDo you want to pay that?"))
                 SendWeenieError(WeenieError.ConfirmationInProgress);
         }
 
         /// <summary>
         /// Called when the player has agreed to the price
         /// </summary>
-        private void RaiseAugment(Augment augment, int amount, AugmentPrice price)
+        private void RaiseAugment(Augment augment, int levels, AugmentPrice price)
         {
             if (IsBusy || Teleporting || IsLoggingOut || IsDead || IsTrading || TradeTransferInProgress)
             {
@@ -132,7 +141,7 @@ namespace ACE.Server.WorldObjects
                 return;
             }
 
-            if (!PropertyManager.GetBool("aug_command").Item || GetAugmentPrice(augment, amount) != price || GetMissingFor(augment, price) != null)
+            if (!PropertyManager.GetBool("aug_command").Item || GetAugmentPrice(augment, levels) != price || GetMissingFor(augment, levels, price) != null)
             {
                 TellAboutAugments("Something has changed in the meantime. Try again.");
                 return;
@@ -143,9 +152,9 @@ namespace ACE.Server.WorldObjects
             var changes = new List<BankChange>();
 
             if (price.Luminance > carried)
-                changes.Add(new BankChange(BankAccountId, Bank.Luminance, carried - price.Luminance, $"{amount} x {augment}"));
+                changes.Add(new BankChange(BankAccountId, Bank.Luminance, carried - price.Luminance, $"{levels} x {augment}"));
             if (price.Radiance > 0)
-                changes.Add(new BankChange(BankAccountId, Bank.Radiance, -price.Radiance, $"{amount} x {augment}"));
+                changes.Add(new BankChange(BankAccountId, Bank.Radiance, -price.Radiance, $"{levels} x {augment}"));
 
             if (changes.Count > 0 && Bank.Apply("augment", Name, changes.ToArray()) != BankResult.Ok)
             {
@@ -156,25 +165,25 @@ namespace ACE.Server.WorldObjects
             if (carried > 0)
                 SpendLuminance(carried);
 
-            if (price.Gems > 0 && !TakeAugmentGems(augment, amount, price))
+            if (price.Gems > 0 && !TakeAugmentGems(augment, levels, price))
                 return;
 
-            var count = GetAugments(augment) + amount;
+            var count = GetAugments(augment) + levels;
 
             SetProperty(Augments.GetProperty(augment), count);
             SaveBiotaToDatabase();
 
             Session.Network.EnqueueSend(new GameMessageSound(Guid, Sound.RaiseTrait));
-            Session.Network.EnqueueSend(new GameMessageSystemChat($"You now have {count:N0} {augment} {(count == 1 ? "augmentation" : "augmentations")}! You paid {Describe(price)}.", ChatMessageType.Advancement));
+            Session.Network.EnqueueSend(new GameMessageSystemChat($"You now have {count:N0} {augment} {(count == 1 ? "augmentation" : "augmentations")}! You paid {Describe(price, levels)}.", ChatMessageType.Advancement));
             Achievements.CountCharacter(this);
         }
 
-        private bool TakeAugmentGems(Augment augment, int amount, AugmentPrice price)
+        private bool TakeAugmentGems(Augment augment, int levels, AugmentPrice price)
         {
-            var left = price.Gems;
+            var left = CountGems(price, levels);
 
             // small stacks first, so that fewer are left
-            foreach (var stack in GetInventoryItemsOfWCID(Augments.GetGem(augment)).OrderBy(s => s.StackSize ?? 1).ToList())
+            foreach (var stack in GetInventoryItemsOfWCID(Augments.GetGem(augment, levels)).OrderBy(s => s.StackSize ?? 1).ToList())
             {
                 var taken = Math.Min(left, stack.StackSize ?? 1);
                 var isPart = taken < (stack.StackSize ?? 1);
@@ -191,13 +200,18 @@ namespace ACE.Server.WorldObjects
 
             if (left > 0)
             {
-                log.LogError("[AUGMENT] {Name} has paid, but {Left} of {Gems} gems for {Amount} x {Augment} couldn't be taken", Name, left, price.Gems, amount, augment);
+                log.LogError("[AUGMENT] {Name} has paid, but {Left} of {Gems} gems for {Amount} x {Augment} couldn't be taken", Name, left, CountGems(price, levels), levels, augment);
                 TellAboutAugments("That didn't work. Tell an admin if gems are missing.");
                 return false;
             }
 
             return true;
         }
+
+        /// <summary>
+        /// A window in the middle of the screen, with a button to close it
+        /// </summary>
+        private void ShowAboutAugments(string text) => Session.Network.EnqueueSend(new GameEventPopupString(Session, text));
 
         private void TellAboutAugments(string text) => Session.Network.EnqueueSend(new GameMessageSystemChat(text, ChatMessageType.Broadcast));
     }

@@ -545,7 +545,7 @@ namespace ACE.Server.Managers
                 ("chat_requires_account_15days", new Property<bool>(false, "global chat privileges requires accounts to be 15 days or older")),
                 ("attr_command", new Property<bool>(true, "if TRUE, players can use /attr to raise attributes and vitals, also above the original limit")), // Luminarch: attributes
                 ("aug_command", new Property<bool>(true, "if TRUE, players can raise their augmentations, with gems or /aug")), // Luminarch: augmentations
-                ("aug_gems", new Property<bool>(true, "if TRUE, augmentations take gems besides luminance. If FALSE, only luminance, and the gems do nothing")), // Luminarch: augmentations
+                ("aug_gems", new Property<bool>(true, "if TRUE, augmentations take gems besides luminance. If FALSE, only luminance, and players raise them with /aug <name> <amount>")), // Luminarch: augmentations
                 ("bank_pays_vendors", new Property<bool>(true, "if TRUE, vendors take the pyreals a player has no coins for from the bank")), // Luminarch: bank
                 ("bank_transfers", new Property<bool>(true, "if TRUE, players can send what they have in the bank to the bank of others")), // Luminarch: bank
                 ("vendors_pay_bank", new Property<bool>(true, "if TRUE, what vendors pay players goes straight into the bank, unless a player turns it off with /bank sales off")), // Luminarch: bank
