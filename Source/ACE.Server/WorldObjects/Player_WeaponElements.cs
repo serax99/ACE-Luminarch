@@ -107,7 +107,7 @@ namespace ACE.Server.WorldObjects
     {
         /// <summary>
         /// Turns a weapon into the version of it that does another kind of damage. Its numbers stay as they are.
-        /// If the game has no such version, it gets the look of the first one and a glow
+        /// If the game has no such version, it gets the look of the first one, and nether is black
         /// </summary>
         public void SetElement(WeaponElements.Family family, DamageType element)
         {
@@ -148,6 +148,34 @@ namespace ACE.Server.WorldObjects
 
             if (LongDesc != null)
                 LongDesc = LootGenerationFactory.GetLongDesc(this);
+        }
+
+        /// <summary>
+        /// Treasure that Tourmaline turned into nether, and for which the game has no nether version
+        /// </summary>
+        private bool LooksNether => this is MeleeWeapon or MissileLauncher && W_DamageType == DamageType.Nether && WeaponElements.FindFamily(WeenieClassId) != null;
+
+        /// <summary>
+        /// The model that players are sent
+        /// </summary>
+        public uint GetShownSetup() => LooksNether ? NetherLook.GetShownSetup(SetupTableId) : SetupTableId;
+
+        /// <summary>
+        /// Black for nether. The color of the weapon stays saved, and comes back with another element
+        /// </summary>
+        private int? GetShownPalette(ClothingTable clothing) =>
+            LooksNether && clothing.ClothingSubPalEffects.ContainsKey(NetherLook.BlackTemplate) ? NetherLook.BlackTemplate : PaletteTemplate;
+
+        private void AddNetherLook(ACE.Entity.ObjDesc objDesc)
+        {
+            if (!LooksNether || !NetherLook.Has(SetupTableId))
+                return;
+
+            var own = CSetup.Parts[0];
+            var model = objDesc.AnimPartChanges.FirstOrDefault(p => p.Index == 0)?.AnimationId ?? own;
+            var textures = DatManager.PortalDat.ReadFromDat<GfxObj>(model).Surfaces.Select(s => DatManager.PortalDat.ReadFromDat<Surface>(s).OrigTextureId);
+
+            NetherLook.Apply(objDesc, SetupTableId, own, textures);
         }
     }
 }

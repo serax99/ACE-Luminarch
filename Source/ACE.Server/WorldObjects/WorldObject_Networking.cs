@@ -355,7 +355,7 @@ namespace ACE.Server.WorldObjects
                 writer.Write(PhysicsTableId);
 
             if ((physicsDescriptionFlag & PhysicsDescriptionFlag.CSetup) != 0)
-                writer.Write(SetupTableId);
+                writer.Write(GetShownSetup()); // Luminarch: tinkering. Nether weapons don't glow in another element
 
             if ((physicsDescriptionFlag & PhysicsDescriptionFlag.Parent) != 0)
             {
@@ -680,7 +680,7 @@ namespace ACE.Server.WorldObjects
             else
                 physicsState &= ~PhysicsState.HasDefaultAnim;
             ////HasDefaultScript            = 0x00080000,
-            if (PhysicsObj != null && PhysicsObj.HasDefaultScript && CSetup.DefaultScript > 0)
+            if (PhysicsObj != null && PhysicsObj.HasDefaultScript && CSetup.DefaultScript > 0 && GetShownSetup() == SetupTableId) // Luminarch: tinkering
                 physicsState |= PhysicsState.HasDefaultScript;
             else
                 physicsState &= ~PhysicsState.HasDefaultScript;
@@ -920,6 +920,7 @@ namespace ACE.Server.WorldObjects
             else
             {
                 AddCustomModelData(objDesc); // Luminarch: custom content
+                AddNetherLook(objDesc); // Luminarch: tinkering
 
                 return objDesc;
             }
@@ -941,12 +942,14 @@ namespace ACE.Server.WorldObjects
                 //    Console.WriteLine($"Found an item with 1 ClothingSubPalEffects and a PaletteTemplate = {PaletteTemplate} and/or Shade = {Shade} ");
 
                 // If there are no ClothingSubPalEffects, or this item has no Shade and no PaletteTemplate set, we will not apply any Palette changes
-                if (item.ClothingSubPalEffects.Count > 0 && (Shade.HasValue || PaletteTemplate.HasValue))
+                var paletteTemplate = GetShownPalette(item); // Luminarch: tinkering. Nether weapons have a black icon
+
+                if (item.ClothingSubPalEffects.Count > 0 && (Shade.HasValue || paletteTemplate.HasValue))
                 { 
                     CloSubPalEffect itemSubPal;
                     int palOption = 0;
-                    if (PaletteTemplate.HasValue)
-                        palOption = (int)PaletteTemplate;
+                    if (paletteTemplate.HasValue)
+                        palOption = (int)paletteTemplate;
 
                     // Load the correct ClothingSubPalEffects for the assigned PaletteTemplate, or the first in the Dictionary if none set or it is set to an invalid value
                     if (item.ClothingSubPalEffects.ContainsKey((uint)palOption))
@@ -975,6 +978,8 @@ namespace ACE.Server.WorldObjects
                     }
                 }
             }
+
+            AddNetherLook(objDesc); // Luminarch: tinkering
 
             return objDesc;
         }

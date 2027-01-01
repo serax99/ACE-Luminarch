@@ -86,7 +86,7 @@ Tourmaline had no use. A full bag now changes the damage of a weapon in the pack
 
 - It can't fail, needs no skill, and **doesn't count as a tinker**. Only the bag is used up. The game asks first.
 - It works on melee weapons, bows, crossbows, atlatls and casters from treasure, also if they have been tinkered. **Not if they are imbued**, as the rending would no longer fit, and not if they have no damage type of their own, such as a Longbow or an Orb.
-- The damage and all other numbers of the weapon stay. Name and look become those of the other version. Where the game has none, such as a Nether Flamberge, the weapon looks like the plain one and glows in its element.
+- The damage and all other numbers of the weapon stay. Name and look become those of the other version. Where the game has none, such as a Blunt Flamberge, the weapon looks like the plain one, and only its icon glows in the element. Nether melee weapons, bows, crossbows and atlatls are black and don't glow. The old color comes back with another element. The particles of elements belong to the models of the game, and no nether model fits into the hand like a weapon, so there is no nether glow.
 - A melee weapon that becomes slashing or piercing is the plain version again, which may do both.
 - **A caster that becomes nether needs Void Magic instead of War Magic**, with the same skill, and the other way around. The game says so before asking.
 - Prismatic arrows take the element of the bow, so they do nether damage with a nether bow.

@@ -23,7 +23,7 @@ namespace ACE.Server.Managers
         }
 
         /// <summary>
-        /// Each element with the word for it in the names of weapons, and its glow
+        /// Each element with the word for it in the names of weapons, and the glow of its icon
         /// </summary>
         public static readonly IReadOnlyList<(DamageType Damage, string Word, UiEffects Glow)> Elements =
         [
