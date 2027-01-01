@@ -304,6 +304,15 @@ namespace ACE.Server.Managers
                     recipe = DatabaseManager.World.GetCachedRecipe(SourceToRecipe[(WeenieClassName)source.WeenieClassId]);
                     break;
 
+                // Luminarch: tinkering. Nether Rending
+                case var _ when source.WeenieClassId is Tinkering.Onyx or Tinkering.FoolproofOnyx:
+
+                    if (!Tinkering.TakesNetherRending(target is Caster, target.W_DamageType))
+                        return null;
+
+                    recipe = DatabaseManager.World.GetCachedRecipe(Tinkering.OnyxRecipe);
+                    break;
+
                 // imbues - foolproof handled in regular imbue code
                 case WeenieClassName.W_MATERIALAQUAMARINE100_CLASS:
                 case WeenieClassName.W_MATERIALAQUAMARINE_CLASS:

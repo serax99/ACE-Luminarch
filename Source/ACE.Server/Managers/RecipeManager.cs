@@ -247,7 +247,7 @@ namespace ACE.Server.Managers
             }
 
             // todo: remove this once foolproof salvage recipes are updated
-            if (foolproofTinkers.Contains((WeenieClassName)tool.WeenieClassId))
+            if (foolproofTinkers.Contains((WeenieClassName)tool.WeenieClassId) || tool.WeenieClassId == Tinkering.FoolproofOnyx) // Luminarch: tinkering. Foolproof Onyx
                 successChance = 1.0;
 
             return successChance;
@@ -755,6 +755,7 @@ namespace ACE.Server.Managers
             { ImbuedEffectType.BludgeonRending, 0x0600335a },
             { ImbuedEffectType.PierceRending,   0x0600335b },
             { ImbuedEffectType.SlashRending,    0x0600335c },
+            { ImbuedEffectType.NetherRending,   0x06003358 }, // Luminarch: tinkering. The game has none for it, so the one of Critical Strike
         };
 
         public static ImbuedEffectType GetImbuedEffects(WorldObject target)

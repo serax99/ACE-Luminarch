@@ -21,7 +21,7 @@ VALUES (4500433, 22, True)
 
 INSERT INTO `weenie_properties_string` (`object_Id`, `type`, `value`)
 VALUES (4500433, 1, 'Bludgeoning Triple Imbue Bag')
-     , (4500433, 14, 'Use this on a weapon or caster that does bludgeoning damage, or has no damage type of its own, in your pack. It must come from treasure and have no imbue yet. Nether casters take any triple imbue bag.')
+     , (4500433, 14, 'Use this on a weapon or caster that does bludgeoning damage, or has no damage type of its own, in your pack. It must come from treasure and have no imbue yet. Nether casters take any triple imbue bag, but get no rending from this one.')
      , (4500433, 16, 'Imbues a weapon with Critical Strike, Crippling Blow and Bludgeoning Rending at once. The two critical hit effects are weaker than they would be alone. If it fails, the weapon is destroyed.');
 
 INSERT INTO `weenie_properties_d_i_d` (`object_Id`, `type`, `value`)

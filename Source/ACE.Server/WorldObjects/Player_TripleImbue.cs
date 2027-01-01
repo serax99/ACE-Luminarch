@@ -42,7 +42,7 @@ namespace ACE.Server.WorldObjects
         {
             if (Tinkering.FindKind(Tinkering.GetSalvage(salvage.WeenieClassId)) is not { } kind)
             {
-                TellAboutStones("Use the crucible on the salvage for the kind of rending you want: Sunstone, Emerald, White Sapphire, Aquamarine, Jet, Red Garnet, Black Garnet or Imperial Topaz. It also takes a bag of Black Opal and one of Fire Opal.");
+                TellAboutStones("Use the crucible on the salvage for the kind of rending you want: Sunstone, Emerald, White Sapphire, Aquamarine, Jet, Red Garnet, Black Garnet, Imperial Topaz or Onyx. It also takes a bag of Black Opal and one of Fire Opal.");
                 return;
             }
 
@@ -137,7 +137,7 @@ namespace ACE.Server.WorldObjects
 
             var (bag, weapon, effects, chance) = found;
             var augmented = AugmentationBonusImbueChance > 0 && GetFoolproofParts(bag) == 0 ? $" {AugmentationBonusImbueChance * 5} percent is due to your augmentation." : "";
-            var nether = weapon.W_DamageType == DamageType.Nether ? " Nothing makes Nether Rending, so this weapon gets only the two critical hit effects." : "";
+            var nether = weapon.W_DamageType == DamageType.Nether && !effects.HasFlag(ImbuedEffectType.NetherRending) ? " Only the Nether Triple Imbue Bag has Nether Rending, so this weapon gets only the two critical hit effects." : "";
 
             var foolproof = DescribeFoolproof(GetFoolproofParts(bag));
 
@@ -176,7 +176,7 @@ namespace ACE.Server.WorldObjects
                 weapon.ImbuedEffect = effects;
                 weapon.TripleImbued = true;
                 weapon.NumTimesTinkered++;
-                weapon.IconUnderlayId = RecipeManager.IconUnderlay[weapon.W_DamageType == DamageType.Nether ? ImbuedEffectType.CriticalStrike : Tinkering.Kinds[Tinkering.FromBag(bag.WeenieClassId).Value].Effect];
+                weapon.IconUnderlayId = RecipeManager.IconUnderlay[weapon.W_DamageType == DamageType.Nether && !effects.HasFlag(ImbuedEffectType.NetherRending) ? ImbuedEffectType.CriticalStrike : Tinkering.Kinds[Tinkering.FromBag(bag.WeenieClassId).Value].Effect];
                 RecipeManager.HandleTinkerLog(bag, weapon);
                 weapon.SaveBiotaToDatabase();
 

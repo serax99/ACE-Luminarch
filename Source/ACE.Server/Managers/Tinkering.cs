@@ -18,6 +18,16 @@ namespace ACE.Server.Managers
         public const uint Crucible = 4_500_430;
 
         /// <summary>
+        /// Salvage that had no use in the original game. Ours imbues with Nether Rending, by a recipe of our own
+        /// </summary>
+        public const uint Onyx = 21064, OnyxRecipe = 4_500_001;
+
+        /// <summary>
+        /// The original game has foolproof salvage of every other kind that imbues, so this one is ours
+        /// </summary>
+        public const uint FoolproofOnyx = 4_500_450;
+
+        /// <summary>
         /// The lowest tier of our bosses that can have a crucible
         /// </summary>
         public const int LowestCrucibleTier = 6;
@@ -34,7 +44,8 @@ namespace ACE.Server.Managers
             (MaterialType.Jet, ImbuedEffectType.ElectricRending, DamageType.Electric),
             (MaterialType.RedGarnet, ImbuedEffectType.FireRending, DamageType.Fire),
             (MaterialType.BlackGarnet, ImbuedEffectType.PierceRending, DamageType.Pierce),
-            (MaterialType.ImperialTopaz, ImbuedEffectType.SlashRending, DamageType.Slash)
+            (MaterialType.ImperialTopaz, ImbuedEffectType.SlashRending, DamageType.Slash),
+            (MaterialType.Onyx, ImbuedEffectType.NetherRending, DamageType.Nether)
         ];
 
         /// <summary>
@@ -49,6 +60,7 @@ namespace ACE.Server.Managers
             [21049] = MaterialType.FireOpal, [29575] = MaterialType.FireOpal,
             [21054] = MaterialType.ImperialTopaz, [29577] = MaterialType.ImperialTopaz,
             [21056] = MaterialType.Jet,
+            [Onyx] = MaterialType.Onyx,
             [21069] = MaterialType.RedGarnet,
             [21079] = MaterialType.Sunstone, [29582] = MaterialType.Sunstone,
             [21086] = MaterialType.WhiteSapphire, [30260] = MaterialType.WhiteSapphire
@@ -66,6 +78,7 @@ namespace ACE.Server.Managers
             [30098] = MaterialType.FireOpal, [36623] = MaterialType.FireOpal,
             [30099] = MaterialType.ImperialTopaz, [36624] = MaterialType.ImperialTopaz,
             [30100] = MaterialType.Jet, [36625] = MaterialType.Jet,
+            [FoolproofOnyx] = MaterialType.Onyx,
             [30102] = MaterialType.RedGarnet, [36626] = MaterialType.RedGarnet,
             [30103] = MaterialType.Sunstone, [36627] = MaterialType.Sunstone,
             [30104] = MaterialType.WhiteSapphire, [36628] = MaterialType.WhiteSapphire
@@ -112,11 +125,14 @@ namespace ACE.Server.Managers
         {
             const ImbuedEffectType crits = ImbuedEffectType.CriticalStrike | ImbuedEffectType.CripplingBlow;
 
-            // nothing in the game gives Nether Rending, so every bag fits, and gives two effects
+            var (_, effect, needs) = Kinds[kind];
+
+            if (effect == ImbuedEffectType.NetherRending)
+                return TakesNetherRending(isCaster, damage) ? crits | effect : null;
+
+            // from before Onyx had a use: every other bag fits too, and gives two effects
             if (damage == DamageType.Nether)
                 return crits;
-
-            var (_, effect, needs) = Kinds[kind];
 
             // spells don't meet armor in the way that weapons do
             if (effect == ImbuedEffectType.ArmorRending)
@@ -124,6 +140,11 @@ namespace ACE.Server.Managers
 
             return damage == DamageType.Undef || (damage & needs) != 0 ? crits | effect : null;
         }
+
+        /// <summary>
+        /// Void spells can be cast with a caster that has no type of damage, but no bow shoots nether
+        /// </summary>
+        public static bool TakesNetherRending(bool isCaster, DamageType damage) => damage == DamageType.Nether || isCaster && damage == DamageType.Undef;
 
         /// <summary>
         /// How much harder each tinker on the same item is. The game has a list for ten, and ours goes on with its last step

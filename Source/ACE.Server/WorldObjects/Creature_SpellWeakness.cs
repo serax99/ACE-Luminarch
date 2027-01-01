@@ -16,7 +16,8 @@ namespace ACE.Server.WorldObjects
         /// What Imperil and vulnerabilities on this monster multiply the damage of a player's war or void spell by,
         /// besides what the original game has. 1 for players
         /// </summary>
-        public float GetSpellWeaknessMod(DamageType damageType)
+        /// <param name="rending">What the caster's rending has multiplied it by already</param>
+        public float GetSpellWeaknessMod(DamageType damageType, float rending = 1.0f)
         {
             if (this is Player)
                 return 1.0f;
@@ -25,7 +26,7 @@ namespace ACE.Server.WorldObjects
 
             // the original game has no vulnerability to nether
             if (damageType == DamageType.Nether)
-                mod *= GetShare(VulnerabilityTypes.Max(EnchantmentManager.GetVulnerabilityResistanceMod), PropertyManager.GetDouble("void_vulnerability_share").Item);
+                mod *= GetStronger(GetShare(VulnerabilityTypes.Max(EnchantmentManager.GetVulnerabilityResistanceMod), PropertyManager.GetDouble("void_vulnerability_share").Item), rending);
 
             return mod;
         }
@@ -56,6 +57,12 @@ namespace ACE.Server.WorldObjects
 
             return GetShare(SkillFormula.CalcArmorMod(armor) / SkillFormula.CalcArmorMod(armor - imperil), share);
         }
+
+        /// <summary>
+        /// As for the other elements, only the stronger one of a vulnerability and rending counts
+        /// </summary>
+        /// <returns>What is missing from rending to the vulnerability, or 1 if rending is stronger</returns>
+        public static float GetStronger(float vulnerability, float rending) => Math.Max(1.0f, vulnerability / Math.Max(1.0f, rending));
 
         /// <returns>3 with a share of 0.5 is 2, as half of what it adds counts</returns>
         public static float GetShare(float mod, double share) => 1.0f + Math.Max(0, mod - 1.0f) * (float)Math.Max(0, share);

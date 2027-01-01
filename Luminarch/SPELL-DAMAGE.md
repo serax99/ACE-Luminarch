@@ -5,6 +5,7 @@ gained nothing from that. Void also had no vulnerability at all.
 
 - **Imperil** makes players' war and void spells stronger against monsters, as much as it does weapons.
 - **Vulnerabilities** work for void spells too: 75% of the strongest one on the monster counts, whatever its element.
+  If the caster has [Nether Rending](TINKERING.md#onyx-and-nether-rending), only the stronger of the two counts.
 - **Void curses** raise the damage everybody does to a monster, by the normal formula of ratings. ACE copies a flaw of the original game, where this
   rises without end. With our augmentations a monster took up to 100 times the damage.
 

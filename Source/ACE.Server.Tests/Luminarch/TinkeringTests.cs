@@ -56,6 +56,7 @@ namespace ACE.Server.Tests.Luminarch
         [DataRow(MaterialType.RedGarnet, 4500436u)]
         [DataRow(MaterialType.BlackGarnet, 4500437u)]
         [DataRow(MaterialType.ImperialTopaz, 4500438u)]
+        [DataRow(MaterialType.Onyx, 4500439u)]
         public void NumbersStayTheSame(MaterialType salvage, uint bag)
         {
             var kind = Tinkering.FindKind(salvage);
@@ -69,11 +70,11 @@ namespace ACE.Server.Tests.Luminarch
         public void OtherItemsAreNotBags()
         {
             Assert.IsNull(Tinkering.FromBag(Tinkering.Crucible));
-            Assert.IsNull(Tinkering.FromBag(4500439));
+            Assert.IsNull(Tinkering.FromBag(4500440));
             Assert.IsNull(Tinkering.FindKind(MaterialType.BlackOpal));
             Assert.IsNull(Tinkering.FindKind(null));
             Assert.IsNull(Tinkering.GetSalvage(21078));
-            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => Tinkering.GetBag(8));
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => Tinkering.GetBag(9));
         }
 
         [TestMethod]
@@ -96,8 +97,40 @@ namespace ACE.Server.Tests.Luminarch
         public void NetherCastersTakeEveryBag()
         {
             for (var kind = 0; kind < Tinkering.Kinds.Count; kind++)
-                Assert.AreEqual(Crits, Tinkering.GetEffects(kind, true, DamageType.Nether));
+            {
+                var rending = Tinkering.Kinds[kind].Salvage == MaterialType.Onyx ? ImbuedEffectType.NetherRending : 0;
+
+                Assert.AreEqual(Crits | rending, Tinkering.GetEffects(kind, true, DamageType.Nether));
+            }
         }
+
+        [TestMethod]
+        [DataRow(true, DamageType.Nether, true)]
+        [DataRow(true, DamageType.Undef, true)]
+        [DataRow(true, DamageType.Fire, false)]
+        [DataRow(false, DamageType.Nether, true)]
+        [DataRow(false, DamageType.Undef, false)]
+        [DataRow(false, DamageType.Slash, false)]
+        public void NetherRendingNeedsNether(bool isCaster, DamageType damage, bool expected)
+        {
+            Assert.AreEqual(expected, Tinkering.TakesNetherRending(isCaster, damage));
+
+            var bag = Tinkering.FindKind(MaterialType.Onyx).Value;
+
+            Assert.AreEqual(expected ? Crits | ImbuedEffectType.NetherRending : null, Tinkering.GetEffects(bag, isCaster, damage));
+        }
+
+        /// <summary>
+        /// Rending is multiplied in before this, so what is left is how much more the vulnerability gives
+        /// </summary>
+        [TestMethod]
+        [DataRow(2.5f, 1.0f, 2.5f)]
+        [DataRow(2.5f, 2.0f, 2.5f)]
+        [DataRow(2.0f, 2.5f, 2.5f)]
+        [DataRow(1.0f, 2.5f, 2.5f)]
+        [DataRow(1.0f, 1.0f, 1.0f)]
+        public void OnlyTheStrongerOfRendingAndVulnerabilityCounts(float vulnerability, float rending, float expected)
+            => Assert.AreEqual(expected, rending * Creature.GetStronger(vulnerability, rending), 0.0001f);
 
         [TestMethod]
         public void EffectsAreSoftened()
@@ -127,11 +160,12 @@ namespace ACE.Server.Tests.Luminarch
         [TestMethod]
         public void EverySalvageHasFoolproofOnes()
         {
-            uint[] all = [30094, 30095, 30096, 30097, 30098, 30099, 30100, 30102, 30103, 30104, 36619, 36620, 36621, 36622, 36623, 36624, 36625, 36626, 36627, 36628];
+            uint[] all = [30094, 30095, 30096, 30097, 30098, 30099, 30100, 30102, 30103, 30104, 36619, 36620, 36621, 36622, 36623, 36624, 36625, 36626, 36627, 36628, Tinkering.FoolproofOnyx];
 
             Assert.IsTrue(all.All(Tinkering.IsFoolproof));
-            Assert.AreEqual(10, all.Select(Tinkering.GetSalvage).Where(m => m != null).Distinct().Count());
+            Assert.AreEqual(11, all.Select(Tinkering.GetSalvage).Where(m => m != null).Distinct().Count());
             Assert.IsFalse(Tinkering.IsFoolproof(21040));
+            Assert.IsFalse(Tinkering.IsFoolproof(Tinkering.Onyx));
             Assert.IsNull(Tinkering.GetSalvage(30101), "peridot is for armor");
         }
 

@@ -5,7 +5,7 @@ A coin costs 4 MMDs at Rafiq's, which is a million pyreals.
 
 | Goods | Class ids | Coins each |
 |---|---|---|
-| Foolproof salvage for weapon imbues, 10 kinds | 36619 to 36628 | 250 |
+| Foolproof salvage for weapon imbues, 11 kinds | 36619 to 36628, and 4500450 for Onyx | 250 |
 | Foolproof salvage for armor imbues: Peridot, Yellow Topaz, Zircon | 36634 to 36636 | 100 |
 | Full bags (100) of ordinary salvage of workmanship 10, 47 kinds: for weapons, casters, armor, jewelry, any item, and armatures | 20980 to 21080 | 5 |
 | Large packs with room for 102 items, in brown, red, yellow, green, blue, black, purple, gray, white and teal | 4500440 to 4500449 | 10 |
@@ -17,7 +17,7 @@ A coin costs 4 MMDs at Rafiq's, which is a million pyreals.
 
 Tools that replace something for good cost the most, and what only makes life easier, or gets used up, costs little. What foolproof salvage does in a crucible is in [TINKERING.md](TINKERING.md).
 
-**The ordinary salvage can fail,** as if a player had collected it. It isn't sold for the 13 kinds that imbue a weapon or armor as foolproof salvage does, nor for materials without a use.
+**The ordinary salvage can fail,** as if a player had collected it. It isn't sold for the 14 kinds that imbue a weapon or armor as foolproof salvage does, nor for materials without a use.
 
 ## Changing it
 

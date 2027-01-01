@@ -1,6 +1,6 @@
 # Tinkering
 
-Two changes to tinkering: an item can be tinkered 20 times instead of 10, and a bag can imbue a weapon with three effects at once.
+Three changes to tinkering: an item can be tinkered 20 times instead of 10, a bag can imbue a weapon with three effects at once, and Onyx gives Nether Rending.
 
 ## 20 tinkers
 
@@ -34,6 +34,7 @@ A triple imbue gives a weapon **Critical Strike**, **Crippling Blow** and one ki
 | Red Garnet | 4500436 Fire | Fire |
 | Black Garnet | 4500437 Piercing | Piercing |
 | Imperial Topaz | 4500438 Slashing | Slashing |
+| Onyx | 4500439 Nether | Nether |
 
 - The chance is that of one normal imbue: up to 33%, or 38% with the augmentation. **If it fails, the weapon and the bag are gone.**
 - **Each foolproof salvage in the bag takes away a third of the risk**, so three can't fail. The bag's text says how many it has:
@@ -43,11 +44,11 @@ A triple imbue gives a weapon **Critical Strike**, **Crippling Blow** and one ki
 | Chance | 33% | 55% | 77% | 100% |
 | With the augmentation | 38% | 58% | 79% | 100% |
 
-- Both kinds of foolproof salvage count: the rare ones (30094 to 30104) and the others (36619 to 36628).
+- Both kinds of foolproof salvage count: the rare ones (30094 to 30104) and the others (36619 to 36628, and 4500450 for Onyx).
 - It counts as one tinker. It uses the better one of Weapon Tinkering and Magic Item Tinkering, and the average workmanship of the three bags.
 - The weapon must come from treasure and have no imbue yet. So a weapon with one imbue can't be upgraded.
-- The rending must fit the weapon's damage. A weapon without a damage type of its own takes any of them.
-- **Nether casters take any bag, and get only the two critical hit effects.** Nothing in the game makes Nether Rending.
+- The rending must fit the weapon's damage. A weapon without a damage type of its own takes any of them, but only a caster takes the Nether one.
+- **Nether casters take any bag, but only the Nether one gives them rending.** The others give only the two critical hit effects, and the game says so before asking.
 - Crucibles and bags can be traded.
 
 ### Why the critical hits are weaker
@@ -64,11 +65,20 @@ Damage of a hit, measured at three stages of a character (level 275, 850 and 1,0
 | Two Handed | 1.25 to 1.32 | 1.87 to 2.02 |
 | Missile | 1.29 to 1.36 | 2.07 to 2.16 |
 | War | 1.22 to 1.31 | 1.58 to 1.83 |
-| Void | 1.22 to 1.32 | 1.24 to 1.36 |
+| Void, with the Nether bag | 1.22 to 1.29 | 1.48 to 1.83 |
 
 Ten more tinkers add up to 14% to that, and less for stronger characters.
 
 Weapons of the original game that have several imbues, such as Ulgrim's Sword, keep their full effects.
+
+## Onyx and Nether Rending
+
+Onyx had no use, and Void was the only magic without a rending. A full bag of Onyx now imbues a weapon that does nether damage, or a caster without a damage type of its own, with Nether Rending. Chance, skill and risk are those of the other rending salvages.
+
+- It makes void bolts, streaks and arcs up to 2.5 times as strong, depending on skill, like the other rendings. Curses and other damage over time gain nothing from any rending.
+- Only the stronger of rending and [vulnerability](SPELL-DAMAGE.md) counts, as for all other elements. So it helps most on monsters without a vulnerability. On weakened ones Critical Strike is as good or better, as it is for War.
+- Onyx from before this change can't be used: an item keeps the data it was made with.
+- **Foolproof Onyx** (4500450) is ours, as the original game has none. It can't fail, and counts in the crucible like the others. Kaito Shenzu [sells it](COIN-SHOP.md).
 
 ## Settings
 
@@ -81,6 +91,6 @@ Weapons of the original game that have several imbues, such as Ulgrim's Sword, k
 
 The two shares also change weapons that players already have.
 
-To test: `@ci 4500430` gives a crucible, `@ci 4500438` a finished bag, and `@ci 36621`, `@ci 36623` and `@ci 36624` foolproof Black Opal, Fire Opal and Imperial Topaz.
+To test: `@ci 4500430` gives a crucible, `@ci 4500438` a finished bag, `@ci 21064` Onyx, and `@ci 36621`, `@ci 36623` and `@ci 36624` foolproof Black Opal, Fire Opal and Imperial Topaz.
 
-The code is in `Tinkering.cs` and `Player_TripleImbue.cs`. `creature-tools/triple.py`, outside this repository, made the item files. Never change the order of the list of kinds, as it sets the numbers of the bags.
+The code is in `Tinkering.cs` and `Player_TripleImbue.cs`. Onyx has the recipe 4500001 and the mutation `3800F001 - Onyx.txt`. `creature-tools/triple.py`, outside this repository, made the item files. Never change the order of the list of kinds, as it sets the numbers of the bags.

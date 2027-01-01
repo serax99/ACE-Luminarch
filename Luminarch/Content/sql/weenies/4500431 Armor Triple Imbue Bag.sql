@@ -21,7 +21,7 @@ VALUES (4500431, 22, True)
 
 INSERT INTO `weenie_properties_string` (`object_Id`, `type`, `value`)
 VALUES (4500431, 1, 'Armor Triple Imbue Bag')
-     , (4500431, 14, 'Use this on a melee weapon or a missile launcher in your pack. It must come from treasure and have no imbue yet. Nether casters take any triple imbue bag.')
+     , (4500431, 14, 'Use this on a melee weapon or a missile launcher in your pack. It must come from treasure and have no imbue yet. Nether casters take any triple imbue bag, but get no rending from this one.')
      , (4500431, 16, 'Imbues a weapon with Critical Strike, Crippling Blow and Armor Rending at once. The two critical hit effects are weaker than they would be alone. If it fails, the weapon is destroyed.');
 
 INSERT INTO `weenie_properties_d_i_d` (`object_Id`, `type`, `value`)
