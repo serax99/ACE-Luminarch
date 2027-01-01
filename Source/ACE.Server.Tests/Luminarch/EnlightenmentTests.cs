@@ -65,6 +65,23 @@ namespace ACE.Server.Tests.Luminarch
         }
 
         [TestMethod]
+        [DataRow(1, 1)]
+        [DataRow(10, 2)]
+        [DataRow(50, 50)]
+        [DataRow(100, 200)]
+        [DataRow(150, 450)]
+        [DataRow(200, 825)]
+        [DataRow(300, 2475)]
+        [DataRow(int.MaxValue, int.MaxValue)]
+        public void ItemsCanFollowACurve(int enlightenment, int items)
+        {
+            var stage = new EnlightenmentStage(1, 0, 100, ItemEvery: 5, ItemSquare: 0.02, ItemCube: 0.0002, ItemCubeFrom: 150);
+
+            Assert.AreEqual(items, stage.GetItemCount(enlightenment));
+            Assert.AreEqual(0, (stage with { Item = null }).GetItemCount(enlightenment));
+        }
+
+        [TestMethod]
         public void AChangeGoesToLaterStagesThatHadTheSame()
         {
             List<EnlightenmentStage> all = [new(1), new(25, QuestPoints: 400), new(51, 100, QuestPoints: 400), new(75, 100, QuestPoints: 800), new(151, 200, QuestPoints: 800)];

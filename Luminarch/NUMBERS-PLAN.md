@@ -105,8 +105,8 @@ The costs since 2026-12-27 are in [AUGMENTATIONS.md](AUGMENTATIONS.md#costs). Th
 
 On Leaftide, the ten richest characters have 298 billion pyreals in the bank on average. Without the richest, with 1.8 trillion, it is 173 billion.
 
-For comparison, 2,000 each of Life, Creature, Item, Melee and one defense take 102,000 coins, and 300 enlightenments 9,150. That is about 111 billion pyreals, two thirds of what
-those characters have saved. So the prices are in the right range for the very end of the game, if our players earn as much. `/ach pyreals` before and after an hour of hunting shows that.
+For comparison, 2,000 each of Life, Creature, Item, Melee and one defense take 102,000 coins, and the first 150 enlightenments 22,726. That is about 125 billion pyreals, nearly three quarters
+of what those characters have saved. So the prices are in the right range for the very end of the game, if our players earn as much. `/ach pyreals` before and after an hour of hunting shows that.
 
 Monsters also [drop coins](AUGMENTATIONS.md#coins-from-monsters): about 10 in an hour with 1,000 kills at tier 8, worth 10 million pyreals. More than that would make the vendor, and so the use of pyreals, less important.
 
