@@ -142,7 +142,7 @@ namespace ACE.Server.Managers
         }
 
         /// <summary>
-        /// Void spells can be cast with a caster that has no type of damage, but no bow shoots nether
+        /// Void spells can be cast with a caster that has no type of damage. A bow without one takes the damage of its arrows, and there are none that do nether
         /// </summary>
         public static bool TakesNetherRending(bool isCaster, DamageType damage) => damage == DamageType.Nether || isCaster && damage == DamageType.Undef;
 

@@ -39,7 +39,7 @@ namespace ACE.Server.WorldObjects
             var ignoreMagicResist = (weapon?.IgnoreMagicResist ?? false) || (attacker?.IgnoreMagicResist ?? false);
 
             // get base AL / RL
-            var armorVsType = Biota.Value.BaseArmor * (float)Creature.GetArmorVsType(damageType);
+            var armorVsType = Biota.Value.BaseArmor * (float)Creature.GetArmorModVsWeapon(damageType, attacker); // Luminarch: spell damage
 
             // additive enchantments:
             // imperil / armor

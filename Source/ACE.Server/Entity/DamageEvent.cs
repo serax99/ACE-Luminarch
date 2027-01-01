@@ -343,6 +343,10 @@ namespace ACE.Server.Entity
             {
                 var resistanceType = Creature.GetResistanceType(DamageType);
                 ResistanceMod = (float)Math.Max(0.0f, defender.GetResistanceMod(resistanceType, Attacker, Weapon, WeaponResistanceMod));
+
+                // Luminarch: spell damage. Weapons that do nether damage
+                if (attacker is Player && DamageType == DamageType.Nether)
+                    ResistanceMod *= defender.GetNetherWeaknessMod(WeaponResistanceMod);
             }
 
             // damage resistance rating

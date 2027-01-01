@@ -24,12 +24,25 @@ namespace ACE.Server.WorldObjects
 
             var mod = GetImperilSpellMod(GetAverageArmor(damageType), EnchantmentManager.GetBodyArmorMod(false), PropertyManager.GetDouble("spell_imperil_share").Item);
 
-            // the original game has no vulnerability to nether
             if (damageType == DamageType.Nether)
-                mod *= GetStronger(GetShare(VulnerabilityTypes.Max(EnchantmentManager.GetVulnerabilityResistanceMod), PropertyManager.GetDouble("void_vulnerability_share").Item), rending);
+                mod *= GetNetherWeaknessMod(rending);
 
             return mod;
         }
+
+        /// <summary>
+        /// The original game has no vulnerability to nether, so a part of the strongest other one counts. For void spells and weapons that do nether damage
+        /// </summary>
+        /// <param name="rending">What rending has multiplied the damage by already</param>
+        public float GetNetherWeaknessMod(float rending) =>
+            GetStronger(GetShare(VulnerabilityTypes.Max(EnchantmentManager.GetVulnerabilityResistanceMod), PropertyManager.GetDouble("void_vulnerability_share").Item), rending);
+
+        /// <summary>
+        /// How much of this creature's armor counts against a weapon. The original game has no weapons that do nether damage, and its monsters
+        /// have all of their armor against it. So a player's weapon meets the average of what they have against the other elements, but never more than all of it
+        /// </summary>
+        public double GetArmorModVsWeapon(DamageType damageType, Creature attacker) =>
+            damageType == DamageType.Nether && attacker is Player && this is not Player ? Math.Min(1.0, VulnerabilityTypes.Average(GetArmorVsType)) : GetArmorVsType(damageType);
 
         /// <summary>
         /// The armor a weapon would meet, on average of all body parts

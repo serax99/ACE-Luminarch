@@ -1,6 +1,6 @@
 # Tinkering
 
-Three changes to tinkering: an item can be tinkered 20 times instead of 10, a bag can imbue a weapon with three effects at once, and Onyx gives Nether Rending.
+Four changes to tinkering: an item can be tinkered 20 times instead of 10, a bag can imbue a weapon with three effects at once, Onyx gives Nether Rending, and Tourmaline changes the element of a weapon.
 
 ## 20 tinkers
 
@@ -80,17 +80,31 @@ Onyx had no use, and Void was the only magic without a rending. A full bag of On
 - Onyx from before this change can't be used: an item keeps the data it was made with.
 - **Foolproof Onyx** (4500450) is ours, as the original game has none. It can't fail, and counts in the crucible like the others. Kaito Shenzu [sells it](COIN-SHOP.md).
 
+## Tourmaline and the element of a weapon
+
+Tourmaline had no use. A full bag now changes the damage of a weapon in the pack to another kind by chance: slashing, piercing, bludgeoning, cold, fire, acid, lightning or nether, each as likely, and never what it does already.
+
+- It can't fail, needs no skill, and **doesn't count as a tinker**. Only the bag is used up. The game asks first.
+- It works on melee weapons, bows, crossbows, atlatls and casters from treasure, also if they have been tinkered. **Not if they are imbued**, as the rending would no longer fit, and not if they have no damage type of their own, such as a Longbow or an Orb.
+- The damage and all other numbers of the weapon stay. Name and look become those of the other version. Where the game has none, such as a Nether Flamberge, the weapon looks like the plain one and glows in its element.
+- A melee weapon that becomes slashing or piercing is the plain version again, which may do both.
+- **A caster that becomes nether needs Void Magic instead of War Magic**, with the same skill, and the other way around. The game says so before asking.
+- Prismatic arrows take the element of the bow, so they do nether damage with a nether bow.
+- Nether weapons are good against nearly everything, but another element is better on most monsters. How much they do is in [SPELL-DAMAGE.md](SPELL-DAMAGE.md).
+- Tourmaline from before this change can't be used.
+
 ## Settings
 
 | Setting | Default | What it does |
 |---|---|---|
 | `@modifylong max_tinkers` | 20 | How many tinkers an item can have. Lowering it takes nothing away from items that have more |
+| `@modifybool element_reroll_nether` | true | If Tourmaline can give nether. Weapons that have it already keep it |
 | `@modifydouble crucible_chance` | 0.1 | How often a boss gives a crucible. 0 is never |
 | `@modifydouble triple_imbue_weapon_share` | 0.5 | How strong the two critical hit effects are on melee weapons and bows. 1 is full strength |
 | `@modifydouble triple_imbue_magic_share` | 0.6 | The same on casters |
 
 The two shares also change weapons that players already have.
 
-To test: `@ci 4500430` gives a crucible, `@ci 4500438` a finished bag, `@ci 21064` Onyx, and `@ci 36621`, `@ci 36623` and `@ci 36624` foolproof Black Opal, Fire Opal and Imperial Topaz.
+To test: `@ci 4500430` gives a crucible, `@ci 4500438` a finished bag, `@ci 21064` Onyx, `@ci 21082` Tourmaline, and `@ci 36621`, `@ci 36623` and `@ci 36624` foolproof Black Opal, Fire Opal and Imperial Topaz. Onyx and Tourmaline made this way are empty: identify the bag and type `@setproperty PropertyInt.Structure 100` to fill it.
 
-The code is in `Tinkering.cs` and `Player_TripleImbue.cs`. Onyx has the recipe 4500001 and the mutation `3800F001 - Onyx.txt`. `creature-tools/triple.py`, outside this repository, made the item files. Never change the order of the list of kinds, as it sets the numbers of the bags.
+The code is in `Tinkering.cs` and `Player_TripleImbue.cs`. Onyx has the recipe 4500001 and the mutation `3800F001 - Onyx.txt`. Tourmaline is in `WeaponElements.cs` and `Player_WeaponElements.cs`. `creature-tools/triple.py`, outside this repository, made the item files, and `elements.py` the list of weapons. Never change the order of the list of kinds, as it sets the numbers of the bags.
