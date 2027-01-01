@@ -254,6 +254,7 @@ namespace ACE.Server.WorldObjects
                 AddTitle(title.Value);
 
             SaveBiotaToDatabase();
+            Achievements.CountCharacter(this, Achievements.Enlightenments);
 
             TellAboutEnlightenment("You have become enlightened and view the world with new eyes. Your level and skills start over.");
 

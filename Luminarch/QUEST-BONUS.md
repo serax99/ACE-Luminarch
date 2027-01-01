@@ -69,6 +69,12 @@ A quest gets `"completion": true` if ACE has no flag for finishing it.
 ACE shares one flag, and so one 20-hour timer, between the four difficulties of each Olthoi armor part.
 [LumOlthoiParts.sql](Content/sql/quests/LumOlthoiParts.sql) gives each of the 36 parts its own.
 
+### The order of the steps
+
+The steps of a quest are in the order in which they are done in the game, so the journal can mark those that were passed over as **(missed)**. Admins change the order on the
+website: **Order of the steps** in the journal, or **Change the order** in a quest. Drag the steps or use the arrows, then save. **Suggest an order** puts each
+turn-in behind the pickup of its item. In the file, it is the order of the `steps`. Groups such as Treasure Chests have no order.
+
 ## Settings
 
 An admin changes them in game, and they work at once. For example: `@modifydouble quest_bonus_max 2`.

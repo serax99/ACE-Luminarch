@@ -75,7 +75,7 @@ namespace ACE.Server.Tests.Luminarch
         [DataRow("Worcer's Missing Heirlooms", "HoltburgRedoubtCompleted_1111", 8)]
         [DataRow("Alfrin's Stolen Supplies", "DrudgeHideoutCompleted_1111", 4)]
         [DataRow("Lou Ka's Stolen Items", "BraidMansionRuinCompleted_1111", 8)]
-        [DataRow("Lubziklan al-Luq's Stolen Goods", "SeaTempleCatacombsCompleted_1111", 7)]
+        [DataRow("Lubziklan al-Luq's Stolen Goods", "SeaTempleCatacombsCompleted_1111", 8)]
         [DataRow("Nen Ai's Pet Drudge", "PetDrudgeCompleted_1111", 2)]
         public void StarterQuestsNeedEverythingHandedIn(string name, string flag, int handIns)
         {

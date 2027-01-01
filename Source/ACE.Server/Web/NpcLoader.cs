@@ -60,7 +60,7 @@ namespace ACE.Server.Web
                 if (types[id] == vendor)
                 {
                     var with = items.Vendors.GetValueOrDefault(id) ?? new(1, null);
-                    var sells = sold[id].Select(i => items.Entries[i]).Select(e => new NpcDirectory.Sale(e.Name, ItemCatalog.GetPrice(e, with.Rate))).Distinct().OrderBy(s => s.Item, StringComparer.OrdinalIgnoreCase).ThenBy(s => s.Price).ToList();
+                    var sells = sold[id].Select(i => items.Entries[i]).Select(e => new NpcDirectory.Sale(e.Name, ItemCatalog.GetPrice(e, with))).Distinct().OrderBy(s => s.Item, StringComparer.OrdinalIgnoreCase).ThenBy(s => s.Price).ToList();
 
                     shop = new(sells, with.Currency, NpcDirectory.GetKinds(buys.GetValueOrDefault(id)), pays.GetValueOrDefault(id, 1));
                 }

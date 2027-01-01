@@ -7,6 +7,7 @@ luminance auras, which stay as they are.
 
 1. **Rafiq al-Nadim** (4500008) sells Luminarch Coins for **4 MMDs** each, which is a million pyreals. What a player doesn't carry in notes comes from the bank.
 2. **Edric Thornwell** (4500009) sells the gems for **2 to 25 coins** each, see [Costs](#costs). Coins in the bank count too.
+   Kaito Shenzu sells [rare goods](COIN-SHOP.md) for coins.
 3. Using a gem says what the next augmentation costs, and asks before taking it. The luminance comes from the bank.
 
 | Command | What it does |

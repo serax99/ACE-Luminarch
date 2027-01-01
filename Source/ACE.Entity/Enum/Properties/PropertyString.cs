@@ -11,6 +11,8 @@ namespace ACE.Entity.Enum.Properties
         FullExperience                 = 45000, // Luminarch: level cap. All experience of a player, once TotalExperience can't count further
         ExperienceReserve              = 45001, // Luminarch: level cap. Unspent experience that AvailableExperience can't hold
         MilestoneRequired              = 45002, // Luminarch: achievements. The id of the milestone that an account needs for a portal
+        ShopPrices                     = 45003, // Luminarch: coin shop. What a vendor asks for its goods, by their class ids, such as "36619-36628=250,30254=100"
+        SendsTo                        = 45004, // Luminarch: sending gems. Where a gem takes its user: "townnetwork" or "marketplace"
         [SendOnLogin]
         Name                           = 1,
         /// <summary>

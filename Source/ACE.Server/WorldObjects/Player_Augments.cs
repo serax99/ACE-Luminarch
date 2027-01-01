@@ -166,6 +166,7 @@ namespace ACE.Server.WorldObjects
 
             Session.Network.EnqueueSend(new GameMessageSound(Guid, Sound.RaiseTrait));
             Session.Network.EnqueueSend(new GameMessageSystemChat($"You now have {count:N0} {augment} {(count == 1 ? "augmentation" : "augmentations")}! You paid {Describe(price)}.", ChatMessageType.Advancement));
+            Achievements.CountCharacter(this);
         }
 
         private bool TakeAugmentGems(Augment augment, int amount, AugmentPrice price)

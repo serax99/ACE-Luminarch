@@ -120,8 +120,8 @@ namespace ACE.Server.Tests.Luminarch
             var points = QuestPoints.Parse(Ours("quest-points.json"));
 
             CollectionAssert.AreEqual(new[] { "Lead", "Iron", "Copper", "Silver", "Gold", "Pyreal", "Platinum" }, list.Ranks.ToArray());
-            Assert.AreEqual(756, list.Total);
-            Assert.HasCount(10, list.Milestones);
+            Assert.AreEqual(1484, list.Total);
+            Assert.HasCount(20, list.Milestones);
             Assert.AreEqual(10, list.Milestones.Sum(m => m.DamageResist));
             Assert.IsTrue(list.Milestones.All(m => m.Title == null == (m.TitleName == null)));
             Assert.IsTrue(list.All.All(a => Enumerable.Range(1, list.Ranks.Count).All(rank => a.GetReward(rank).HasClaim)));

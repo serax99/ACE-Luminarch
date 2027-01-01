@@ -1,6 +1,7 @@
 # Achievements
 
-Accounts reach ranks for finishing quests, collecting quest points, earning experience, luminance and pyreals, and killing creatures. Each rank gives
+Accounts reach ranks for finishing quests, collecting quest points, earning experience, luminance and pyreals, killing creatures, enlightening,
+raising augmentations, and collecting Luminarch Coins and Radiance. Each rank gives
 achievement points and a reward. The points lead to milestones, which give what lasts, such as titles and damage resistance. How they were planned is in [MILESTONES-PLAN.md](MILESTONES-PLAN.md).
 
 ## For players
@@ -31,8 +32,21 @@ Each can be claimed once for each account. The keys are legendary keys.
 | Kill creatures | 10,000 pyreals | 25,000 pyreals | 50,000 pyreals | 100,000 pyreals | 250,000 pyreals | 500,000 pyreals | 1 million pyreals |
 | Earn luminance | 10,000 luminance | 50,000 luminance | 250,000 luminance | 500,000 luminance | 1 million luminance | 2 million luminance | 4 million luminance |
 | Earn pyreals | 5,000 pyreals | 10,000 pyreals | 25,000 pyreals | 50,000 pyreals | 100,000 pyreals | 250,000 pyreals | 500,000 pyreals |
+| Enlighten | 50,000 luminance | 100,000 luminance | 250,000 luminance | 500,000 luminance | 1 million luminance | 2 million luminance | 4 million luminance |
+| Creature, Item, Life, Melee, Missile, and War or Void augmentations, each | 10,000 pyreals | 25,000 pyreals | 75,000 pyreals | 150,000 pyreals | 250,000 pyreals | 500,000 pyreals | 1 million pyreals |
+| Collect Luminarch Coins | 1 coin | 2 coins | 5 coins | 10 coins | 25 coins | 50 coins | 100 coins |
+| Collect Radiance | 10 Radiance | 50 Radiance | 250 Radiance | 1,000 Radiance | 5,000 Radiance | 10,000 Radiance | 50,000 Radiance |
 
-All of them together are about 5 million pyreals, 9.7 million luminance and 27 legendary keys. **These are starting values,** made to be about as much as the milestones
+What the newer ones take:
+
+| Achievement | Lead | Iron | Copper | Silver | Gold | Pyreal | Platinum |
+|---|---|---|---|---|---|---|---|
+| Enlighten | 1 | 5 | 15 | 30 | 60 | 100 | 150 |
+| Each of the augmentations | 10 | 50 | 150 | 300 | 600 | 1,000 | 2,000 |
+| Collect Luminarch Coins | 10 | 100 | 1,000 | 5,000 | 20,000 | 50,000 | 150,000 |
+| Collect Radiance | 100 | 1,000 | 10,000 | 50,000 | 250,000 | 1 million | 5 million |
+
+There are 1,484 points in all. The first six achievements together pay about 5 million pyreals, 9.7 million luminance and 27 legendary keys. **These are starting values,** made to be about as much as the milestones
 gave before, plus the keys.
 
 - **Rewards wait** until they are claimed, also when the bank is locked or the vault is full.
@@ -41,21 +55,35 @@ gave before, plus the keys.
 
 ## Milestones
 
-| # | Points | For all characters of the account, besides 1 damage resistance |
+| # | Points | What it gives, besides 1 damage resistance for each of the first 10 |
 |---|---|---|
-| 1 | 20 |  |
-| 2 | 50 | The title Jack O' All Trades |
-| 3 | 90 |  |
-| 4 | 140 |  |
-| 5 | 200 | The title Brought to Light |
+| 1 | 20 | Lightwarden Robe and Gloves |
+| 2 | 50 | Town Network Sending Gem, the title Jack O' All Trades |
+| 3 | 90 | Dawnwarden Robe and Gloves |
+| 4 | 140 | Marketplace Sending Gem |
+| 5 | 200 | Sunwarden Robe and Gloves, the title Brought to Light |
 | 6 | 260 |  |
 | 7 | 330 | The title Auberean's Sentinel |
 | 8 | 410 |  |
 | 9 | 500 | The title Beacon of Hope |
 | 10 | 600 |  |
+| 11 | 650 | 25 Luminarch Coins |
+| 12 | 700 | 50 Luminarch Coins |
+| 13 | 755 | 75 Luminarch Coins |
+| 14 | 810 | 100 Luminarch Coins |
+| 15 | 870 | 150 Luminarch Coins |
+| 16 | 930 | 200 Luminarch Coins |
+| 17 | 995 | 250 Luminarch Coins |
+| 18 | 1,060 | 300 Luminarch Coins |
+| 19 | 1,130 | 400 Luminarch Coins |
+| 20 | 1,200 | 500 Luminarch Coins |
 
-- **Each milestone gives 1 damage resistance** to all characters of the account. With all 10, they take about 9% less damage. It works against other players too.
-- **They can also give things to claim,** such as gems and equipment of our own, but none does yet.
+- **Each of the first 10 milestones gives 1 damage resistance** to all characters of the account. With all 10, they take about 9% less damage. It works against other players too.
+- **Milestones 11 to 20 give coins,** and no more damage resistance, so that long-time players don't become too hard to hurt. Admins can change that.
+- **The sending gems** (4500127 and 4500128) take their owner to the Town Network or the Marketplace after two seconds. They are never used up, can't be given away, and share
+  a cooldown of 30 seconds. They follow the rules of recalls: not soon after a fight with a player, and not in the Training Academy. Property string 45004 (`SendsTo`) says where a gem leads:
+  `townnetwork`, or `marketplace` for where `/marketplace` leads.
+- **Robes and gloves** are described in [MILESTONE-GEAR.md](MILESTONE-GEAR.md).
 - **From milestone 5 on, everybody is told** when somebody reaches one.
 - **Milestones are never lost.**
 
@@ -69,6 +97,10 @@ gave before, plus the keys.
 | Earn luminance | What goes into the bank from kills and quests | What an admin gives, and what a character earns before it has unlocked luminance |
 | Kill creatures | For whoever did the most damage. Summoned creatures kill for their owner | Proving Grounds, players |
 | Earn pyreals | Only new money, see below | |
+| Enlighten, and the augmentations | The character of the account that has the most, not all of them added up. Each character counts when it logs in, and with every raise | |
+| War or Void augmentations | The higher of the two | |
+| Collect Luminarch Coins | Coins from monsters, chests and quests | Coins that were bought, traded, or dropped and picked up again |
+| Collect Radiance | All that is earned from monsters and quests | What an admin gives |
 
 New money is:
 

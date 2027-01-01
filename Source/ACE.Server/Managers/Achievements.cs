@@ -32,11 +32,34 @@ namespace ACE.Server.Managers
         public const string Luminance = "luminance";
         public const string Pyreals = "pyreals";
         public const string Kills = "kills";
+        public const string Coins = "coins";
+        public const string Radiance = "radiance";
+        public const string Enlightenments = "enlightenments";
+        public const string CreatureAugments = "creature-augs";
+        public const string ItemAugments = "item-augs";
+        public const string LifeAugments = "life-augs";
+        public const string MeleeAugments = "melee-augs";
+        public const string MissileAugments = "missile-augs";
+        public const string MagicAugments = "magic-augs";
+
+        /// <summary>
+        /// What a character has. Of an account, the one with the most counts, so that several characters don't add up
+        /// </summary>
+        private static readonly Dictionary<string, Func<Player, long>> characterCounts = new()
+        {
+            [Enlightenments] = p => p.Enlightenment,
+            [CreatureAugments] = p => p.GetAugments(Augment.Creature),
+            [ItemAugments] = p => p.GetAugments(Augment.Item),
+            [LifeAugments] = p => p.GetAugments(Augment.Life),
+            [MeleeAugments] = p => p.GetAugments(Augment.Melee),
+            [MissileAugments] = p => p.GetAugments(Augment.Missile),
+            [MagicAugments] = p => Math.Max(p.GetAugments(Augment.War), p.GetAugments(Augment.Void)),
+        };
 
         /// <summary>
         /// All that an achievement can count. The first two come from the quest bonus, the others are saved
         /// </summary>
-        public static readonly IReadOnlyList<string> Kinds = [Quests, QuestPoints, Experience, Luminance, Pyreals, Kills];
+        public static readonly IReadOnlyList<string> Kinds = [Quests, QuestPoints, Experience, Luminance, Pyreals, Kills, Coins, Radiance, .. characterCounts.Keys];
 
         /// <summary>
         /// Far more than anybody can earn, and what the database can hold
@@ -169,6 +192,39 @@ namespace ACE.Server.Managers
             }
 
             Check(player, kind);
+        }
+
+        /// <summary>
+        /// Notes what the character has, if no other one of the account has had more. Called when that rises, and when it logs in
+        /// </summary>
+        /// <param name="kind">null for all</param>
+        public static void CountCharacter(Player player, string kind = null)
+        {
+            if (GetAccount(player.Character.AccountId) is not { } account)
+                return;
+
+            var higher = new List<string>();
+
+            lock (account)
+            {
+                foreach (var (name, count) in characterCounts.Where(c => kind == null || c.Key == kind))
+                {
+                    var amount = count(player);
+
+                    if (amount <= account.Counts.GetValueOrDefault(name))
+                        continue;
+
+                    account.Counts[name] = amount;
+                    account.Unsaved.Add(name);
+                    higher.Add(name);
+                }
+
+                if (higher.Count > 0)
+                    Save(player.Character.AccountId, account);
+            }
+
+            foreach (var name in higher)
+                Check(player, name);
         }
 
         /// <summary>
@@ -608,7 +664,18 @@ namespace ACE.Server.Managers
         /// <summary>
         /// Called when a player takes something from where the world has put it: a monster, a chest or the ground
         /// </summary>
-        public static void PickedUp(Player player, WorldObject item, int amount) => Add(player, Pyreals, GetLooted(item, amount));
+        public static void PickedUp(Player player, WorldObject item, int amount)
+        {
+            Add(player, Pyreals, GetLooted(item, amount));
+
+            if (item.WeenieClassId == Creature.CoinClassId)
+                Add(player, Coins, amount);
+        }
+
+        /// <summary>
+        /// If picking this up counts
+        /// </summary>
+        public static bool Counts(WorldObject item) => GetLooted(item, 1) > 0 || item.WeenieClassId == Creature.CoinClassId;
 
         /// <summary>
         /// Called when a player has sold an item to a vendor. Only loot counts, and each piece once: a vendor sells it on, and somebody could bring it back.
@@ -644,6 +711,9 @@ namespace ACE.Server.Managers
         /// </summary>
         public static void Received(Player player, WorldObject npc, WorldObject item)
         {
+            if (npc is not Player && item.WeenieClassId == Creature.CoinClassId)
+                Add(player, Coins, item.StackSize ?? 1);
+
             if (npc is not Player && !(player.LastPaid.Npc == npc.Guid.Full && DateTime.UtcNow - player.LastPaid.Time < TimeSpan.FromMinutes(1)))
                 Add(player, Pyreals, GetMoney(item, item.StackSize ?? 1));
         }

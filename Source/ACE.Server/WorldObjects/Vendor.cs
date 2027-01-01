@@ -25,7 +25,7 @@ namespace ACE.Server.WorldObjects
     /// Player.HandleActionBuyItem -> Vendor.BuyItems_ValidateTransaction -> Player.FinalizeBuyTransaction -> Vendor.BuyItems_FinalTransaction
     ///     
     /// </summary>
-    public class Vendor : Creature
+    public partial class Vendor : Creature // Luminarch: coin shop
     {
         private static readonly ILogger log = LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
 
@@ -170,6 +170,7 @@ namespace ACE.Server.WorldObjects
             wo.VendorShopCreateListStackSize = stackSize ?? -1;
 
             Lessons.Prepare(wo); // Luminarch: lessons
+            if (GetShopPrice(wo) is { } price) wo.Value = price; // Luminarch: coin shop. The client shows it
 
             DefaultItemsForSale.Add(wo.Guid, wo);
         }
@@ -601,7 +602,7 @@ namespace ACE.Server.WorldObjects
             return true;
         }
 
-        public uint GetSellCost(WorldObject item) => GetSellCost(item.Value, item.ItemType);
+        public uint GetSellCost(WorldObject item) => (uint?)GetShopPrice(item) ?? GetSellCost(item.Value, item.ItemType); // Luminarch: coin shop
 
         public uint GetSellCost(Weenie item) => GetSellCost(item.GetValue(), item.GetItemType());
 

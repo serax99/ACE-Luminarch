@@ -16,6 +16,7 @@ its own documents and scripts. Everything outside it follows upstream unless lis
 - [ENLIGHTENMENT.md](ENLIGHTENMENT.md): giving up the level for lasting bonuses with `/enl`
 - [ATTRIBUTES.md](ATTRIBUTES.md): attributes, health, stamina and mana above their limit with `/attr`
 - [AUGMENTATIONS.md](AUGMENTATIONS.md): 13 augmentations raised with gems, the coin that buys them, and `/aug`
+- [COIN-SHOP.md](COIN-SHOP.md): the vendor who sells rare goods for Luminarch Coins
 - [DUNGEON-SPAWNS.md](DUNGEON-SPAWNS.md): how soon monsters come back in dungeons, and dungeons with more of them
 - [SPELL-DAMAGE.md](SPELL-DAMAGE.md): what Imperil and vulnerabilities do for war and void spells
 - [FIGHT-SKILLS.md](FIGHT-SKILLS.md): hitting, evading and resisting with skills above 600

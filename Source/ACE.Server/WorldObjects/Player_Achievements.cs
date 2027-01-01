@@ -64,7 +64,11 @@ namespace ACE.Server.WorldObjects
         {
             var chain = new ActionChain();
             chain.AddDelaySeconds(5);
-            chain.AddAction(this, () => Achievements.Check(this));
+            chain.AddAction(this, () =>
+            {
+                Achievements.CountCharacter(this);
+                Achievements.Check(this);
+            });
             chain.EnqueueChain();
         }
     }

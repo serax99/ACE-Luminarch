@@ -23,7 +23,10 @@ namespace ACE.Server.WorldObjects
             room.Add(CoinClassId, coins);
 
             if (room.PlayerExceedsLimits && Bank.GetItems().TryGetValue(CoinClassId, out var currency) && Bank.Apply("quest", Name, new BankChange(BankAccountId, currency, coins, giver.Name)) == BankResult.Ok)
+            {
                 Session.Network.EnqueueSend(new GameMessageSystemChat($"Your packs are full, so {coins:N0} Luminarch {(coins == 1 ? "Coin" : "Coins")} went into your bank.", ChatMessageType.Broadcast));
+                Achievements.Add(this, Achievements.Coins, coins);
+            }
             else
                 GiveFromEmote(giver, CoinClassId, coins);
         }

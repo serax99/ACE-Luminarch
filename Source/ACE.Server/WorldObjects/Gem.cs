@@ -74,6 +74,13 @@ namespace ACE.Server.WorldObjects
                 return;
             }
 
+            // Luminarch: sending gems
+            if (GetProperty(PropertyString.SendsTo) is { } place)
+            {
+                player.SendByGem(place);
+                return;
+            }
+
             if (!string.IsNullOrWhiteSpace(UseSendsSignal))
             {
                 player.CurrentLandblock?.EmitSignal(player, UseSendsSignal);

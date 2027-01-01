@@ -54,8 +54,10 @@ namespace ACE.Server.Web
             var currency = (ushort)PropertyDataId.AlternateCurrency;
             var rates = context.WeeniePropertiesFloat.Where(f => f.Type == sellPrice).Select(f => new { f.ObjectId, f.Value }).ToDictionary(f => f.ObjectId, f => f.Value);
             var currencies = context.WeeniePropertiesDID.Where(d => d.Type == currency).Select(d => new { d.ObjectId, d.Value }).ToDictionary(d => d.ObjectId, d => d.Value);
+            var shopPrices = (ushort)PropertyString.ShopPrices;
+            var prices = context.WeeniePropertiesString.Where(s => s.Type == shopPrices).Select(s => new { s.ObjectId, s.Value }).ToDictionary(s => s.ObjectId, s => WorldObjects.Vendor.ParseShopPrices(s.Value));
             var vendors = context.Weenie.Where(w => w.Type == vendor).Select(w => w.ClassId).AsEnumerable()
-                .ToDictionary(id => id, id => new ItemCatalog.Vendor(rates.GetValueOrDefault(id, 1), currencies.TryGetValue(id, out var with) ? world.Names.GetValueOrDefault(with) ?? "another currency" : null));
+                .ToDictionary(id => id, id => new ItemCatalog.Vendor(rates.GetValueOrDefault(id, 1), currencies.TryGetValue(id, out var with) ? world.Names.GetValueOrDefault(with) ?? "another currency" : null, prices.GetValueOrDefault(id)));
 
             return new ItemCatalog(world, all.ToList(), creatures, vendors, GetNeeds(world, list), Look);
         }

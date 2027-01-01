@@ -39,7 +39,7 @@ namespace ACE.Server.Web
 
         /// <param name="Rate">What the vendor makes of the value</param>
         /// <param name="Currency">Null for pyreals</param>
-        public record Vendor(double Rate, string Currency);
+        public record Vendor(double Rate, string Currency, IReadOnlyDictionary<uint, int> Prices = null);
 
         private const int MaxOffers = 12, MaxPlaces = 12, MaxRecipes = 20, MaxVariants = 20;
         private const int ManyTargets = 140;
@@ -144,7 +144,7 @@ namespace ACE.Server.Web
         private Item Build(List<Entry> same)
         {
             var offers = same.SelectMany(e => world.GetSellers(e.Id).Where(world.CanReach).Select(s => (Id: s, Vendor: Vendors.GetValueOrDefault(s) ?? new Vendor(1, null), Entry: e)))
-                .Select(s => (s.Id, Name: world.Names.GetValueOrDefault(s.Id) ?? "", Price: GetPrice(s.Entry, s.Vendor.Rate), s.Vendor.Currency)).Where(s => s.Name != "")
+                .Select(s => (s.Id, Name: world.Names.GetValueOrDefault(s.Id) ?? "", Price: GetPrice(s.Entry, s.Vendor), s.Vendor.Currency)).Where(s => s.Name != "")
                 .OrderBy(s => s.Currency != null).ThenBy(s => s.Price).ThenBy(s => s.Name, StringComparer.Ordinal).DistinctBy(s => (s.Name, s.Currency)).ToList();
 
             var places = world.GetWays(same.Select(e => e.Id), (how, who) => how is not "sold" and not "drop" && !(how == "given" && entries.ContainsKey(who)));
@@ -176,6 +176,8 @@ namespace ACE.Server.Web
         /// <summary>
         /// As Vendor.GetSellCost
         /// </summary>
+        public static long GetPrice(Entry item, Vendor vendor) => vendor.Prices?.TryGetValue(item.Id, out var price) == true ? price : GetPrice(item, vendor.Rate);
+
         public static long GetPrice(Entry item, double rate) => Math.Max(1, (long)Math.Ceiling((float)(item.IsNote ? NoteRate : rate) * item.Value - 0.1));
 
         /// <summary>

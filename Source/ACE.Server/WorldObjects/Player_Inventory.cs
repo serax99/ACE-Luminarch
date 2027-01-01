@@ -3066,7 +3066,7 @@ namespace ACE.Server.WorldObjects
                         if (DoHandleActionStackableMerge(sourceStack, targetStack, amount))
                         {
                             if (isFromItsPlace) Achievements.PickedUp(this, targetStack, amount); // Luminarch: achievements
-                            else if (targetStackRootOwner != this && Achievements.GetLooted(targetStack, 1) > 0) targetStack.GeneratorId = null; // Luminarch: achievements. Own coins must not count again
+                            else if (targetStackRootOwner != this && Achievements.Counts(targetStack)) targetStack.GeneratorId = null; // Luminarch: achievements. Own coins must not count again
 
                             // If the client used the R key to merge a partial stack from the landscape, it also tries to add the "ghosted" item of the picked up stack to the inventory as well.
                             if (sourceStackRootOwner != this && sourceStack.StackSize > 0)

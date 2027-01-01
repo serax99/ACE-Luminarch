@@ -54,18 +54,109 @@
       {"bank": {"pyreals": 100000}},
       {"bank": {"pyreals": 250000}},
       {"bank": {"pyreals": 500000}}
+    ]},
+    {"id": "enlightenments", "name": "Enlighten", "counts": "enlightenments", "value": 5, "levels": [1, 5, 15, 30, 60, 100, 150], "rewards": [
+      {"bank": {"luminance": 50000}},
+      {"bank": {"luminance": 100000}},
+      {"bank": {"luminance": 250000}},
+      {"bank": {"luminance": 500000}},
+      {"bank": {"luminance": 1000000}},
+      {"bank": {"luminance": 2000000}},
+      {"bank": {"luminance": 4000000}}
+    ]},
+    {"id": "creature-augs", "name": "Creature augmentations", "counts": "creature-augs", "value": 3, "levels": [10, 50, 150, 300, 600, 1000, 2000], "rewards": [
+      {"bank": {"pyreals": 10000}},
+      {"bank": {"pyreals": 25000}},
+      {"bank": {"pyreals": 75000}},
+      {"bank": {"pyreals": 150000}},
+      {"bank": {"pyreals": 250000}},
+      {"bank": {"pyreals": 500000}},
+      {"bank": {"pyreals": 1000000}}
+    ]},
+    {"id": "item-augs", "name": "Item augmentations", "counts": "item-augs", "value": 3, "levels": [10, 50, 150, 300, 600, 1000, 2000], "rewards": [
+      {"bank": {"pyreals": 10000}},
+      {"bank": {"pyreals": 25000}},
+      {"bank": {"pyreals": 75000}},
+      {"bank": {"pyreals": 150000}},
+      {"bank": {"pyreals": 250000}},
+      {"bank": {"pyreals": 500000}},
+      {"bank": {"pyreals": 1000000}}
+    ]},
+    {"id": "life-augs", "name": "Life augmentations", "counts": "life-augs", "value": 3, "levels": [10, 50, 150, 300, 600, 1000, 2000], "rewards": [
+      {"bank": {"pyreals": 10000}},
+      {"bank": {"pyreals": 25000}},
+      {"bank": {"pyreals": 75000}},
+      {"bank": {"pyreals": 150000}},
+      {"bank": {"pyreals": 250000}},
+      {"bank": {"pyreals": 500000}},
+      {"bank": {"pyreals": 1000000}}
+    ]},
+    {"id": "melee-augs", "name": "Melee augmentations", "counts": "melee-augs", "value": 2, "levels": [10, 50, 150, 300, 600, 1000, 2000], "rewards": [
+      {"bank": {"pyreals": 10000}},
+      {"bank": {"pyreals": 25000}},
+      {"bank": {"pyreals": 75000}},
+      {"bank": {"pyreals": 150000}},
+      {"bank": {"pyreals": 250000}},
+      {"bank": {"pyreals": 500000}},
+      {"bank": {"pyreals": 1000000}}
+    ]},
+    {"id": "missile-augs", "name": "Missile augmentations", "counts": "missile-augs", "value": 2, "levels": [10, 50, 150, 300, 600, 1000, 2000], "rewards": [
+      {"bank": {"pyreals": 10000}},
+      {"bank": {"pyreals": 25000}},
+      {"bank": {"pyreals": 75000}},
+      {"bank": {"pyreals": 150000}},
+      {"bank": {"pyreals": 250000}},
+      {"bank": {"pyreals": 500000}},
+      {"bank": {"pyreals": 1000000}}
+    ]},
+    {"id": "magic-augs", "name": "War or Void augmentations", "counts": "magic-augs", "value": 2, "levels": [10, 50, 150, 300, 600, 1000, 2000], "rewards": [
+      {"bank": {"pyreals": 10000}},
+      {"bank": {"pyreals": 25000}},
+      {"bank": {"pyreals": 75000}},
+      {"bank": {"pyreals": 150000}},
+      {"bank": {"pyreals": 250000}},
+      {"bank": {"pyreals": 500000}},
+      {"bank": {"pyreals": 1000000}}
+    ]},
+    {"id": "coins", "name": "Collect Luminarch Coins", "counts": "coins", "value": 3, "levels": [10, 100, 1000, 5000, 20000, 50000, 150000], "rewards": [
+      {"bank": {"coins": 1}},
+      {"bank": {"coins": 2}},
+      {"bank": {"coins": 5}},
+      {"bank": {"coins": 10}},
+      {"bank": {"coins": 25}},
+      {"bank": {"coins": 50}},
+      {"bank": {"coins": 100}}
+    ]},
+    {"id": "radiance", "name": "Collect Radiance", "counts": "radiance", "value": 3, "levels": [100, 1000, 10000, 50000, 250000, 1000000, 5000000], "rewards": [
+      {"bank": {"radiance": 10}},
+      {"bank": {"radiance": 50}},
+      {"bank": {"radiance": 250}},
+      {"bank": {"radiance": 1000}},
+      {"bank": {"radiance": 5000}},
+      {"bank": {"radiance": 10000}},
+      {"bank": {"radiance": 50000}}
     ]}
   ],
   "milestones": [
     {"id": "milestone-1", "points": 20, "items": [{"item": 4500121, "amount": 1}, {"item": 4500122, "amount": 1}], "damageResist": 1},
-    {"id": "milestone-2", "points": 50, "damageResist": 1, "title": "JackOAllTrades", "titleName": "Jack O' All Trades"},
+    {"id": "milestone-2", "points": 50, "items": [{"item": 4500127, "amount": 1}], "damageResist": 1, "title": "JackOAllTrades", "titleName": "Jack O' All Trades"},
     {"id": "milestone-3", "points": 90, "items": [{"item": 4500123, "amount": 1}, {"item": 4500124, "amount": 1}], "damageResist": 1},
-    {"id": "milestone-4", "points": 140, "damageResist": 1},
+    {"id": "milestone-4", "points": 140, "items": [{"item": 4500128, "amount": 1}], "damageResist": 1},
     {"id": "milestone-5", "points": 200, "items": [{"item": 4500125, "amount": 1}, {"item": 4500126, "amount": 1}], "damageResist": 1, "title": "BroughttoLight", "titleName": "Brought to Light", "announce": true},
     {"id": "milestone-6", "points": 260, "damageResist": 1, "announce": true},
     {"id": "milestone-7", "points": 330, "damageResist": 1, "title": "AubereansSentinel", "titleName": "Auberean's Sentinel", "announce": true},
     {"id": "milestone-8", "points": 410, "damageResist": 1, "announce": true},
     {"id": "milestone-9", "points": 500, "damageResist": 1, "title": "BeaconofHope", "titleName": "Beacon of Hope", "announce": true},
-    {"id": "milestone-10", "points": 600, "damageResist": 1, "announce": true}
+    {"id": "milestone-10", "points": 600, "damageResist": 1, "announce": true},
+    {"id": "milestone-11", "points": 650, "bank": {"coins": 25}, "announce": true},
+    {"id": "milestone-12", "points": 700, "bank": {"coins": 50}, "announce": true},
+    {"id": "milestone-13", "points": 755, "bank": {"coins": 75}, "announce": true},
+    {"id": "milestone-14", "points": 810, "bank": {"coins": 100}, "announce": true},
+    {"id": "milestone-15", "points": 870, "bank": {"coins": 150}, "announce": true},
+    {"id": "milestone-16", "points": 930, "bank": {"coins": 200}, "announce": true},
+    {"id": "milestone-17", "points": 995, "bank": {"coins": 250}, "announce": true},
+    {"id": "milestone-18", "points": 1060, "bank": {"coins": 300}, "announce": true},
+    {"id": "milestone-19", "points": 1130, "bank": {"coins": 400}, "announce": true},
+    {"id": "milestone-20", "points": 1200, "bank": {"coins": 500}, "announce": true}
   ]
 }

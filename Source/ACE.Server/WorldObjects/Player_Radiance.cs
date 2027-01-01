@@ -43,6 +43,7 @@ namespace ACE.Server.WorldObjects
                 return;
 
             Session?.Network.EnqueueSend(new GameMessageSystemChat($"You've earned {amount:N0} Radiance.", ChatMessageType.Broadcast));
+            Achievements.Add(this, Achievements.Radiance, amount);
         }
 
         /// <summary>
