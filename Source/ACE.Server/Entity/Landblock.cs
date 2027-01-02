@@ -277,7 +277,16 @@ namespace ACE.Server.Entity
             actionQueue.EnqueueAction(new ActionEventDelegate(() =>
             {
                 foreach (var fso in factoryShardObjects)
+                {
+                    // Luminarch: dungeons of the week. Before they were marked as never saved, some were
+                    if (WeeklyDungeonList.IsPartOfPortal(fso.WeenieClassId))
+                    {
+                        fso.Destroy();
+                        continue;
+                    }
+
                     AddWorldObject(fso);
+                }
 
                 DynamicsLoaded = true; // Luminarch: variations
             }));

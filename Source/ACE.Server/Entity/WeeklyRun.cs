@@ -134,6 +134,7 @@ namespace ACE.Server.Entity
 
             creature.Location = new Position(place) { Variation = Run.Variation };
             creature.TimeToRot = -1;
+            creature.IsNeverSaved = true;
             prepare?.Invoke(creature);
 
             if (creature.EnterWorld())
@@ -168,11 +169,12 @@ namespace ACE.Server.Entity
 
             var strength = Tier > 0 ? Tier : players.Max(p => p.Level ?? 1);
 
-            boss = Spawn(Dungeon.GetBoss(strength), Dungeon.Boss, b =>
+            // something may still stand in its place. Then it takes the nearest one that is free
+            boss = WeeklyDungeonList.GetBossPlaces(Dungeon).Select(place => Spawn(Dungeon.GetBoss(strength), place, b =>
             {
                 b.Health.StartingValue += (uint)(b.Health.MaxValue * (WeeklyDungeonList.GetBossHealth(players.Count) - 1));
                 b.Health.Current = b.Health.MaxValue;
-            });
+            })).FirstOrDefault(b => b != null);
 
             if (boss == null)
             {

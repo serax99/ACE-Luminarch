@@ -158,7 +158,7 @@ namespace ACE.Server.Command.Handlers
             else if (!VariationEditing.ChangePortal(session, portal, i => i.PortalMilestone = milestone?.Id))
                 return;
 
-            portal.SetMilestoneRequired(milestone?.Id ?? portal.Weenie.GetProperty(PropertyString.MilestoneRequired));
+            portal.SetMilestoneRequired(milestone?.Id ?? portal.Kind?.GetProperty(PropertyString.MilestoneRequired));
 
             Tell(session, milestone != null ? $"{portal.Name} now asks for milestone {milestone.Number}. It can't be tied to or recalled."
                 : portal.MilestoneRequired == null ? $"{portal.Name} is open to everybody again."

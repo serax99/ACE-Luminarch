@@ -24,7 +24,7 @@ namespace ACE.Server.Managers
 {
     /// <summary>
     /// Luminarch: dungeons of the week. The portals, who may enter, who was paid, and Maelis Thorne. See Luminarch/WEEKLY-DUNGEONS.md<para />
-    /// Except for OnKilled, IsKept and HasWon, all of this is only for the world thread.
+    /// Except for OnKilled, IsKept, HasWon, IsEnabled and GetRequirements, all of this is only for the world thread.
     /// </summary>
     public static class WeeklyDungeons
     {
@@ -56,7 +56,7 @@ namespace ACE.Server.Managers
         /// </summary>
         public static WeeklyDungeonList List { get; private set; }
 
-        private static bool IsEnabled => List != null && PropertyManager.GetBool("weekly_dungeons").Item;
+        public static bool IsEnabled => List != null && PropertyManager.GetBool("weekly_dungeons").Item;
 
         /// <summary>
         /// Called once, when the server starts
@@ -203,6 +203,7 @@ namespace ACE.Server.Managers
                 return site;
             }
 
+            portal.IsNeverSaved = true;
             portal.WeeklyDungeon = dungeon;
             portal.Name = $"Forgotten Way to {dungeon.Name}";
             portal.Location = OnGround(dungeon.Portal, default);
@@ -225,6 +226,7 @@ namespace ACE.Server.Managers
 
                 var angle = open + (i + 0.5f) * MathF.Tau / Stones;
 
+                stone.IsNeverSaved = true;
                 stone.Location = OnGround(dungeon.Portal, new Vector3(MathF.Cos(angle), MathF.Sin(angle), 0) * StoneDistance);
                 stone.Location.PositionZ -= 0.2f;   // on a slope, no corner may hang in the air
                 stone.Location.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitZ, angle + MathF.PI / 2);
@@ -362,7 +364,7 @@ namespace ACE.Server.Managers
         /// <summary>
         /// The same as for the dungeon of ours that has this tier
         /// </summary>
-        private static (int Enlightenments, int Augments) GetRequirements(int tier)
+        public static (int Enlightenments, int Augments) GetRequirements(int tier)
         {
             var portal = tier > 1 ? DatabaseManager.World.GetCachedWeenie((uint)(4_500_220 + tier)) : null;
 

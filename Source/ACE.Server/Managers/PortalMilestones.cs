@@ -43,7 +43,7 @@ namespace ACE.Server.Managers
                 ? Find(portal.Guid.Full, portal.WeenieClassId)
                 : landblock.Instances?.FirstOrDefault(i => i.Guid == portal.Guid.Full)?.PortalMilestone;
 
-            milestone ??= portal.Weenie.GetProperty(PropertyString.MilestoneRequired);
+            milestone ??= portal.Kind?.GetProperty(PropertyString.MilestoneRequired);
 
             if (milestone != null)
                 portal.SetMilestoneRequired(milestone);

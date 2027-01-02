@@ -34,7 +34,7 @@ namespace ACE.Server.Managers
             else if (normalWorld.Value.TryGetValue(portal.Guid.Full, out var saved) && saved.WeenieClassId == portal.WeenieClassId)
                 variation = saved.Variation;
 
-            variation ??= portal.Weenie.GetProperty(PropertyInt.PortalVariation);
+            variation ??= portal.Kind?.GetProperty(PropertyInt.PortalVariation);
 
             if (variation != null)
                 portal.SetDestinationVariation(variation);

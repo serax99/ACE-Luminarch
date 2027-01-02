@@ -150,6 +150,9 @@ namespace ACE.Server.WorldObjects
             if (this is VaultKeeper) // Luminarch: vault. It would come back as a vendor for everybody
                 return false;
 
+            if (IsNeverSaved) // Luminarch: dungeons of the week
+                return false;
+
             if (BiotaOriginatedFromOrHasBeenSavedToDatabase())
                 return true;
 

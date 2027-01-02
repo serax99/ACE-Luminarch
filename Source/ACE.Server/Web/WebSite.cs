@@ -297,6 +297,9 @@ namespace ACE.Server.Web
                 });
             })));
 
+            site.MapGet("/api/weekly", (Delegate)((HttpContext context) => ForUser(context, user =>
+                Task.FromResult(Results.Json(WeeklyPage.Get(user.AccountId, DateTime.UtcNow) ?? new { ok = false, text = "Nothing stirs this week. There are no dungeons of the week at the moment." })))));
+
             site.MapGet("/api/achievements", (Delegate)((HttpContext context) => ForUser(context, user =>
             {
                 if (!Achievements.IsEnabled)

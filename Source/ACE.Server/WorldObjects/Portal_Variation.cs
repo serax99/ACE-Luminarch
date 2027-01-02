@@ -1,3 +1,4 @@
+using ACE.Database;
 using ACE.Entity;
 using ACE.Entity.Enum;
 using ACE.Entity.Enum.Properties;
@@ -15,6 +16,11 @@ namespace ACE.Server.WorldObjects
         public int? DestinationVariation { get; private set; }
 
         /// <summary>
+        /// What every portal of this kind is like. Weenie is null for an object that was saved and comes back with its landblock
+        /// </summary>
+        public Weenie Kind => Weenie ?? DatabaseManager.World.GetCachedWeenie(WeenieClassId);
+
+        /// <summary>
         /// Recalls and ties only save which kind of portal it was, and would lead to the normal world.
         /// So a portal with a chosen variation can't be recalled or tied to.
         /// </summary>
@@ -26,7 +32,7 @@ namespace ACE.Server.WorldObjects
 
         private void UpdateRestrictions()
         {
-            var restrictions = Weenie.GetProperty(PropertyInt.PortalBitmask) ?? (int)PortalBitmask.Unrestricted;
+            var restrictions = Kind?.GetProperty(PropertyInt.PortalBitmask) ?? (int)PortalBitmask.Unrestricted;
 
             // 0 closes a portal to everybody, so it must stay 0
             if ((DestinationVariation != null || MilestoneRequired != null) && restrictions != 0)

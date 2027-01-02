@@ -211,6 +211,11 @@ namespace ACE.Server.Managers
         public static double GetBossHealth(int players) => 1 + 0.6 * (Math.Max(1, players) - 1);
 
         /// <summary>
+        /// Where the boss can appear: its own place, and then those of the monsters, the nearest first
+        /// </summary>
+        public static IEnumerable<Position> GetBossPlaces(Dungeon dungeon) => dungeon.Monsters.Select(m => m.Place).OrderBy(p => p.DistanceTo(dungeon.Boss)).Prepend(dungeon.Boss);
+
+        /// <summary>
         /// As much as this many of the monsters would have. All who are paid share one corpse
         /// </summary>
         public static int GetLootRolls(int paid) => paid <= 0 ? 0 : Math.Min(20, 5 + 3 * (paid - 1));
@@ -221,6 +226,11 @@ namespace ACE.Server.Managers
         /// The trophy of a low dungeon, a middle one, and the ten tiers
         /// </summary>
         public static uint GetTrophy(Level level, int tier) => TrophyClassId + (uint)(level == Level.High ? 1 + tier : (int)level);
+
+        /// <summary>
+        /// A portal, or one of the stones around it
+        /// </summary>
+        public static bool IsPartOfPortal(uint weenieClassId) => weenieClassId is >= PortalClassId and <= StoneClassId + 1;
 
         public static bool IsTrophy(uint weenieClassId) => weenieClassId is >= TrophyClassId and <= TrophyClassId + 1 + Tiers;
     }

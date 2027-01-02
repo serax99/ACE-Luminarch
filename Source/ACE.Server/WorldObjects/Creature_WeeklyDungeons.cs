@@ -61,4 +61,12 @@ namespace ACE.Server.WorldObjects
         /// </summary>
         public WeeklyDungeonList.Dungeon WeeklyDungeon { get; set; }
     }
+
+    partial class WorldObject
+    {
+        /// <summary>
+        /// The server places it again when it is needed, so it must not come back from the database
+        /// </summary>
+        public bool IsNeverSaved { get; set; }
+    }
 }
