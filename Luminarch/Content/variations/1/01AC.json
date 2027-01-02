@@ -48,6 +48,6 @@
     {"wcid":4500008,"name":"Rafiq al-Nadim","cell":"01AC011B","position":[41.7714,1.75335,0.00500005],"rotation":[0.16795,0,0,0.985795]},
     {"wcid":4500009,"name":"Edric Thornwell","cell":"01AC011B","position":[42.5442,-2.71307,0.005],"rotation":[0.919134,0,0,0.393946]},
     {"wcid":4500010,"name":"Kaito Shenzu","cell":"01AC011B","position":[43.35,-0.9,0.005],"rotation":[0.707107,0,0,0.707107]},
-    {"wcid":4500470,"name":"Maelis Thorne","cell":"01AC011B","position":[39.6,2.9,0.005],"rotation":[0,0,0,1]}
+    {"wcid":4500470,"name":"Maelis Thorne","cell":"01AC0135","position":[74.07135,-9.499978,0.005],"rotation":[-0.701353,0,0,-0.712814]}
   ]
 }
