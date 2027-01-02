@@ -67,6 +67,13 @@ namespace ACE.Server.Tests.Luminarch
         }
 
         [TestMethod]
+        [DataRow(10f, 10, true)]
+        [DataRow(9.99f, 10, false)]
+        [DataRow(10f, 2, true)]
+        [DataRow(10f, 1, false)]
+        public void PolishingNeedsSalvageAsGoodAsTheItem(float salvage, int item, bool possible) => Assert.AreEqual(possible, Tinkering.CanPolish(salvage, item));
+
+        [TestMethod]
         public void OtherItemsAreNotBags()
         {
             Assert.IsNull(Tinkering.FromBag(Tinkering.Crucible));

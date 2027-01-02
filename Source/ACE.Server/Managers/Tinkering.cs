@@ -28,6 +28,16 @@ namespace ACE.Server.Managers
         public const uint FoolproofOnyx = 4_500_450;
 
         /// <summary>
+        /// Salvage that had no use in the original game. Ours lowers the workmanship of an item
+        /// </summary>
+        public const uint WhiteQuartz = 21085;
+
+        /// <summary>
+        /// The salvage must be at least as good as the item, which can't go below 1
+        /// </summary>
+        public static bool CanPolish(float salvage, int item) => item > 1 && salvage >= item;
+
+        /// <summary>
         /// The lowest tier of our bosses that can have a crucible
         /// </summary>
         public const int LowestCrucibleTier = 6;

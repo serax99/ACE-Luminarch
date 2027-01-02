@@ -1,6 +1,6 @@
 # Tinkering
 
-Four changes to tinkering: an item can be tinkered 20 times instead of 10, a bag can imbue a weapon with three effects at once, Onyx gives Nether Rending, and Tourmaline changes the element of a weapon.
+Five changes to tinkering: an item can be tinkered 20 times instead of 10, a bag can imbue a weapon with three effects at once, Onyx gives Nether Rending, Tourmaline changes the element of a weapon, and White Quartz lowers the workmanship of an item.
 
 ## 20 tinkers
 
@@ -93,18 +93,39 @@ Tourmaline had no use. A full bag now changes the damage of a weapon in the pack
 - Nether weapons are good against nearly everything, but another element is better on most monsters. How much they do is in [SPELL-DAMAGE.md](SPELL-DAMAGE.md).
 - Tourmaline from before this change can't be used.
 
+## White Quartz and workmanship
+
+White Quartz had no use. A full bag now lowers the workmanship of a weapon, caster, armor, clothing or jewelry in the pack by 1, which makes every later tinker easier.
+
+- **The workmanship of the salvage must be at least that of the item:** 10 to 9 needs salvage of 10.00, and 5 to 4 needs 5.00 or more. 1 is the lowest.
+- **There is a 10% chance that the item is destroyed.** The game shows it and asks first. It needs no skill, and doesn't count as a tinker.
+- It only works on items with a workmanship, and also on those that are tinkered or imbued already.
+- White Quartz from before this change can't be used.
+
+What it is worth, with iron of workmanship 10:
+
+| Workmanship of the weapon | Skill for an even chance at the 10th tinker | At the 20th | Weapons of workmanship 10 that get there |
+|---|---|---|---|
+| 10 | 1,134 | 2,394 | All |
+| 9 | 1,026 | 2,166 | 90% |
+| 8 | 918 | 1,938 | 81% |
+| 7 | 810 | 1,710 | 73% |
+| 5 | 594 | 1,254 | 59% |
+| 1 | 162 | 342 | 39% |
+
 ## Settings
 
 | Setting | Default | What it does |
 |---|---|---|
 | `@modifylong max_tinkers` | 20 | How many tinkers an item can have. Lowering it takes nothing away from items that have more |
 | `@modifybool element_reroll_nether` | true | If Tourmaline can give nether. Weapons that have it already keep it |
+| `@modifydouble polish_destroy_chance` | 0.1 | How often White Quartz destroys the item. 0 is never |
 | `@modifydouble crucible_chance` | 0.1 | How often a boss gives a crucible. 0 is never |
 | `@modifydouble triple_imbue_weapon_share` | 0.5 | How strong the two critical hit effects are on melee weapons and bows. 1 is full strength |
 | `@modifydouble triple_imbue_magic_share` | 0.6 | The same on casters |
 
 The two shares also change weapons that players already have.
 
-To test: `@ci 4500430` gives a crucible, `@ci 4500438` a finished bag, `@ci 21064` Onyx, `@ci 21082` Tourmaline, and `@ci 36621`, `@ci 36623` and `@ci 36624` foolproof Black Opal, Fire Opal and Imperial Topaz. Onyx and Tourmaline made this way are empty: identify the bag and type `@setproperty PropertyInt.Structure 100` to fill it.
+To test: `@ci 4500430` gives a crucible, `@ci 4500438` a finished bag, `@ci 21064` Onyx, `@ci 21082` Tourmaline, `@ci 21085` White Quartz, and `@ci 36621`, `@ci 36623` and `@ci 36624` foolproof Black Opal, Fire Opal and Imperial Topaz. Onyx, Tourmaline and White Quartz made this way are empty: identify the bag and type `@setproperty PropertyInt.Structure 100` to fill it.
 
-The code is in `Tinkering.cs` and `Player_TripleImbue.cs`. Onyx has the recipe 4500001 and the mutation `3800F001 - Onyx.txt`. Tourmaline is in `WeaponElements.cs` and `Player_WeaponElements.cs`. `creature-tools/triple.py`, outside this repository, made the item files, and `elements.py` the list of weapons. Never change the order of the list of kinds, as it sets the numbers of the bags.
+The code is in `Tinkering.cs` and `Player_TripleImbue.cs`. Onyx has the recipe 4500001 and the mutation `3800F001 - Onyx.txt`. Tourmaline is in `WeaponElements.cs` and `Player_WeaponElements.cs`, and White Quartz in `Player_Polishing.cs`. `creature-tools/triple.py`, outside this repository, made the item files, and `elements.py` the list of weapons. Never change the order of the list of kinds, as it sets the numbers of the bags.

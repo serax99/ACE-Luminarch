@@ -68,6 +68,7 @@ namespace ACE.Server.Managers
             if (player.TryUseSlayerItem(source, target)) return; // Luminarch: slayer stones
             if (player.TryUseTripleImbue(source, target)) return; // Luminarch: tinkering
             if (player.TryUseTourmaline(source, target)) return; // Luminarch: tinkering
+            if (player.TryUseWhiteQuartz(source, target)) return; // Luminarch: tinkering
 
             var recipe = GetRecipe(player, source, target);
 
