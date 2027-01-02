@@ -288,6 +288,7 @@ namespace ACE.Server.Managers
                 case MaterialType.Mahogany:
                 case MaterialType.Porcelain:
                 case MaterialType.Satin:
+                case MaterialType.Serpentine: // Luminarch: leech. As hard as the salvages for damage
                 case MaterialType.Steel:
                 case MaterialType.Teak:
                     return 12.0f;

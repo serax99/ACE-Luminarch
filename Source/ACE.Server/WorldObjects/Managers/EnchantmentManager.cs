@@ -1419,6 +1419,13 @@ namespace ACE.Server.WorldObjects.Managers
             if (!creature.Invincible)
                 creature.TakeDamageOverTime(tickAmountTotal, damageType);
 
+            // Luminarch: leech. Curses are most of what Void does
+            if (damageType == DamageType.Nether && !creature.Invincible)
+            {
+                foreach (var (damager, amount) in damagers)
+                    (damager as Player)?.LeechFrom(creature, null, amount);
+            }
+
             if (!creature.IsAlive) return;
 
             foreach (var kvp in damagers)

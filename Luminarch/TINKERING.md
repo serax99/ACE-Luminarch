@@ -1,6 +1,6 @@
 # Tinkering
 
-Five changes to tinkering: an item can be tinkered 20 times instead of 10, a bag can imbue a weapon with three effects at once, Onyx gives Nether Rending, Tourmaline changes the element of a weapon, and White Quartz lowers the workmanship of an item.
+Six changes to tinkering: an item can be tinkered 20 times instead of 10, a bag can imbue a weapon with three effects at once, Onyx gives Nether Rending, Tourmaline changes the element of a weapon, White Quartz lowers the workmanship of an item, and Serpentine makes a weapon heal its wielder.
 
 ## 20 tinkers
 
@@ -113,6 +113,25 @@ What it is worth, with iron of workmanship 10:
 | 5 | 594 | 1,254 | 59% |
 | 1 | 162 | 342 | 39% |
 
+## Serpentine and Leech
+
+Serpentine had no use. A full bag now gives a weapon Leech: some of the damage it does to monsters comes back as health. How much depends on the Healing skill of the wielder:
+
+| Healing | Of the damage | At most, each second | With 400 health |
+|---|---|---|---|
+| Untrained | 0.5% (casters 1.5%) | 1% of maximum health | 4 |
+| Trained | 1% (casters 3%) | 2% | 8 |
+| Specialized | 1.5% (casters 4.5%) | 3% | 12 |
+
+- **The limit is what counts.** Without it, dual wield would get ten times as much as Void. Up to 5 seconds of it are saved up, so a slow spell or swing gives as much as many fast ones.
+- It is an ordinary tinker with Weapon Tinkering, as hard as Iron. It can fail and destroy the weapon, and counts as one of the 20, but not as an imbue. So it goes together with imbues, the triple imbue and slayer stones. Early tinkers are easier, so it's best done first.
+- It works on melee weapons, bows, crossbows, atlatls and casters from treasure, once on each. For dual wield, only hits with a weapon that has it count.
+- Spells count for the caster in the hand, and so do curses and other nether damage over time. Bleeding and the surges of aetheria don't.
+- Only health that the monster really lost counts, not what goes beyond its death. Nothing comes from other players.
+- Changing the Healing skill, or losing it by enlightening, changes the strength at once.
+- The chat tells how much it was, at most every 5 seconds.
+- Serpentine from before this change can't be used.
+
 ## Settings
 
 | Setting | Default | What it does |
@@ -120,12 +139,17 @@ What it is worth, with iron of workmanship 10:
 | `@modifylong max_tinkers` | 20 | How many tinkers an item can have. Lowering it takes nothing away from items that have more |
 | `@modifybool element_reroll_nether` | true | If Tourmaline can give nether. Weapons that have it already keep it |
 | `@modifydouble polish_destroy_chance` | 0.1 | How often White Quartz destroys the item. 0 is never |
+| `@modifydouble leech_share` | 0.01 | How much of the damage Leech gives back with trained Healing. 0 turns it off |
+| `@modifydouble leech_health_per_second` | 0.02 | The most it gives in a second with trained Healing, as a share of maximum health |
+| `@modifydouble leech_magic` | 3 | How much more of their damage casters give back. The limit stays |
+| `@modifydouble leech_untrained` | 0.5 | How strong it is without trained Healing. 1 is the same as trained |
+| `@modifydouble leech_specialized` | 1.5 | The same with specialized Healing |
 | `@modifydouble crucible_chance` | 0.1 | How often a boss gives a crucible. 0 is never |
 | `@modifydouble triple_imbue_weapon_share` | 0.5 | How strong the two critical hit effects are on melee weapons and bows. 1 is full strength |
 | `@modifydouble triple_imbue_magic_share` | 0.6 | The same on casters |
 
 The two shares also change weapons that players already have.
 
-To test: `@ci 4500430` gives a crucible, `@ci 4500438` a finished bag, `@ci 21064` Onyx, `@ci 21082` Tourmaline, `@ci 21085` White Quartz, and `@ci 36621`, `@ci 36623` and `@ci 36624` foolproof Black Opal, Fire Opal and Imperial Topaz. Onyx, Tourmaline and White Quartz made this way are empty: identify the bag and type `@setproperty PropertyInt.Structure 100` to fill it.
+To test: `@ci 4500430` gives a crucible, `@ci 4500438` a finished bag, `@ci 21064` Onyx, `@ci 21082` Tourmaline, `@ci 21085` White Quartz, `@ci 21075` Serpentine, and `@ci 36621`, `@ci 36623` and `@ci 36624` foolproof Black Opal, Fire Opal and Imperial Topaz. Onyx, Tourmaline, White Quartz and Serpentine made this way are empty: identify the bag and type `@setproperty PropertyInt.Structure 100` to fill it.
 
-The code is in `Tinkering.cs` and `Player_TripleImbue.cs`. Onyx has the recipe 4500001 and the mutation `3800F001 - Onyx.txt`. Tourmaline is in `WeaponElements.cs` and `Player_WeaponElements.cs`, and White Quartz in `Player_Polishing.cs`. `creature-tools/triple.py`, outside this repository, made the item files, and `elements.py` the list of weapons. Never change the order of the list of kinds, as it sets the numbers of the bags.
+The code is in `Tinkering.cs` and `Player_TripleImbue.cs`. Onyx has the recipe 4500001 and the mutation `3800F001 - Onyx.txt`. Tourmaline is in `WeaponElements.cs` and `Player_WeaponElements.cs`, White Quartz in `Player_Polishing.cs`, and Leech in `Leech.cs` and `Player_Leech.cs`, with the recipe 4500002 and the mutation `3800F002 - Serpentine.txt`. `creature-tools/triple.py`, outside this repository, made the item files, and `elements.py` the list of weapons. Never change the order of the list of kinds, as it sets the numbers of the bags.

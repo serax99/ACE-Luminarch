@@ -19,6 +19,7 @@ namespace ACE.Entity.Enum.Properties
         FoolproofParts                           = 45006, // Luminarch: tinkering. How many of the three salvages in a triple imbue bag were foolproof
         MilestoneSkillCredits                    = 45007, // Luminarch: achievements. How many skill credits the character has got from milestones
         TreasureMapCreature                      = 45008, // Luminarch: treasure maps. The weenie class id of the creature that had the map
+        Leech                                    = 45009, // Luminarch: leech. 1 for a weapon that gives back some of its damage as health
         ItemType                                 = 1,
         [AssessmentProperty]
         CreatureType                             = 2,

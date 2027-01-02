@@ -203,6 +203,10 @@ namespace ACE.Server.Network.Structure
             if (Player.DescribeTripleImbue(wo) is { } triple)
                 PropertiesString[PropertyString.Use] = PropertiesString.TryGetValue(PropertyString.Use, out var useBefore) ? $"{useBefore}\n\n{triple}" : triple;
 
+            // Luminarch: leech
+            if (Player.DescribeLeech(wo) is { } leech)
+                PropertiesString[PropertyString.Use] = PropertiesString.TryGetValue(PropertyString.Use, out var useUntilNow) ? $"{useUntilNow}\n\n{leech}" : leech;
+
             if (wo is SlumLord slumLord)
             {                
                 PropertiesBool.Clear();

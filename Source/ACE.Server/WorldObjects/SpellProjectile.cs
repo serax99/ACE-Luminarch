@@ -795,6 +795,7 @@ namespace ACE.Server.WorldObjects
 
                 amount = (uint)-target.UpdateVitalDelta(target.Health, (int)-Math.Round(damage));
                 target.DamageHistory.Add(ProjectileSource, Spell.DamageType, amount);
+                sourcePlayer?.LeechFrom(target, null, amount); // Luminarch: leech
 
                 //if (targetPlayer != null && targetPlayer.Fellowship != null)
                     //targetPlayer.Fellowship.OnVitalUpdate(targetPlayer);

@@ -95,6 +95,7 @@
     <None Remove="Entity\Mutations\MissileWeapons\weapon_defense.txt" />
     <None Remove="Entity\Mutations\Recipes\3800000F - Stamp.txt" />
     <None Remove="Entity\Mutations\Recipes\3800F001 - Onyx.txt" />
+    <None Remove="Entity\Mutations\Recipes\3800F002 - Serpentine.txt" />
     <None Remove="Entity\Mutations\Recipes\38000011 - Steel.txt" />
     <None Remove="Entity\Mutations\Recipes\38000012 - Armoredillo Hide.txt" />
     <None Remove="Entity\Mutations\Recipes\38000013 - Marble.txt" />
@@ -240,6 +241,7 @@
     <EmbeddedResource Include="Entity\Mutations\Recipes\3800004B - Green Garnet.txt" />
     <EmbeddedResource Include="Entity\Mutations\Recipes\3800004E - Sandstone.txt" />
     <EmbeddedResource Include="Entity\Mutations\Recipes\3800F001 - Onyx.txt" /><!-- Luminarch: tinkering -->
+    <EmbeddedResource Include="Entity\Mutations\Recipes\3800F002 - Serpentine.txt" /><!-- Luminarch: leech -->
     <EmbeddedResource Include="Entity\Mutations\Recipes\39000000 - Paragon Weapons.txt" />
     <EmbeddedResource Include="Entity\Mutations\Recipes\39000001 - Lucky White Rabbit's Foot.txt" />
   </ItemGroup>

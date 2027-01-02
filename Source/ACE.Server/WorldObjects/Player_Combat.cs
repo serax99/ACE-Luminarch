@@ -139,10 +139,14 @@ namespace ACE.Server.WorldObjects
             {
                 OnDamageTarget(target, damageEvent.CombatType, damageEvent.IsCritical);
 
+                var healthBefore = target.Health.Current; // Luminarch: leech
+
                 if (targetPlayer != null)
                     targetPlayer.TakeDamage(this, damageEvent);
                 else
                     target.TakeDamage(this, damageEvent.DamageType, damageEvent.Damage, damageEvent.IsCritical);
+
+                LeechFrom(target, damageEvent.Weapon, (double)healthBefore - target.Health.Current); // Luminarch: leech
             }
             else
             {

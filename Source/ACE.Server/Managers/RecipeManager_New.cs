@@ -313,6 +313,15 @@ namespace ACE.Server.Managers
                     recipe = DatabaseManager.World.GetCachedRecipe(Tinkering.OnyxRecipe);
                     break;
 
+                // Luminarch: leech
+                case var _ when source.WeenieClassId == Leech.Serpentine:
+
+                    if (target is not (MeleeWeapon or MissileLauncher or Caster) || target.Workmanship == null)
+                        return null;
+
+                    recipe = DatabaseManager.World.GetCachedRecipe(Leech.Recipe);
+                    break;
+
                 // imbues - foolproof handled in regular imbue code
                 case WeenieClassName.W_MATERIALAQUAMARINE100_CLASS:
                 case WeenieClassName.W_MATERIALAQUAMARINE_CLASS:
