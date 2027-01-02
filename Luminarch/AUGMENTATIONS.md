@@ -31,7 +31,7 @@ A large gem saves clicks, not coins or luminance: it costs the same as raising t
 | Red, black | War, Void |
 | Orange, gold, teal | Melee, Missile, Summon |
 | Gray, white, light blue | MeleeDefense, MissileDefense, MagicDefense |
-| Yellow-green, many colors | Duration, Specialize |
+| Green and purple, many colors | Duration, Specialize |
 
 | Name | What each one does |
 |---|---|

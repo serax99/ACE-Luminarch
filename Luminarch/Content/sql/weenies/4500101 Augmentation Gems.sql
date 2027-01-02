@@ -452,7 +452,7 @@ VALUES (4500112, 1, 'Duration Augmentation Gem') /* Name */
 INSERT INTO `weenie_properties_d_i_d` (`object_Id`, `type`, `value`)
 VALUES (4500112, 1, 0x02000179) /* Setup */
      , (4500112, 3, 0x20000014) /* SoundTable */
-     , (4500112, 8, 0x06003346) /* Icon */
+     , (4500112, 8, 0x06002D31) /* Icon */
      , (4500112, 22, 0x3400002B) /* PhysicsEffectTable */
      , (4500112, 52, 0x060011D0) /* IconUnderlay */;
 
@@ -946,7 +946,7 @@ VALUES (4500142, 1, 'Duration Augmentation Gem +10') /* Name */
 INSERT INTO `weenie_properties_d_i_d` (`object_Id`, `type`, `value`)
 VALUES (4500142, 1, 0x02000179) /* Setup */
      , (4500142, 3, 0x20000014) /* SoundTable */
-     , (4500142, 8, 0x06003346) /* Icon */
+     , (4500142, 8, 0x06002D31) /* Icon */
      , (4500142, 22, 0x3400002B) /* PhysicsEffectTable */
      , (4500142, 52, 0x060033C2) /* IconUnderlay */;
 
@@ -1440,7 +1440,7 @@ VALUES (4500162, 1, 'Duration Augmentation Gem +50') /* Name */
 INSERT INTO `weenie_properties_d_i_d` (`object_Id`, `type`, `value`)
 VALUES (4500162, 1, 0x02000179) /* Setup */
      , (4500162, 3, 0x20000014) /* SoundTable */
-     , (4500162, 8, 0x06003346) /* Icon */
+     , (4500162, 8, 0x06002D31) /* Icon */
      , (4500162, 22, 0x3400002B) /* PhysicsEffectTable */
      , (4500162, 52, 0x060033C3) /* IconUnderlay */;
 
@@ -1934,7 +1934,7 @@ VALUES (4500182, 1, 'Duration Augmentation Gem +100') /* Name */
 INSERT INTO `weenie_properties_d_i_d` (`object_Id`, `type`, `value`)
 VALUES (4500182, 1, 0x02000179) /* Setup */
      , (4500182, 3, 0x20000014) /* SoundTable */
-     , (4500182, 8, 0x06003346) /* Icon */
+     , (4500182, 8, 0x06002D31) /* Icon */
      , (4500182, 22, 0x3400002B) /* PhysicsEffectTable */
      , (4500182, 52, 0x060033C4) /* IconUnderlay */;
 

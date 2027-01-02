@@ -30,5 +30,5 @@ VALUES (4500401, 1, 'Lugian Essence')
 INSERT INTO `weenie_properties_d_i_d` (`object_Id`, `type`, `value`)
 VALUES (4500401, 1, 33556926)
      , (4500401, 3, 536870932)
-     , (4500401, 8, 100671512)
+     , (4500401, 8, 100667447)
      , (4500401, 22, 872415275);

@@ -26,6 +26,8 @@ There are cores for all ten tiers, and stones for the 21 pairs of tier and kind 
 |---|---|---|---|---|---|---|---|---|---|---|
 | Damage | 1.20 | 1.25 | 1.30 | 1.40 | 1.45 | 1.55 | 1.60 | 1.70 | 1.75 | 1.85 |
 
+The background of a core's or stone's picture is its tier, so a core and a stone of the same tier match: 1 pale teal, 2 brown, 3 green, 4 dark teal, 5 blue, 6 purple, 7 orange, 8 red, 9 black with a star, 10 yellow. Essences have no background.
+
 ## Dungeons and bosses
 
 Original dungeons, changed in place, as nothing else used them. The entrances are the original ones.
