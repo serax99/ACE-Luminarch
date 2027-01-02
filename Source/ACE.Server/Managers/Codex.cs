@@ -26,11 +26,12 @@ namespace ACE.Server.Managers
 
         public static readonly IReadOnlyList<Rank> Ranks =
         [
-            new("Tracker", 100, 0.005),
-            new("Hunter", 500, 0.01),
-            new("Slayer", 2_500, 0.015),
-            new("Bane", 10_000, 0.02),
-            new("Scourge", 50_000, 0.03)
+            new("Novice", 100, 0.001),
+            new("Tracker", 1_000, 0.005),
+            new("Hunter", 5_000, 0.01),
+            new("Slayer", 25_000, 0.015),
+            new("Bane", 100_000, 0.02),
+            new("Scourge", 500_000, 0.03)
         ];
 
         private const string Prefix = "kills:";

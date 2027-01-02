@@ -4,11 +4,12 @@ Each account learns about a species by defeating it. All its characters then do 
 
 | Rank | Defeated | More damage |
 |---|---|---|
-| Tracker | 100 | 0.5% |
-| Hunter | 500 | 1% |
-| Slayer | 2,500 | 1.5% |
-| Bane | 10,000 | 2% |
-| Scourge | 50,000 | 3% |
+| Novice | 100 | 0.1% |
+| Tracker | 1,000 | 0.5% |
+| Hunter | 5,000 | 1% |
+| Slayer | 25,000 | 1.5% |
+| Bane | 100,000 | 2% |
+| Scourge | 500,000 | 3% |
 
 - A species is what slayer weapons go by, such as Drudge or Olthoi. All creatures of it count, old and new.
 - **A kill counts for everybody who has hurt the creature, and for their fellows nearby**, once for each account. Summoned creatures kill for their owner.
@@ -38,7 +39,7 @@ What works is the part of the damage that gets through the armor of its body and
 The same is in the description of the creature (string property 16, `LongDesc`) that comes with a successful assessment. The game doesn't show it for creatures:
 
 ```
-Codex: Drudge, 132 defeated, 0.5% more damage
+Codex: Drudge, 1320 defeated, 0.5% more damage
 Weapons: Slash 62%, Pierce 62%, Bludgeon 71%, Fire 90%, Cold 62%, Acid 62%, Electric 62%, Nether 62%
 Spells: Slash 100%, ...
 ```

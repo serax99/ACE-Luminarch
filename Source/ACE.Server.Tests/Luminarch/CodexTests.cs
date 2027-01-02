@@ -13,11 +13,13 @@ namespace ACE.Server.Tests.Luminarch
     public class CodexTests
     {
         [TestMethod]
-        [DataRow(0, null, "Tracker")]
-        [DataRow(99, null, "Tracker")]
-        [DataRow(100, "Tracker", "Hunter")]
-        [DataRow(9_999, "Slayer", "Bane")]
-        [DataRow(50_000, "Scourge", null)]
+        [DataRow(0, null, "Novice")]
+        [DataRow(99, null, "Novice")]
+        [DataRow(100, "Novice", "Tracker")]
+        [DataRow(999, "Novice", "Tracker")]
+        [DataRow(1_000, "Tracker", "Hunter")]
+        [DataRow(99_999, "Slayer", "Bane")]
+        [DataRow(500_000, "Scourge", null)]
         [DataRow(9_000_000, "Scourge", null)]
         public void KillsGiveRanks(int kills, string rank, string next)
         {
