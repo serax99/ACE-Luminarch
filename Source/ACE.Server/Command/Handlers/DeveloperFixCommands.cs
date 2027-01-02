@@ -436,6 +436,8 @@ namespace ACE.Server.Command.Handlers
                 if (lumAugSkillCredits.TryGetValue(player.Guid.Full, out var lumSkillCredits))
                     questCredits += lumSkillCredits;
 
+                questCredits += player.GetProperty(PropertyInt.MilestoneSkillCredits) ?? 0; // Luminarch: achievements
+
                 var totalCredits = startCredits + levelCredits + questCredits;
 
                 //Console.WriteLine($"{player.Name} (0x{player.Guid}) Heritage: {heritage}, Level: {player.Level}, Base Credits: {startCredits}, Additional Level Credits: {levelCredits}, Quest Credits: {questCredits}, Total Skill Credits: {totalCredits}");

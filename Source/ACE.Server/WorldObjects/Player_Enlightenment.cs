@@ -227,7 +227,7 @@ namespace ACE.Server.WorldObjects
 
             // the same skill credits that ACE leaves an enlightened character
             AvailableSkillCredits = (int)DatManager.PortalDat.CharGen.HeritageGroups[(uint)Heritage].SkillCredits
-                + QuestManager.GetCurrentSolves("ArantahKill1") + QuestManager.GetCurrentSolves("OswaldManualCompleted") + QuestManager.GetCurrentSolves("LumAugSkillQuest");
+                + QuestManager.GetCurrentSolves("ArantahKill1") + QuestManager.GetCurrentSolves("OswaldManualCompleted") + QuestManager.GetCurrentSolves("LumAugSkillQuest") + MilestoneSkillCredits;
             TotalSkillCredits = AvailableSkillCredits;
 
             FullExperience = 0;

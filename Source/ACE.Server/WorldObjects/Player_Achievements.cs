@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 
+using ACE.Entity.Enum.Properties;
 using ACE.Server.Entity.Actions;
 using ACE.Server.Managers;
 
@@ -20,6 +21,27 @@ namespace ACE.Server.WorldObjects
         public int MilestoneDamageResist { private get; set; }
 
         public int GetMilestoneDamageResist() => MilestoneDamageResist != 0 && Achievements.IsEnabled ? MilestoneDamageResist : 0;
+
+        /// <summary>
+        /// Those that the character has got. They count again after an enlightenment, as the ones from quests do
+        /// </summary>
+        public int MilestoneSkillCredits => GetProperty(PropertyInt.MilestoneSkillCredits) ?? 0;
+
+        /// <summary>
+        /// Gives the character what it doesn't have yet. If the list gives less than before, nothing is taken away, as the credits may be spent
+        /// </summary>
+        /// <param name="total">The skill credits of all milestones that the account has reached</param>
+        public void GiveMilestoneSkillCredits(int total)
+        {
+            var missing = total - MilestoneSkillCredits;
+
+            if (missing <= 0)
+                return;
+
+            SetProperty(PropertyInt.MilestoneSkillCredits, total);
+            AddSkillCredits(missing);
+            SaveBiotaToDatabase();
+        }
 
         /// <summary>
         /// Pays all rewards that wait. What needs the vault comes last, as it may have to be loaded.

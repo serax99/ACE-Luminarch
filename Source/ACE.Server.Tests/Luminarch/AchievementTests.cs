@@ -108,6 +108,7 @@ namespace ACE.Server.Tests.Luminarch
         [DataRow("\"BeaconofHope\"", "\"Beacon\"", "doesn't know")]
         [DataRow("\"BeaconofHope\"", "\"573\"", "doesn't know")]
         [DataRow("\"damageResist\": 1", "\"damageResist\": 101", "0 to 100")]
+        [DataRow("\"damageResist\": 1", "\"skillCredits\": 11", "0 to 10")]
         public void AMistakeIsNamed(string from, string to, string message)
         {
             Assert.Contains(message, Assert.ThrowsExactly<InvalidDataException>(() => AchievementList.Parse(Example.Replace(from, to))).Message);
@@ -123,6 +124,8 @@ namespace ACE.Server.Tests.Luminarch
             Assert.AreEqual(1484, list.Total);
             Assert.HasCount(20, list.Milestones);
             Assert.AreEqual(10, list.Milestones.Sum(m => m.DamageResist));
+            CollectionAssert.AreEqual(new[] { 3, 7, 11, 15, 19 }, list.Milestones.Where(m => m.SkillCredits == 1).Select(m => m.Number).ToArray());
+            Assert.AreEqual(5, list.Milestones.Sum(m => m.SkillCredits));
             Assert.IsTrue(list.Milestones.All(m => m.Title == null == (m.TitleName == null)));
             Assert.IsTrue(list.All.All(a => Enumerable.Range(1, list.Ranks.Count).All(rank => a.GetReward(rank).HasClaim)));
             CollectionAssert.AreEquivalent(Achievements.Kinds.ToArray(), list.All.Select(a => a.Counts).ToArray());

@@ -140,23 +140,23 @@
   "milestones": [
     {"id": "milestone-1", "points": 20, "items": [{"item": 4500121, "amount": 1}, {"item": 4500122, "amount": 1}], "damageResist": 1},
     {"id": "milestone-2", "points": 50, "items": [{"item": 4500127, "amount": 1}], "damageResist": 1, "title": "JackOAllTrades", "titleName": "Jack O' All Trades"},
-    {"id": "milestone-3", "points": 90, "items": [{"item": 4500123, "amount": 1}, {"item": 4500124, "amount": 1}], "damageResist": 1},
+    {"id": "milestone-3", "points": 90, "items": [{"item": 4500123, "amount": 1}, {"item": 4500124, "amount": 1}], "damageResist": 1, "skillCredits": 1},
     {"id": "milestone-4", "points": 140, "items": [{"item": 4500128, "amount": 1}], "damageResist": 1},
     {"id": "milestone-5", "points": 200, "items": [{"item": 4500125, "amount": 1}, {"item": 4500126, "amount": 1}], "damageResist": 1, "title": "BroughttoLight", "titleName": "Brought to Light", "announce": true},
     {"id": "milestone-6", "points": 260, "damageResist": 1, "announce": true},
-    {"id": "milestone-7", "points": 330, "damageResist": 1, "title": "AubereansSentinel", "titleName": "Auberean's Sentinel", "announce": true},
+    {"id": "milestone-7", "points": 330, "damageResist": 1, "skillCredits": 1, "title": "AubereansSentinel", "titleName": "Auberean's Sentinel", "announce": true},
     {"id": "milestone-8", "points": 410, "damageResist": 1, "announce": true},
     {"id": "milestone-9", "points": 500, "damageResist": 1, "title": "BeaconofHope", "titleName": "Beacon of Hope", "announce": true},
     {"id": "milestone-10", "points": 600, "damageResist": 1, "announce": true},
-    {"id": "milestone-11", "points": 650, "bank": {"coins": 25}, "announce": true},
+    {"id": "milestone-11", "points": 650, "bank": {"coins": 25}, "skillCredits": 1, "announce": true},
     {"id": "milestone-12", "points": 700, "bank": {"coins": 50}, "announce": true},
     {"id": "milestone-13", "points": 755, "bank": {"coins": 75}, "announce": true},
     {"id": "milestone-14", "points": 810, "bank": {"coins": 100}, "announce": true},
-    {"id": "milestone-15", "points": 870, "bank": {"coins": 150}, "announce": true},
+    {"id": "milestone-15", "points": 870, "bank": {"coins": 150}, "skillCredits": 1, "announce": true},
     {"id": "milestone-16", "points": 930, "bank": {"coins": 200}, "announce": true},
     {"id": "milestone-17", "points": 995, "bank": {"coins": 250}, "announce": true},
     {"id": "milestone-18", "points": 1060, "bank": {"coins": 300}, "announce": true},
-    {"id": "milestone-19", "points": 1130, "bank": {"coins": 400}, "announce": true},
+    {"id": "milestone-19", "points": 1130, "bank": {"coins": 400}, "skillCredits": 1, "announce": true},
     {"id": "milestone-20", "points": 1200, "bank": {"coins": 500}, "announce": true}
   ]
 }

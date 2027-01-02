@@ -101,6 +101,11 @@ namespace ACE.Server.Managers
             public int DamageResist { get; set; }
 
             /// <summary>
+            /// Skill credits for all characters, once each. They are kept through enlightenment
+            /// </summary>
+            public int SkillCredits { get; set; }
+
+            /// <summary>
             /// If everybody is told when somebody reaches it
             /// </summary>
             public bool Announce { get; set; }
@@ -245,7 +250,7 @@ namespace ACE.Server.Managers
             return $"{{\n  \"ranks\": {Value(ranks)},\n  \"achievements\": [\n"
                 + Lines(achievements.Select(a => Fields(("id", a.Id), ("name", a.Name), ("counts", a.Counts), ("value", a.Value), ("levels", a.Levels)) + Rewards(a)))
                 + "\n  ],\n  \"milestones\": [\n"
-                + Lines(milestones.Select(m => Fields(("id", m.Id), ("points", m.Points), ("bank", m.Bank), ("items", m.Items), ("damageResist", m.DamageResist == 0 ? null : m.DamageResist), ("title", m.Title), ("titleName", m.TitleName), ("announce", m.Announce))))
+                + Lines(milestones.Select(m => Fields(("id", m.Id), ("points", m.Points), ("bank", m.Bank), ("items", m.Items), ("damageResist", m.DamageResist == 0 ? null : m.DamageResist), ("skillCredits", m.SkillCredits == 0 ? null : m.SkillCredits), ("title", m.Title), ("titleName", m.TitleName), ("announce", m.Announce))))
                 + "\n  ]\n}\n";
         }
 
@@ -265,6 +270,8 @@ namespace ACE.Server.Managers
                 throw new InvalidDataException($"The milestone {milestone.Id} has a reward without a name or a good amount.");
             if (milestone.DamageResist is < 0 or > 100)
                 throw new InvalidDataException($"The damage resistance of the milestone {milestone.Id} must be from 0 to 100.");
+            if (milestone.SkillCredits is < 0 or > 10)
+                throw new InvalidDataException($"The skill credits of the milestone {milestone.Id} must be from 0 to 10.");
             if (milestone.Title != null && (!Enum.TryParse<CharacterTitle>(milestone.Title, out var title) || !Enum.IsDefined(title) || uint.TryParse(milestone.Title, out _)))
                 throw new InvalidDataException($"The milestone {milestone.Id} has the title {milestone.Title}, which the game doesn't know.");
 

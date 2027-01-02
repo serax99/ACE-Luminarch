@@ -319,6 +319,8 @@ namespace ACE.Server.Managers
                     $"You have reached milestone {milestone.Number}! It gives {DescribeRewards(milestone)}.{(milestone.HasClaim ? " Type /ach claim to get what is for your bank and vault." : "")}", ChatMessageType.Advancement));
             }
 
+            player.GiveMilestoneSkillCredits(all.Sum(m => m.SkillCredits));
+
             foreach (var milestone in all.Where(m => m.Title != null))
                 player.AddTitle(Enum.Parse<CharacterTitle>(milestone.Title));
 
@@ -371,6 +373,8 @@ namespace ACE.Server.Managers
                 rewards.Add($"the title {milestone.TitleName ?? milestone.Title}");
             if (milestone.DamageResist > 0)
                 rewards.Add($"{milestone.DamageResist:N0} damage resistance");
+            if (milestone.SkillCredits > 0)
+                rewards.Add($"{milestone.SkillCredits:N0} skill {(milestone.SkillCredits == 1 ? "credit" : "credits")} for each character");
 
             return rewards.Count == 0 ? "nothing yet" : string.Join(", ", rewards);
         }

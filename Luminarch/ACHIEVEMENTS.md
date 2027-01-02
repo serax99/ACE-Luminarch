@@ -59,26 +59,28 @@ gave before, plus the keys.
 |---|---|---|
 | 1 | 20 | Lightwarden Robe and Gloves |
 | 2 | 50 | Town Network Sending Gem, the title Jack O' All Trades |
-| 3 | 90 | Dawnwarden Robe and Gloves |
+| 3 | 90 | Dawnwarden Robe and Gloves, 1 skill credit |
 | 4 | 140 | Marketplace Sending Gem |
 | 5 | 200 | Sunwarden Robe and Gloves, the title Brought to Light |
 | 6 | 260 |  |
-| 7 | 330 | The title Auberean's Sentinel |
+| 7 | 330 | The title Auberean's Sentinel, 1 skill credit |
 | 8 | 410 |  |
 | 9 | 500 | The title Beacon of Hope |
 | 10 | 600 |  |
-| 11 | 650 | 25 Luminarch Coins |
+| 11 | 650 | 25 Luminarch Coins, 1 skill credit |
 | 12 | 700 | 50 Luminarch Coins |
 | 13 | 755 | 75 Luminarch Coins |
 | 14 | 810 | 100 Luminarch Coins |
-| 15 | 870 | 150 Luminarch Coins |
+| 15 | 870 | 150 Luminarch Coins, 1 skill credit |
 | 16 | 930 | 200 Luminarch Coins |
 | 17 | 995 | 250 Luminarch Coins |
 | 18 | 1,060 | 300 Luminarch Coins |
-| 19 | 1,130 | 400 Luminarch Coins |
+| 19 | 1,130 | 400 Luminarch Coins, 1 skill credit |
 | 20 | 1,200 | 500 Luminarch Coins |
 
 - **Each of the first 10 milestones gives 1 damage resistance** to all characters of the account. With all 10, they take about 9% less damage. It works against other players too.
+- **Skill credits** go to every character of the account, also to new ones, a few seconds after they log in. There are 5 in all. They come back after each enlightenment, as the ones from
+  quests do. `PropertyInt` 45007 keeps how many a character has got. If the list gives less later, nobody loses any.
 - **Milestones 11 to 20 give coins,** and no more damage resistance, so that long-time players don't become too hard to hurt. Admins can change that.
 - **The sending gems** (4500127 and 4500128) take their owner to the Town Network or the Marketplace after two seconds. They are never used up, can't be given away, and share
   a cooldown of 30 seconds. They follow the rules of recalls: not soon after a fight with a player, and not in the Training Academy. Property string 45004 (`SendsTo`) says where a gem leads:
@@ -143,6 +145,7 @@ Each milestone has these fields. All but the first two can be left out:
 | `title` | A name from ACE's `CharacterTitle`. The game client can't show titles of our own |
 | `titleName` | The title as `/ach` shows it |
 | `damageResist` | Damage resistance rating for all characters |
+| `skillCredits` | Skill credits for each character, from 0 to 10 |
 | `announce` | `true` tells everybody when somebody reaches it |
 
 - **A new currency,** such as one for enlightenment, can be a reward once the bank knows it: `/bankadmin item <class id> <name>`, see [BANK.md](BANK.md).

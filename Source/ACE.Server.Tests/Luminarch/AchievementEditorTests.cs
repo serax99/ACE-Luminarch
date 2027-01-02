@@ -61,12 +61,13 @@ namespace ACE.Server.Tests.Luminarch
         [TestMethod]
         public void AChangeIsSavedAndCanBeUndone()
         {
-            Assert.IsNull(Change((ranks, achievements, milestones) => { ranks.Add("Copper"); achievements[0].Levels.Add(90); milestones[0].Points = 12; }));
+            Assert.IsNull(Change((ranks, achievements, milestones) => { ranks.Add("Copper"); achievements[0].Levels.Add(90); milestones[0].Points = 12; milestones[0].SkillCredits = 2; }));
 
             var (version, list, undo) = editor.Get();
             Assert.AreEqual("ranks and achievements and milestones", undo);
             Assert.AreEqual("Copper", list.Ranks[2]);
             Assert.AreEqual(12, list.Milestones[0].Points);
+            Assert.AreEqual(2, list.Milestones[0].SkillCredits);
             Assert.AreEqual(500, list.Milestones[0].Bank["pyreals"]);
             Assert.AreEqual((273u, 10, "BeaconofHope", "Beacon of Hope", true, 0), (list.Milestones[1].Items[0].Item, list.Milestones[1].Items[0].Amount, list.Milestones[1].Title, list.Milestones[1].TitleName, list.Milestones[1].Announce, list.Milestones[1].DamageResist));
 
