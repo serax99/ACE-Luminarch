@@ -25,6 +25,7 @@ its own documents and scripts. Everything outside it follows upstream unless lis
 - [SLAYER-STONES.md](SLAYER-STONES.md): stones that make a weapon stronger against one kind of creature, and the 13 dungeons with their bosses
 - [CODEX.md](CODEX.md): each account does more damage to the species it has defeated often, and learns what works against creatures, with `/codex`
 - [TREASURE-MAPS.md](TREASURE-MAPS.md): monsters drop maps that lead to guarded chests, with `/treasuremap`
+- [WEEKLY-DUNGEONS.md](WEEKLY-DUNGEONS.md): three private dungeons each week, with a boss, and Maelis Thorne who pays for what it leaves
 - [TINKERING.md](TINKERING.md): up to 20 tinkers on an item, bags that imbue a weapon with three effects, and uses for salvage that had none
 - [MILESTONE-GEAR.md](MILESTONE-GEAR.md): robes and gloves for the milestones, and how they compare with loot
 - [PROVING-GROUNDS.md](PROVING-GROUNDS.md): challenges for one player, with rankings, with `/pg`

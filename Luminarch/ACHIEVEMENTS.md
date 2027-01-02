@@ -34,6 +34,7 @@ Each can be claimed once for each account. The keys are legendary keys.
 | Earn pyreals | 5,000 pyreals | 10,000 pyreals | 25,000 pyreals | 50,000 pyreals | 100,000 pyreals | 250,000 pyreals | 500,000 pyreals |
 | Enlighten | 50,000 luminance | 100,000 luminance | 250,000 luminance | 500,000 luminance | 1 million luminance | 2 million luminance | 4 million luminance |
 | Creature, Item, Life, Melee, Missile, and War or Void augmentations, each | 10,000 pyreals | 25,000 pyreals | 75,000 pyreals | 150,000 pyreals | 250,000 pyreals | 500,000 pyreals | 1 million pyreals |
+| Return trophies to Maelis | 10,000 pyreals | 25,000 pyreals | 75,000 pyreals | 150,000 pyreals | 250,000 pyreals and 1 key | 500,000 pyreals and 2 keys | 1 million pyreals and 3 keys |
 | Collect Luminarch Coins | 1 coin | 2 coins | 5 coins | 10 coins | 25 coins | 50 coins | 100 coins |
 | Collect Radiance | 10 Radiance | 50 Radiance | 250 Radiance | 1,000 Radiance | 5,000 Radiance | 10,000 Radiance | 50,000 Radiance |
 
@@ -45,8 +46,9 @@ What the newer ones take:
 | Each of the augmentations | 10 | 50 | 150 | 300 | 600 | 1,000 | 2,000 |
 | Collect Luminarch Coins | 10 | 100 | 1,000 | 5,000 | 20,000 | 50,000 | 150,000 |
 | Collect Radiance | 100 | 1,000 | 10,000 | 50,000 | 250,000 | 1 million | 5 million |
+| Return trophies to [Maelis](WEEKLY-DUNGEONS.md) | 1 | 3 | 6 | 10 | 20 | 35 | 52 |
 
-There are 1,484 points in all. The first six achievements together pay about 5 million pyreals, 9.7 million luminance and 27 legendary keys. **These are starting values,** made to be about as much as the milestones
+There are 1,568 points in all. The first six achievements together pay about 5 million pyreals, 9.7 million luminance and 27 legendary keys. **These are starting values,** made to be about as much as the milestones
 gave before, plus the keys.
 
 - **Rewards wait** until they are claimed, also when the bank is locked or the vault is full.

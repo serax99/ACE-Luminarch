@@ -600,6 +600,7 @@ namespace ACE.Server.Managers
                 ("pk_server_safe_training_academy", new Property<bool>(false, "set this to TRUE to disable pk fighting in training academy and time to exit starter town safely")),
                 ("pkl_server", new Property<bool>(false, "set this to TRUE for pink servers")),
                 ("achievements_enabled", new Property<bool>(true, "if TRUE, accounts reach achievements with /ach. What they earn is counted either way")), // Luminarch: achievements
+                ("weekly_dungeons", new Property<bool>(true, "if TRUE, Maelis Thorne has letters, and the portals to the dungeons of the week are open. Copies that are open stay open")), // Luminarch: dungeons of the week
                 ("quest_bonus_enabled", new Property<bool>(true, "if TRUE, players earn more XP and luminance for each different quest their account has received and completed")), // Luminarch: quest bonus
                 ("quest_info_enabled", new Property<bool>(false, "toggles the /myquests player command")),
                 ("vault_enabled", new Property<bool>(true, "if TRUE, players can store items for their whole account with /vault")), // Luminarch: vault

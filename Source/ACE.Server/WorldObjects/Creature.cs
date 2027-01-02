@@ -337,6 +337,7 @@ namespace ACE.Server.WorldObjects
             // handled in base.OnActivate -> EmoteManager.OnUse()
 
             if (worldObject is Player buffed) UseBuffBot(buffed); // Luminarch: buff bot
+            if (worldObject is Player visitor) WeeklyDungeons.Talk(visitor, this); // Luminarch: dungeons of the week
         }
 
         public override void OnCollideObject(WorldObject target)

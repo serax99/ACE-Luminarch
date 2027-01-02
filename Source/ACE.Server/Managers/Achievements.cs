@@ -34,6 +34,7 @@ namespace ACE.Server.Managers
         public const string Kills = "kills";
         public const string Coins = "coins";
         public const string Radiance = "radiance";
+        public const string WeeklyTrophies = "weekly-trophies";
         public const string Enlightenments = "enlightenments";
         public const string CreatureAugments = "creature-augs";
         public const string ItemAugments = "item-augs";
@@ -59,7 +60,7 @@ namespace ACE.Server.Managers
         /// <summary>
         /// All that an achievement can count. The first two come from the quest bonus, the others are saved
         /// </summary>
-        public static readonly IReadOnlyList<string> Kinds = [Quests, QuestPoints, Experience, Luminance, Pyreals, Kills, Coins, Radiance, .. characterCounts.Keys];
+        public static readonly IReadOnlyList<string> Kinds = [Quests, QuestPoints, Experience, Luminance, Pyreals, Kills, Coins, Radiance, WeeklyTrophies, .. characterCounts.Keys];
 
         /// <summary>
         /// Far more than anybody can earn, and what the database can hold
@@ -718,6 +719,9 @@ namespace ACE.Server.Managers
         {
             if (GetMoney(item, 1) > 0)
                 player.LastPaid = (npc.Guid.Full, DateTime.UtcNow);
+
+            if (npc.WeenieClassId == WeeklyDungeonList.MaelisClassId && WeeklyDungeonList.IsTrophy(item.WeenieClassId))
+                Add(player, WeeklyTrophies, 1);
         }
 
         /// <summary>

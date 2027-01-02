@@ -34,7 +34,7 @@ namespace ACE.Server.Factories
             var own = source > 0 ? VariationDatabase.Get(landblock.Id.Landblock, source) : null;
 
             // Every challenge of the Proving Grounds is a fresh copy, so its chests would be full each time
-            var instances = Copy(own?.Instances ?? normal, i => DatabaseManager.World.GetCachedWeenie(i.WeenieClassId)?.WeenieType is var type && !IsHousing(type) && !(run?.IsTrial == true && type == WeenieType.Chest),
+            var instances = Copy(own?.Instances ?? normal, i => DatabaseManager.World.GetCachedWeenie(i.WeenieClassId) is var weenie && weenie?.WeenieType is var type && !IsHousing(type) && (run?.Weekly == null || weenie != null && WeeklyDungeons.IsKept(weenie.WeenieType, weenie.PropertiesGenerator is { Count: > 0 })) && !(run?.IsTrial == true && type == WeenieType.Chest),
                 own == null ? i => PortalMilestones.Find(i.Guid, i.WeenieClassId) : null);   // a copy of the normal world must not be a way around its milestones
 
             landblock.SetInstances(instances, own != null, own?.Encounters ?? true);

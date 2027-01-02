@@ -41,7 +41,11 @@ namespace ACE.Server.WorldObjects
             IsTurning = false;
             IsMoving = false;
 
-            if (InTrial && this is not Player) return GetDeathMessage(lastDamager, damageType, criticalHit); // Luminarch: Proving Grounds
+            if (GivesNothing) // Luminarch: Proving Grounds, dungeons of the week
+            {
+                WeeklyDungeons.OnKilled(this);
+                return GetDeathMessage(lastDamager, damageType, criticalHit);
+            }
 
             //QuestManager.OnDeath(lastDamager?.TryGetAttacker());
 
@@ -106,12 +110,12 @@ namespace ACE.Server.WorldObjects
 
             UpdateVital(Health, 0);
 
-            if (!InTrial) Codex.Killed(this); // Luminarch: codex
+            if (!InTrial && !GivesNothing) Codex.Killed(this); // Luminarch: codex
 
             if (topDamager != null)
             {
                 KillerId = topDamager.Guid.Full;
-                if (!InTrial) Achievements.Killed(this, topDamager); // Luminarch: achievements
+                if (!InTrial && !GivesNothing) Achievements.Killed(this, topDamager); // Luminarch: achievements
 
                 if (topDamager.IsPlayer)
                 {
@@ -440,7 +444,7 @@ namespace ACE.Server.WorldObjects
         /// </summary>
         protected void CreateCorpse(DamageHistoryInfo killer, bool hadVitae = false)
         {
-            if (InTrial && this is not Player) return; // Luminarch: Proving Grounds
+            if (GivesNothing && WeeklyLootRolls == 0) return; // Luminarch: Proving Grounds, dungeons of the week
             if (TreasureHunt != null) return; // Luminarch: treasure maps
 
             if (NoCorpse)
@@ -677,6 +681,8 @@ namespace ACE.Server.WorldObjects
                     DoCantripLogging(killer, wo);
                 }
             }
+
+            AddWeeklyLoot(corpse); // Luminarch: dungeons of the week
 
             if (CreateCoins() is { } coins) // Luminarch: coin drops
             {

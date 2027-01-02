@@ -135,6 +135,15 @@
       {"bank": {"radiance": 5000}},
       {"bank": {"radiance": 10000}},
       {"bank": {"radiance": 50000}}
+    ]},
+    {"id": "weekly-dungeons", "name": "Return trophies to Maelis", "counts": "weekly-trophies", "value": 3, "levels": [1, 3, 6, 10, 20, 35, 52], "rewards": [
+      {"bank": {"pyreals": 10000}},
+      {"bank": {"pyreals": 25000}},
+      {"bank": {"pyreals": 75000}},
+      {"bank": {"pyreals": 150000}},
+      {"bank": {"pyreals": 250000, "legendarykeys": 1}},
+      {"bank": {"pyreals": 500000, "legendarykeys": 2}},
+      {"bank": {"pyreals": 1000000, "legendarykeys": 3}}
     ]}
   ],
   "milestones": [

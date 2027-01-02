@@ -229,6 +229,7 @@ namespace ACE.Server
             Achievements.Initialize(GetContentFolder()); // Luminarch: achievements
             CreatureStudies.Initialize(); // Luminarch: website
             TreasureMaps.Initialize(GetContentFolder()); // Luminarch: treasure maps
+            WeeklyDungeons.Initialize(GetContentFolder()); // Luminarch: dungeons of the week
             VariationFiles.Initialize(GetContentFolder()); // Luminarch: variations
 
             log.LogInformation("Initializing GuidManager...");

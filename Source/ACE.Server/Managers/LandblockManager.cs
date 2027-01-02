@@ -294,6 +294,7 @@ namespace ACE.Server.Managers
             ServerPerformanceMonitor.RegisterEventEnd(ServerPerformanceMonitor.MonitorType.LandblockManager_TickSingleThreadedWork);
 
             Challenges.Tick(); // Luminarch: Proving Grounds
+            WeeklyDungeons.Tick(); // Luminarch: dungeons of the week
             VariationRuns.Tick(); // Luminarch: variations
 
             // clean up inactive landblocks

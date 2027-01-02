@@ -36,6 +36,16 @@ namespace ACE.Server.Entity
         public bool IsTrial { get; set; }
 
         /// <summary>
+        /// Is this a dungeon of the week? null if not. Then players die as everywhere else
+        /// </summary>
+        public WeeklyRun Weekly { get; set; }
+
+        /// <summary>
+        /// Do monsters give no experience, loot and progress here?
+        /// </summary>
+        public bool GivesNothing => IsTrial || Weekly != null;
+
+        /// <summary>
         /// When the run was made, or a player was last seen in it
         /// </summary>
         public DateTime LastUsed { get; set; } = DateTime.UtcNow;
