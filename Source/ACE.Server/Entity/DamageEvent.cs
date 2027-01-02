@@ -230,7 +230,7 @@ namespace ACE.Server.Entity
             // get damage modifiers
             PowerMod = attacker.GetPowerMod(Weapon);
             AttributeMod = attacker.GetAttributeMod(Weapon);
-            SlayerMod = WorldObject.GetWeaponCreatureSlayerModifier(Weapon, attacker, defender);
+            SlayerMod = WorldObject.GetWeaponCreatureSlayerModifier(Weapon, attacker, defender) * Codex.GetDamageMod(attacker, defender); // Luminarch: codex
 
             // ratings
             DamageRatingBaseMod = Creature.GetPositiveRatingMod(attacker.GetDamageRating());

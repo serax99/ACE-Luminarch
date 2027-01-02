@@ -194,6 +194,16 @@ namespace ACE.Server.Managers
             Check(player, kind);
         }
 
+        /// <returns>What the account has of this, or 0 if that can't be read</returns>
+        public static decimal GetCount(uint accountId, string kind)
+        {
+            if (GetAccount(accountId) is not { } account)
+                return 0;
+
+            lock (account)
+                return account.Counts.GetValueOrDefault(kind);
+        }
+
         /// <summary>
         /// Notes what the character has, if no other one of the account has had more. Called when that rises, and when it logs in
         /// </summary>

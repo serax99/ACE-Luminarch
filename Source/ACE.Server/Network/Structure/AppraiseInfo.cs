@@ -195,6 +195,10 @@ namespace ACE.Server.Network.Structure
                     PropertiesString[PropertyString.LongDesc] = PropertiesString.TryGetValue(PropertyString.LongDesc, out var before) ? $"{before}\n\n{progress}" : progress;
             }
 
+            // Luminarch: codex
+            if (success && wo is Creature studied && Codex.DescribeForPlugins(examiner, studied) is { } codex)
+                PropertiesString[PropertyString.LongDesc] = PropertiesString.TryGetValue(PropertyString.LongDesc, out var described) ? $"{described}\n\n{codex}" : codex;
+
             // Luminarch: slayer stones
             if (Player.DescribeStone(wo) is { } slayer)
                 PropertiesString[PropertyString.Use] = PropertiesString.TryGetValue(PropertyString.Use, out var use) ? $"{use}\n\n{slayer}" : slayer;

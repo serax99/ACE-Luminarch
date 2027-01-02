@@ -474,7 +474,7 @@ namespace ACE.Server.WorldObjects
             var elementalDamageMod = GetCasterElementalDamageModifier(weapon, sourceCreature, target, Spell.DamageType);
 
             // Possible 2x + damage bonus for the slayer property
-            var slayerMod = GetWeaponCreatureSlayerModifier(weapon, sourceCreature, target);
+            var slayerMod = GetWeaponCreatureSlayerModifier(weapon, sourceCreature, target) * Codex.GetDamageMod(sourceCreature, target); // Luminarch: codex
 
             // life magic projectiles: ie., martyr's hecatomb
             if (Spell.MetaSpellType == ACE.Entity.Enum.SpellType.LifeProjectile)

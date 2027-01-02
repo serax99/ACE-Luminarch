@@ -275,6 +275,28 @@ namespace ACE.Server.Web
                 return Task.FromResult(Results.Json(new { ok = true, character = user.Character, points = journal.Points, total = journal.Total, bonus = QuestBonus.Percent(modifier), characters = Suits.GetCharacters(user.AccountId).Select(c => new { name = c.Name, level = c.Level ?? 1 }), quests = journal.Quests }));
             })));
 
+            // Luminarch: codex
+            site.MapGet("/api/codex", (Delegate)((HttpContext context) => ForUser(context, async user =>
+            {
+                HashSet<string> known = null;
+
+                try
+                {
+                    known = (await WorldPlacesLoader.Start()).Creatures?.Rows.Select(r => r.Kind).ToHashSet();
+                }
+                catch (Exception)
+                {
+                    // it is in the log already. Then those that are nowhere are shown too
+                }
+
+                return Results.Json(new
+                {
+                    ok = true,
+                    ranks = Codex.Ranks.Select(r => new { name = r.Name, kills = r.Kills, bonus = Codex.GetBonus(r) }),
+                    species = Codex.GetAll(user.AccountId).Where(e => e.Kills > 0 || known?.Contains(e.Name) != false).Select(e => new { name = e.Name, kills = e.Kills })
+                });
+            })));
+
             site.MapGet("/api/achievements", (Delegate)((HttpContext context) => ForUser(context, user =>
             {
                 if (!Achievements.IsEnabled)

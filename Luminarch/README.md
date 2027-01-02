@@ -23,6 +23,7 @@ its own documents and scripts. Everything outside it follows upstream unless lis
 - [RING-SPELLS.md](RING-SPELLS.md): players' ring spells hit every monster around them
 - [CREATURES.md](CREATURES.md): our own creatures, their tiers and rewards
 - [SLAYER-STONES.md](SLAYER-STONES.md): stones that make a weapon stronger against one kind of creature, and the 13 dungeons with their bosses
+- [CODEX.md](CODEX.md): each account does more damage to the species it has defeated often, and learns what works against creatures, with `/codex`
 - [TREASURE-MAPS.md](TREASURE-MAPS.md): monsters drop maps that lead to guarded chests, with `/treasuremap`
 - [TINKERING.md](TINKERING.md): up to 20 tinkers on an item, bags that imbue a weapon with three effects, and uses for salvage that had none
 - [MILESTONE-GEAR.md](MILESTONE-GEAR.md): robes and gloves for the milestones, and how they compare with loot

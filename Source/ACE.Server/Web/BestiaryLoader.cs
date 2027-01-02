@@ -20,7 +20,7 @@ namespace ACE.Server.Web
     {
         private record Weapon(string Name, WeenieType Type, DamageType DamageType, int Damage, double DamageMod, bool IsBow, bool IsFinesse);
 
-        private static readonly Dictionary<DamageType, (PropertyFloat Armor, PropertyFloat Resist)> mods = new()
+        public static readonly IReadOnlyDictionary<DamageType, (PropertyFloat Armor, PropertyFloat Resist)> Mods = new Dictionary<DamageType, (PropertyFloat Armor, PropertyFloat Resist)>
         {
             [DamageType.Slash] = (PropertyFloat.ArmorModVsSlash, PropertyFloat.ResistSlash),
             [DamageType.Pierce] = (PropertyFloat.ArmorModVsPierce, PropertyFloat.ResistPierce),
@@ -45,7 +45,7 @@ namespace ACE.Server.Web
             var intTypes = new[] { PropertyInt.CreatureType, PropertyInt.XpOverride, PropertyInt.DamageRating }.Select(t => (ushort)t).ToArray();
             var ints = context.WeeniePropertiesInt.Where(i => intTypes.Contains(i.Type)).Select(i => new { i.ObjectId, i.Type, i.Value }).AsEnumerable().Where(i => ids.Contains(i.ObjectId)).ToDictionary(i => (i.ObjectId, (PropertyInt)i.Type), i => i.Value);
 
-            var floatTypes = mods.Values.SelectMany(m => new[] { m.Armor, m.Resist }).Select(t => (ushort)t).ToArray();
+            var floatTypes = Mods.Values.SelectMany(m => new[] { m.Armor, m.Resist }).Select(t => (ushort)t).ToArray();
             var floats = context.WeeniePropertiesFloat.Where(f => floatTypes.Contains(f.Type)).Select(f => new { f.ObjectId, f.Type, f.Value }).AsEnumerable().Where(f => ids.Contains(f.ObjectId)).ToDictionary(f => (f.ObjectId, (PropertyFloat)f.Type), f => f.Value);
 
             var didTypes = new[] { (ushort)PropertyDataId.DeathTreasureType, (ushort)PropertyDataId.WieldedTreasureType };
@@ -129,7 +129,7 @@ namespace ACE.Server.Web
                 attacks = attacks.GroupBy(a => (a.How, a.Type)).Select(g => g.OrderByDescending(a => a.Max).ThenBy(a => a.Name, StringComparer.Ordinal).First()).OrderByDescending(a => a.Max).ThenBy(a => a.How).ThenBy(a => a.Type).ToList();
 
                 var armor = parts[id].Select(p => (p.BaseArmor, p.Weight)).ToList();
-                var damages = Bestiary.Types.Select(t => Bestiary.GetDamage(t, armor, floats.GetValueOrDefault((id, mods[t].Armor), 1), floats.GetValueOrDefault((id, mods[t].Resist), 1))).ToList();
+                var damages = Bestiary.Types.Select(t => Bestiary.GetDamage(t, armor, floats.GetValueOrDefault((id, Mods[t].Armor), 1), floats.GetValueOrDefault((id, Mods[t].Resist), 1))).ToList();
 
                 (string, int, float, bool) ToDrop((uint ObjectId, uint WeenieClassId, int StackSize, float Shade, DestinationType To) i) => (NameOf(i.WeenieClassId), i.StackSize, i.Shade, i.To.HasFlag(DestinationType.Treasure) && i.Shade != 0);
 

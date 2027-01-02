@@ -106,6 +106,8 @@ namespace ACE.Server.WorldObjects
 
             UpdateVital(Health, 0);
 
+            if (!InTrial) Codex.Killed(this); // Luminarch: codex
+
             if (topDamager != null)
             {
                 KillerId = topDamager.Guid.Full;

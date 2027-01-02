@@ -103,6 +103,19 @@ namespace ACE.Server.Web
             return all.Where(d => through(d) >= through(all[0]) * AsGood).Select(d => d.Type).ToList();
         }
 
+        /// <summary>
+        /// The types that do clearly less than others, without nether
+        /// </summary>
+        public static IReadOnlyList<string> GetWorst(IEnumerable<Damage> damages, Func<Damage, float> through)
+        {
+            var all = damages.Where(d => d.Type != nameof(DamageType.Nether)).OrderBy(through).ToList();
+
+            if (all.Count == 0 || through(all[all.Count / 2]) <= 0 || through(all[0]) * Better > through(all[all.Count / 2]))
+                return [];
+
+            return all.Where(d => through(d) * AsGood <= through(all[0])).Select(d => d.Type).ToList();
+        }
+
         /// <param name="parts">The armor of each part of its body, and how often that is hit</param>
         /// <param name="armorMod">How well the armor works against the type</param>
         /// <param name="resist">The part that its resistance lets through</param>

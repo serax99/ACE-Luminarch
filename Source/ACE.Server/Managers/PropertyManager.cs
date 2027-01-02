@@ -641,6 +641,7 @@ namespace ACE.Server.Managers
         public static readonly ReadOnlyDictionary<string, Property<long>> DefaultLongProperties =
             DictOf(
                 ("buffbot_level_5", new Property<long>(35, "the character level from which buff bots cast spells of level V. Below, they cast level IV")), // Luminarch: buff bot
+                ("codex_level", new Property<long>(100, "creatures of this level and above count for the codex of everybody. Weaker ones only for players who are at most twice their level")), // Luminarch: codex
                 ("max_tinkers", new Property<long>(20, "how many times an item can be tinkered. The original game has 10. Items with more keep them when this is lowered")), // Luminarch: tinkering
                 ("buffbot_level_6", new Property<long>(61, "the character level from which buff bots cast spells of level VI")), // Luminarch: buff bot
                 ("buffbot_level_7", new Property<long>(105, "the character level from which buff bots cast spells of level VII")), // Luminarch: buff bot
@@ -712,6 +713,7 @@ namespace ACE.Server.Managers
                 ("coin_drop_tier_9", new Property<double>(0.05, "how many Luminarch Coins a monster with loot of tier 9 drops on average. 0.01 is one in a hundred monsters")), // Luminarch: coin drops
                 ("slayer_core_chance", new Property<double>(0.0025, "how often our own creatures drop the core for a slayer stone of their tier. 0.0025 is one in 400, 0 is never")), // Luminarch: slayer stones
                 ("crucible_chance", new Property<double>(0.1, "how often a player who gets essences from one of our bosses of tier 6 or higher also gets an Imbuing Crucible. 0.1 is one in ten, 0 is never")), // Luminarch: tinkering
+                ("codex_strength", new Property<double>(1, "how strong the damage bonus of the codex is. 1 gives 0.5 to 3 percent, 2 twice as much, 0 turns it off. The kills still count")), // Luminarch: codex
                 ("leech_share", new Property<double>(0.01, "how much of its damage a weapon with leech gives back as health, for a player who has trained Healing. 0.01 is one percent, 0 turns leech off")), // Luminarch: leech
                 ("leech_health_per_second", new Property<double>(0.02, "the most that leech gives in a second, as a share of maximum health, for a player who has trained Healing. 0.02 is two percent")), // Luminarch: leech
                 ("leech_magic", new Property<double>(3, "how much more of its damage a caster with leech gives back than a weapon. 1 is the same. The limit per second stays")), // Luminarch: leech
