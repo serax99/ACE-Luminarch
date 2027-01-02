@@ -18,6 +18,7 @@ namespace ACE.Entity.Enum.Properties
         SlayerStoneTier                          = 45005, // Luminarch: slayer stones. The tier of the stone that was used on a weapon
         FoolproofParts                           = 45006, // Luminarch: tinkering. How many of the three salvages in a triple imbue bag were foolproof
         MilestoneSkillCredits                    = 45007, // Luminarch: achievements. How many skill credits the character has got from milestones
+        TreasureMapCreature                      = 45008, // Luminarch: treasure maps. The weenie class id of the creature that had the map
         ItemType                                 = 1,
         [AssessmentProperty]
         CreatureType                             = 2,

@@ -102,6 +102,13 @@ namespace ACE.Server.WorldObjects
             if (!(activator is Player player))
                 return new ActivationResult(false);
 
+            // Luminarch: treasure maps
+            if (WeenieClassId == TreasureMaps.ChestClassId && AllowedActivator != player.Guid.Full)
+            {
+                player.SendTransientError($"The {Name} belongs to somebody else");
+                return new ActivationResult(false);
+            }
+
             if (IsLocked)
             {
                 if (PropertyManager.GetBool("fix_chest_missing_inventory_window").Item)

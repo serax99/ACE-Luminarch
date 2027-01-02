@@ -74,6 +74,13 @@ namespace ACE.Server.WorldObjects
                 return;
             }
 
+            // Luminarch: treasure maps
+            if (WeenieClassId == TreasureMaps.MapClassId)
+            {
+                player.UseTreasureMap(this);
+                return;
+            }
+
             // Luminarch: sending gems
             if (GetProperty(PropertyString.SendsTo) is { } place)
             {

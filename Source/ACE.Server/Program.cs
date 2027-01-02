@@ -228,6 +228,7 @@ namespace ACE.Server
             QuestBonus.Initialize(GetContentFolder()); // Luminarch: quest bonus
             Achievements.Initialize(GetContentFolder()); // Luminarch: achievements
             CreatureStudies.Initialize(); // Luminarch: website
+            TreasureMaps.Initialize(GetContentFolder()); // Luminarch: treasure maps
             VariationFiles.Initialize(GetContentFolder()); // Luminarch: variations
 
             log.LogInformation("Initializing GuidManager...");

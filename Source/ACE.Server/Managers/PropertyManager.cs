@@ -660,6 +660,7 @@ namespace ACE.Server.Managers
                 ("default_subscription_level", new Property<long>(1, "retail defaults to 1, 1 = standard subscription (same as 2 and 3), 4 grants ToD pre-order bonus item Asheron's Benediction")),
                 ("attribute_max_rank", new Property<long>(0, "how often /attr can raise each attribute and vital. 0 is no limit. The original limits, 190 and 196, are always allowed")), // Luminarch: attributes
                 ("creature_reveal_days", new Property<long>(30, "accounts that have logged in within this many days count for creature_reveal_share")), // Luminarch: website
+                ("treasure_map_daily", new Property<long>(2, "how many treasures each account can dig up in a day, which ends at midnight UTC")), // Luminarch: treasure maps
                 ("enlighten_level_step", new Property<long>(1, "how many levels more each enlightenment with /enl needs than the one before it")), // Luminarch: enlightenment
                 ("enlighten_min_level", new Property<long>(275, "the level the first enlightenment with /enl needs")), // Luminarch: enlightenment
                 ("fellowship_even_share_level", new Property<long>(50, "level when fellowship XP sharing is no longer restricted")),
@@ -712,6 +713,8 @@ namespace ACE.Server.Managers
                 ("slayer_core_chance", new Property<double>(0.0025, "how often our own creatures drop the core for a slayer stone of their tier. 0.0025 is one in 400, 0 is never")), // Luminarch: slayer stones
                 ("crucible_chance", new Property<double>(0.1, "how often a player who gets essences from one of our bosses of tier 6 or higher also gets an Imbuing Crucible. 0.1 is one in ten, 0 is never")), // Luminarch: tinkering
                 ("polish_destroy_chance", new Property<double>(0.1, "how often White Quartz destroys the item whose workmanship it should lower. 0.1 is one in ten, 0 is never")), // Luminarch: tinkering
+                ("treasure_map_chance", new Property<double>(0.005, "how often monsters drop a treasure map. 0.005 is one in 200, 0 is never")), // Luminarch: treasure maps
+                ("treasure_map_coins", new Property<double>(1, "multiplies the coins in the chests that treasure maps lead to. 0 is none")), // Luminarch: treasure maps
                 ("triple_imbue_weapon_share", new Property<double>(0.5, "how strong Critical Strike and Crippling Blow are on a melee weapon or bow with a triple imbue. 1 is as strong as alone, which more than doubles the damage")), // Luminarch: tinkering
                 ("triple_imbue_magic_share", new Property<double>(0.6, "how strong Critical Strike and Crippling Blow are on a caster with a triple imbue. 1 is as strong as alone")), // Luminarch: tinkering
                 ("aug_aura_rate", new Property<double>(0.015, "how much Item augmentations add to Heart Seeker and Defender, times the square root of their number. With 0.015, 100 add 15% and 400 add 30%")), // Luminarch: augmentations

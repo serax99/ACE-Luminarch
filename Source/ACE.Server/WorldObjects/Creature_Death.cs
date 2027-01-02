@@ -53,6 +53,7 @@ namespace ACE.Server.WorldObjects
                 OnDeath_HandleKillTask(KillQuest3);
 
             OnDeath_GiveEssences(); // Luminarch: slayer stones
+            OnDeath_GuardedTreasure(); // Luminarch: treasure maps
 
             if (!IsOnNoDeathXPLandblock)
                 OnDeath_GrantXP();
@@ -438,6 +439,7 @@ namespace ACE.Server.WorldObjects
         protected void CreateCorpse(DamageHistoryInfo killer, bool hadVitae = false)
         {
             if (InTrial && this is not Player) return; // Luminarch: Proving Grounds
+            if (TreasureHunt != null) return; // Luminarch: treasure maps
 
             if (NoCorpse)
             {
@@ -688,6 +690,14 @@ namespace ACE.Server.WorldObjects
                     corpse.TryAddToInventory(core);
                 else
                     droppedItems.Add(core);
+            }
+
+            if (CreateTreasureMap() is { } map) // Luminarch: treasure maps
+            {
+                if (corpse != null)
+                    corpse.TryAddToInventory(map);
+                else
+                    droppedItems.Add(map);
             }
 
             // move wielded treasure over, which also should include Wielded objects not marked for destroy on death.

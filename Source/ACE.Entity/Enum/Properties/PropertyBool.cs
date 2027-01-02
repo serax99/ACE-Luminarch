@@ -14,6 +14,7 @@ namespace ACE.Entity.Enum.Properties
         SalesInCoins                     = 45003, // Luminarch: bank. A player who wants coins from vendors, not pyreals in the bank
         GivesEssences                    = 45004, // Luminarch: slayer stones. A boss that gives essences of its kind
         TripleImbued                     = 45005, // Luminarch: tinkering. A weapon that a triple imbue bag was used on
+        TreasureMapSwapped               = 45006, // Luminarch: treasure maps. A map that leads to another place than at first
         [Ephemeral]
         Stuck                            = 1,
         [AssessmentProperty][Ephemeral]
